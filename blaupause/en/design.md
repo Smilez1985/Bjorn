@@ -91,7 +91,28 @@ copied its own loot.
 folder are skipped. Without that, every scan copies the previous scan's loot
 and the folders get deeper on every run.
 
-## 5. Deliberately not solved here
+## 5. Logging
+
+Bjorn writes its module logs to **`data/logs/`**, inside the project's data
+directory, not to `/var/log`. That stays, deliberately: on systems with a
+volatile system log (DietPi's `ramlog` puts all of `/var/log` into RAM) the
+evidence is gone after the next reboot. The logs this project's findings came
+from live exactly there.
+
+The **service output** follows the same rule: the systemd unit writes with
+`StandardOutput=append:…/data/logs/service.log` instead of only to the journal.
+Traceability then hangs on our unit, not on the host's log policy;
+`journalctl -u bjorn` stays available on top.
+
+**Cap:** `logrotate` 5 MB × 2 for `service.log`, the same bound as the module
+logs (`RotatingFileHandler`, 5 MB × 2). Without a cap the file grows without
+limit on a card that is supposed to last years.
+
+**Rule:** whoever looks for logs looks in `data/logs/`. Whoever wants them
+elsewhere changes the unit — not the operating system. An adaptation that
+rebuilds the host's `/var/log` is not a Bjorn adaptation.
+
+## 6. Deliberately not solved here
 
 - **`zombies/` stays empty.** No action writes there, only comment strings
   mentioning zombies. The counter is dead upstream, not broken on this device.
@@ -102,7 +123,7 @@ and the folders get deeper on every run.
 - **Update check and Tailscale.** Separate operations repository, so they do
   not block the upstream merge.
 
-## 6. Working rules
+## 7. Working rules
 
 - **Design first.** Changing something described here means changing this
   document first.

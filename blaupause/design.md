@@ -96,7 +96,28 @@ und seine eigene Beute kopiert.
 bereits in einem Beuteordner liegen. Ohne das kopiert jeder Scan die Beute des
 vorherigen Scans mit, und die Ordner wachsen bei jedem Durchlauf tiefer.
 
-## 5. Was hier bewusst nicht gelöst wird
+## 5. Protokollierung
+
+Bjorn schreibt seine Modullogs nach **`data/logs/`** — im Datenverzeichnis des
+Projekts, nicht nach `/var/log`. Das bleibt so und ist Absicht: auf Geräten mit
+flüchtigem Systemlog (DietPi legt mit `ramlog` ganz `/var/log` in den RAM) wären
+die Beweise nach dem nächsten Neustart weg. Genau die Logs, aus denen die
+Befunde dieses Projekts stammen, liegen dort.
+
+Der **Ausgang des Dienstes** folgt derselben Regel: die systemd-Unit schreibt
+mit `StandardOutput=append:…/data/logs/service.log` dorthin und nicht allein ins
+Journal. Damit hängt die Nachvollziehbarkeit an unserer Unit und nicht an der
+Log-Politik des Betriebssystems; `journalctl -u bjorn` bleibt zusätzlich nutzbar.
+
+**Deckel:** `logrotate` 5 MB × 2 für `service.log`, dieselbe Grenze wie bei den
+Modullogs (`RotatingFileHandler`, 5 MB × 2). Ohne Deckel wächst die Datei
+unbegrenzt auf einer Karte, die jahrelang halten soll.
+
+**Regel:** Wer Logs sucht, sucht in `data/logs/`. Wer sie umlegen will, ändert
+die Unit — nicht das Betriebssystem. Eine Anpassung, die `/var/log` des
+Wirtssystems umbaut, ist keine Bjorn-Anpassung.
+
+## 6. Was hier bewusst nicht gelöst wird
 
 - **`zombies/` bleibt leer.** Es gibt keinen Aktionscode, der dorthin schreibt,
   nur Kommentartexte, die Zombies erwähnen. Der Zähler ist bei Upstream tot,
@@ -107,7 +128,7 @@ vorherigen Scans mit, und die Ordner wachsen bei jedem Durchlauf tiefer.
 - **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
   Upstream-Merge nicht blockieren.
 
-## 6. Arbeitsregeln
+## 7. Arbeitsregeln
 
 - **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
   dieses Dokument.
