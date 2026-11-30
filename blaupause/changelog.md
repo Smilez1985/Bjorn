@@ -1,49 +1,48 @@
 # Changelog
 
-Alle nennenswerten Änderungen. Deutsch; die englische Fassung liegt unter
-`blaupause/en/changelog.md`.
+All notable changes. English leads (the upstream repository is English); the
+German version lives next to this file as `changelog-de.md`.
 
-**Format:** [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) —
-je Fassung die Abschnitte *Hinzugefügt*, *Geändert*, *Veraltet*, *Entfernt*,
-*Behoben*, *Sicherheit*, **eine Zeile je Änderung**: was sich für den Nutzer
-ändert. Kein Warum, keine Messwerte, keine Testnummern.
+**Format:** [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — per
+version the sections *Added*, *Changed*, *Deprecated*, *Removed*, *Fixed*,
+*Security*, **one line per change**: what changes for the user. No why, no
+measurements, no test numbers.
 
-**Bewusste Abweichung:** Es gibt **keinen `Unreleased`-Block.** Was noch nicht
-fertig ist, steht in `roadmap.md`. Ein Changelog, der Vorhaben führt, wird zur
-zweiten Roadmap und driftet von ihr weg.
+**Deliberate deviation:** there is **no `Unreleased` block.** Work that is not
+finished lives in `roadmap.md`. A changelog that carries intentions becomes a
+second roadmap and drifts away from the first.
 
-**Versionierung:** eigene Zählung dieses Forks, unabhängig von
-`version.txt` aus Upstream. Pre-Alpha bleibt ungetaggt.
+**Versioning:** this fork counts on its own, independently of upstream's
+`version.txt`. Pre-alpha stays untagged.
 
 ## [0.1.0] — 2026-11-30
 
-Erste Fassung, die auf dem Pi Zero 2 W mit 3-Farb-Panel lauffähig ist.
-Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
+First version that runs on the Pi Zero 2 W with a three-colour panel.
+Untagged until it has run on real hardware.
 
-### Hinzugefügt
+### Added
 
-- Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,
-  Zugangsdaten und Zombies erscheinen in Rot.
-- Eigene IP-Adressen werden beim Start automatisch auf die Sperrliste gesetzt.
-- `blaupause/` mit Design, Roadmap und Changelog.
+- Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
+  credentials and zombies are drawn in red.
+- The device's own IP addresses are put on the scan blacklist at startup.
+- `blaupause/` with design, roadmap and changelog.
 
-### Geändert
+### Changed
 
-- Die Web-Oberfläche verlangt Benutzername und Passwort.
-- Die Anzeige wird je Bild nur noch einmal gezeichnet statt zweimal.
-- `shared.py` erzeugt die Anzeige-Anbindung nicht mehr doppelt.
+- The web interface asks for a user name and password.
+- Each frame is drawn once instead of twice.
+- `shared.py` no longer creates the display binding twice.
 
-### Behoben
+### Fixed
 
-- Das Gerät greift sich nicht mehr selbst an und stiehlt nicht mehr seine
-  eigene Beute.
-- Gestohlene Dateien werden nicht mehr in immer neue Beuteordner kopiert.
-- Die Anzeige erkennt das 3-Farb-Panel und stürzt beim Start nicht mehr an
-  fehlenden Anzeigewerten ab.
+- The device no longer attacks itself and no longer steals its own loot.
+- Stolen files are no longer copied into ever deeper loot folders.
+- The display recognises the three-colour panel and no longer crashes at start
+  on missing display values.
 
-### Sicherheit
+### Security
 
-- Ohne gesetztes Passwort verweigert die Web-Oberfläche jede Anfrage, statt
-  jedem zu antworten.
-- Über HTTP sind nur noch Dateien unter `web/` erreichbar; Beute, Zugangsdaten,
-  Konfiguration und Quelltext nicht mehr.
+- Without a configured password the web interface refuses every request
+  instead of answering everybody.
+- Over HTTP only files below `web/` are reachable; loot, credentials,
+  configuration and source code are not.

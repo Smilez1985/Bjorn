@@ -1,0 +1,151 @@
+# Design — Bjorn auf dem Pi Zero 2 W
+
+Was dieses Projekt ist, warum es so gebaut ist und wo seine Grenzen liegen.
+Belege und Messungen stehen in den Commit-Nachrichten, nicht hier.
+
+## 1. Verhältnis zu Upstream
+
+Dies ist ein Fork von [infinition/Bjorn](https://github.com/infinition/Bjorn),
+Basis `42f1dc3`, Fassung 1.0.0 alpha 2. Der Fork ist absichtlich dünn.
+
+**Zweck:** Bjorn auf einem Pi Zero 2 W mit 3-Farb-Panel betreiben und dabei
+die Fernzugriffspunkte schließen, ohne den Anschluss an Upstream zu verlieren.
+
+**Nicht-Ziel:** Bjorn neu zu schreiben. Was upstream gelöst ist, bleibt
+upstream.
+
+Der **Installer** (`install/install-bjorn.sh`) gehört hierher: er richtet
+Bjorn ein und ist ohne Bjorn nutzlos. Was Bjorn nicht einrichtet —
+Update-Prüfung, Tailscale, Betriebsüberwachung — lebt in einem getrennten
+Betriebsrepo.
+
+### Branch-Modell
+
+| Branch | Rolle |
+|---|---|
+| `main` | Abbild von `upstream/main`, wird nur fast-forward gezogen, nie bearbeitet |
+| `zero2w-hw` | die upstream-fähige Patchserie: wenige, getrennte Commits, jeder einzeln begründet |
+| `entwicklung` | unsere Entwicklungslinie; enthält `zero2w-hw` plus Blaupause und alles, was (noch) nicht upstream-fähig ist |
+
+Regel: Ein Patch, der upstream gehören könnte, wird **zuerst** in
+`zero2w-hw` gebaut und später nach `entwicklung` geholt — nicht umgekehrt.
+Ein Rebase auf `upstream/main` muss ohne Handarbeit durchlaufen; geht das
+nicht, war der Patch zu groß.
+
+## 2. Hardware
+
+Der Pi Zero 2 W braucht **keine** Anpassung: gleiches armhf-Userspace, gleicher
+GPIO-Kopf, gleiche 512 MB wie der Zero W. Wer hier einen Unterschied vermutet,
+sucht an der falschen Stelle.
+
+Angepasst werden musste das **Panel**: die 3-Farb-Version des 2,13-Zoll-Displays
+(`epd2in13b_V4`) fehlt bei Upstream, und ihr Treiber erwartet zwei Puffer.
+
+### Anzeige: Fähigkeit statt Name
+
+Der Treiber meldet seine Bauart über eine Modulkonstante:
+
+```python
+DUAL_PLANE = True
+```
+
+`epd_helper` liest diese Konstante und reicht bei vorhandenem Flag eine zweite
+Ebene an `display(schwarz, rot)` durch. Treiber ohne das Flag behalten den
+bisherigen Ein-Ebenen-Weg unverändert. Damit hängt das Verhalten an einer
+Eigenschaft des Treibers, nicht an einer Liste von Dateinamen, die jemand
+pflegen muss.
+
+Die zweite Ebene wird nur für drei Werte benutzt (Schwachstellen,
+Zugangsdaten, Zombies) und nur, wenn sie nicht `0` sind. Alles andere bleibt
+schwarz — rote Flächen auf E-Ink kosten Kontrast an anderer Stelle.
+
+## 3. Sicherheitskonzept
+
+Bjorn ist ein Angriffswerkzeug mit einem Webserver. Beides zusammen heißt:
+wer den Server erreicht, kann das Gerät fernsteuern (`/reboot`, `/shutdown`,
+`/clear_files`, `/restore`, `/execute_manual_attack`).
+
+**Grundsätze:**
+
+1. **Zugriff nur mit Anmeldung.** HTTP Basic Auth auf jedem GET und POST.
+   Vergleich mit `hmac.compare_digest`, damit die Antwortzeit kein Passwort verrät.
+2. **Im Zweifel zu.** Ist die Anmeldung aktiviert und kein Passwort gesetzt,
+   wird **jede** Anfrage abgelehnt und der Grund protokolliert. Ein
+   unkonfiguriertes Gerät ist über das Netz unbrauchbar — nicht offen.
+3. **Statische Dateien nur aus `web/`.** Alles andere im Arbeitsverzeichnis
+   (`data/` mit Beute und Passwörtern, `config/`, `backup/`, `.git`, die
+   Pythonquellen) ist über HTTP nicht erreichbar.
+4. **Fernzugriff kommt nach der Anmeldung.** Ein Tailscale-Anschluss an eine
+   ungeschützte Oberfläche hängt das Gerät an ein ganzes Netz, nicht an einen
+   Rechner. Deshalb ist die Reihenfolge Teil des Konzepts, nicht Geschmack.
+5. **Keine Geheimnisse im Repo.** Passwörter, Schlüssel und Adressen des
+   Heimnetzes gehören in die Installation auf dem Gerät, nicht in eine Datei,
+   die gepusht wird. Prüfung vor jedem Push.
+
+## 4. Selbstschutz
+
+Ein Gerät, das im selben Netz scannt, in dem es steht, muss sich selbst
+ausnehmen. Zwei Sperren greifen:
+
+- **MAC-Sperrliste** (bestehend): die eigene WLAN-Adresse.
+- **IP-Sperrliste** (neu): alle eigenen IPv4-Adressen, beim Start ermittelt.
+
+Die zweite ist nötig, weil ein Host, der gescannt wurde, bevor das Gerät einen
+ARP-Eintrag für sich selbst hatte, in der NetKB **ohne MAC** landet — die
+MAC-Sperre greift dort nicht. Genau so hat das Gerät seine eigene SSH gehackt
+und seine eigene Beute kopiert.
+
+**Beute-Rekursion:** Beim Suchen nach Dateien werden Pfade übersprungen, die
+bereits in einem Beuteordner liegen. Ohne das kopiert jeder Scan die Beute des
+vorherigen Scans mit, und die Ordner wachsen bei jedem Durchlauf tiefer.
+
+## 5. Protokollierung
+
+Bjorn schreibt seine Modullogs nach **`data/logs/`** — im Datenverzeichnis des
+Projekts, nicht nach `/var/log`. Das bleibt so und ist Absicht: auf Geräten mit
+flüchtigem Systemlog (DietPi legt mit `ramlog` ganz `/var/log` in den RAM) wären
+die Beweise nach dem nächsten Neustart weg. Genau die Logs, aus denen die
+Befunde dieses Projekts stammen, liegen dort.
+
+Der **Ausgang des Dienstes** folgt derselben Regel: die systemd-Unit schreibt
+mit `StandardOutput=append:…/data/logs/service.log` dorthin und nicht allein ins
+Journal. Damit hängt die Nachvollziehbarkeit an unserer Unit und nicht an der
+Log-Politik des Betriebssystems; `journalctl -u bjorn` bleibt zusätzlich nutzbar.
+
+**Deckel:** `logrotate` 5 MB × 2 für `service.log`, dieselbe Grenze wie bei den
+Modullogs (`RotatingFileHandler`, 5 MB × 2). Ohne Deckel wächst die Datei
+unbegrenzt auf einer Karte, die jahrelang halten soll.
+
+**Regel:** Wer Logs sucht, sucht in `data/logs/`. Wer sie umlegen will, ändert
+die Unit — nicht das Betriebssystem. Eine Anpassung, die `/var/log` des
+Wirtssystems umbaut, ist keine Bjorn-Anpassung.
+
+## 6. Was hier bewusst nicht gelöst wird
+
+- **`zombies/` bleibt leer.** Es gibt keinen Aktionscode, der dorthin schreibt,
+  nur Kommentartexte, die Zombies erwähnen. Der Zähler ist bei Upstream tot,
+  nicht auf diesem Gerät kaputt. Ein eigener Zombie-Mechanismus wäre ein neues
+  Angriffsverfahren und gehört nicht in eine Hardware-Anpassung.
+- **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
+  ist Installationssache.
+- **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
+  Upstream-Merge nicht blockieren.
+
+## 7. Arbeitsregeln
+
+- **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
+  dieses Dokument.
+- **Blaupause:** `design.md` (was und warum), `roadmap.md` (was als Nächstes),
+  `changelog.md` (was passiert ist). Keine Datei ist ein Arbeitsprotokoll.
+- **Changelog** nach keepachangelog.com, **ohne `Unreleased`-Block** — offene
+  Vorhaben stehen in der Roadmap, nicht doppelt.
+- **Sprache folgt dem Original-Repo: Englisch führt.** `blaupause/*.md` ist
+  englisch, die deutsche Fassung liegt als `*-de.md` daneben — dieselbe Regel
+  wie in den anderen Projekten (`README.md` / `README-de.md`).
+- **Ein Versionssprung bricht keine Installation.** Ein neues Release ändert
+  bestehende Installationen über den Installer, nie über eine Notiz.
+- **Release-Schnitte werden getaggt, Zwischenstände nicht.** Interne Reihe
+  `v0.1.0-alpha.1`, `-alpha.2`, …; ein Stand wird erst getaggt, wenn er auf
+  echter Hardware gelaufen ist. Geräte ziehen das höchste `vX.Y.Z` per
+  `sort -V` (sonst gilt `v1.9.0` > `v1.10.0`). Tags sind unveränderlich:
+  Fehler → neues Patch-Release, nie ein verschobenes Tag.

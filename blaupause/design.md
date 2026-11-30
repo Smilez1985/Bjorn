@@ -1,147 +1,145 @@
-# Design — Bjorn auf dem Pi Zero 2 W
+# Design — Bjorn on the Pi Zero 2 W
 
-Was dieses Projekt ist, warum es so gebaut ist und wo seine Grenzen liegen.
-Belege und Messungen stehen in den Commit-Nachrichten, nicht hier.
+What this project is, why it is built this way and where its limits are.
+Evidence and measurements belong in commit messages, not here.
 
-## 1. Verhältnis zu Upstream
+## 1. Relationship to upstream
 
-Dies ist ein Fork von [infinition/Bjorn](https://github.com/infinition/Bjorn),
-Basis `42f1dc3`, Fassung 1.0.0 alpha 2. Der Fork ist absichtlich dünn.
+A fork of [infinition/Bjorn](https://github.com/infinition/Bjorn), base
+`42f1dc3`, version 1.0.0 alpha 2. Deliberately thin.
 
-**Zweck:** Bjorn auf einem Pi Zero 2 W mit 3-Farb-Panel betreiben und dabei
-die Fernzugriffspunkte schließen, ohne den Anschluss an Upstream zu verlieren.
+**Purpose:** run Bjorn on a Pi Zero 2 W with a three-colour panel and close the
+remote-access holes, without losing the connection to upstream.
 
-**Nicht-Ziel:** Bjorn neu zu schreiben. Was upstream gelöst ist, bleibt
-upstream.
+**Not the goal:** rewriting Bjorn. What upstream solves stays upstream.
 
-Der **Installer** (`install/install-bjorn.sh`) gehört hierher: er richtet
-Bjorn ein und ist ohne Bjorn nutzlos. Was Bjorn nicht einrichtet —
-Update-Prüfung, Tailscale, Betriebsüberwachung — lebt in einem getrennten
-Betriebsrepo.
+The **installer** (`install/install-bjorn.sh`) belongs here: it sets Bjorn up
+and is useless without Bjorn. What does not set Bjorn up — update check,
+Tailscale, operational monitoring — lives in a separate operations repository.
 
-### Branch-Modell
+### Branch model
 
-| Branch | Rolle |
+| Branch | Role |
 |---|---|
-| `main` | Abbild von `upstream/main`, wird nur fast-forward gezogen, nie bearbeitet |
-| `zero2w-hw` | die upstream-fähige Patchserie: wenige, getrennte Commits, jeder einzeln begründet |
-| `entwicklung` | unsere Entwicklungslinie; enthält `zero2w-hw` plus Blaupause und alles, was (noch) nicht upstream-fähig ist |
+| `main` | mirror of `upstream/main`, fast-forward only, never edited |
+| `zero2w-hw` | the upstreamable patch series: few, separate, individually justified commits |
+| `entwicklung` | our development line; carries `zero2w-hw` plus the blueprint and everything not (yet) upstreamable |
 
-Regel: Ein Patch, der upstream gehören könnte, wird **zuerst** in
-`zero2w-hw` gebaut und später nach `entwicklung` geholt — nicht umgekehrt.
-Ein Rebase auf `upstream/main` muss ohne Handarbeit durchlaufen; geht das
-nicht, war der Patch zu groß.
+Rule: a patch that could go upstream is built in `zero2w-hw` first and merged
+into `entwicklung` afterwards — never the other way round. A rebase onto
+`upstream/main` has to run without manual work; if it does not, the patch was
+too large.
 
 ## 2. Hardware
 
-Der Pi Zero 2 W braucht **keine** Anpassung: gleiches armhf-Userspace, gleicher
-GPIO-Kopf, gleiche 512 MB wie der Zero W. Wer hier einen Unterschied vermutet,
-sucht an der falschen Stelle.
+The Pi Zero 2 W needs **no** change: same armhf userland, same GPIO header,
+same 512 MB as the Zero W. Anyone looking for a difference here is looking in
+the wrong place.
 
-Angepasst werden musste das **Panel**: die 3-Farb-Version des 2,13-Zoll-Displays
-(`epd2in13b_V4`) fehlt bei Upstream, und ihr Treiber erwartet zwei Puffer.
+The **panel** needed the change: the three-colour version of the 2.13 inch
+display (`epd2in13b_V4`) is missing upstream, and its driver expects two
+buffers.
 
-### Anzeige: Fähigkeit statt Name
+### Display: capability instead of name
 
-Der Treiber meldet seine Bauart über eine Modulkonstante:
+The driver announces its type through a module constant:
 
 ```python
 DUAL_PLANE = True
 ```
 
-`epd_helper` liest diese Konstante und reicht bei vorhandenem Flag eine zweite
-Ebene an `display(schwarz, rot)` durch. Treiber ohne das Flag behalten den
-bisherigen Ein-Ebenen-Weg unverändert. Damit hängt das Verhalten an einer
-Eigenschaft des Treibers, nicht an einer Liste von Dateinamen, die jemand
-pflegen muss.
+`epd_helper` reads that constant and, when present, passes a second plane to
+`display(black, red)`. Drivers without the flag keep the existing single-plane
+path unchanged. Behaviour therefore hangs on a property of the driver, not on a
+list of file names that somebody has to maintain.
 
-Die zweite Ebene wird nur für drei Werte benutzt (Schwachstellen,
-Zugangsdaten, Zombies) und nur, wenn sie nicht `0` sind. Alles andere bleibt
-schwarz — rote Flächen auf E-Ink kosten Kontrast an anderer Stelle.
+The second plane is used for three values only (vulnerabilities, credentials,
+zombies) and only when they are not `0`. Everything else stays black — red
+areas on e-ink cost contrast elsewhere.
 
-## 3. Sicherheitskonzept
+## 3. Security concept
 
-Bjorn ist ein Angriffswerkzeug mit einem Webserver. Beides zusammen heißt:
-wer den Server erreicht, kann das Gerät fernsteuern (`/reboot`, `/shutdown`,
+Bjorn is an offensive tool with a web server. Both together mean: whoever
+reaches the server can drive the device (`/reboot`, `/shutdown`,
 `/clear_files`, `/restore`, `/execute_manual_attack`).
 
-**Grundsätze:**
+1. **Access only with a login.** HTTP Basic auth on every GET and POST,
+   compared with `hmac.compare_digest` so response timing does not leak the
+   password.
+2. **When in doubt, deny.** With authentication enabled and no password set,
+   every request is refused and the reason logged. An unconfigured device is
+   unusable over the network, not open.
+3. **Static files from `web/` only.** Everything else in the working directory
+   (`data/` with loot and credentials, `config/`, `backup/`, `.git`, the Python
+   sources) is unreachable over HTTP.
+4. **Remote access comes after authentication.** A Tailscale connection to an
+   unprotected interface attaches the device to a whole network, not to one
+   machine. The order is part of the concept, not a preference.
+5. **No secrets in the repository.** Passwords, keys and home-network addresses
+   belong to the install on the device, not to a file that gets pushed.
 
-1. **Zugriff nur mit Anmeldung.** HTTP Basic Auth auf jedem GET und POST.
-   Vergleich mit `hmac.compare_digest`, damit die Antwortzeit kein Passwort verrät.
-2. **Im Zweifel zu.** Ist die Anmeldung aktiviert und kein Passwort gesetzt,
-   wird **jede** Anfrage abgelehnt und der Grund protokolliert. Ein
-   unkonfiguriertes Gerät ist über das Netz unbrauchbar — nicht offen.
-3. **Statische Dateien nur aus `web/`.** Alles andere im Arbeitsverzeichnis
-   (`data/` mit Beute und Passwörtern, `config/`, `backup/`, `.git`, die
-   Pythonquellen) ist über HTTP nicht erreichbar.
-4. **Fernzugriff kommt nach der Anmeldung.** Ein Tailscale-Anschluss an eine
-   ungeschützte Oberfläche hängt das Gerät an ein ganzes Netz, nicht an einen
-   Rechner. Deshalb ist die Reihenfolge Teil des Konzepts, nicht Geschmack.
-5. **Keine Geheimnisse im Repo.** Passwörter, Schlüssel und Adressen des
-   Heimnetzes gehören in die Installation auf dem Gerät, nicht in eine Datei,
-   die gepusht wird. Prüfung vor jedem Push.
+## 4. Self-protection
 
-## 4. Selbstschutz
+A device scanning the network it sits in has to exclude itself. Two locks
+apply: the MAC blacklist (existing, own wireless address) and the IP blacklist
+(new, all own IPv4 addresses, resolved at startup).
 
-Ein Gerät, das im selben Netz scannt, in dem es steht, muss sich selbst
-ausnehmen. Zwei Sperren greifen:
+The second one is necessary because a host scanned before the device had an
+ARP entry for itself ends up in the NetKB **without a MAC** — the MAC lock
+cannot catch it. That is exactly how the device brute-forced its own SSH and
+copied its own loot.
 
-- **MAC-Sperrliste** (bestehend): die eigene WLAN-Adresse.
-- **IP-Sperrliste** (neu): alle eigenen IPv4-Adressen, beim Start ermittelt.
+**Loot recursion:** when searching for files, paths already inside a loot
+folder are skipped. Without that, every scan copies the previous scan's loot
+and the folders get deeper on every run.
 
-Die zweite ist nötig, weil ein Host, der gescannt wurde, bevor das Gerät einen
-ARP-Eintrag für sich selbst hatte, in der NetKB **ohne MAC** landet — die
-MAC-Sperre greift dort nicht. Genau so hat das Gerät seine eigene SSH gehackt
-und seine eigene Beute kopiert.
+## 5. Logging
 
-**Beute-Rekursion:** Beim Suchen nach Dateien werden Pfade übersprungen, die
-bereits in einem Beuteordner liegen. Ohne das kopiert jeder Scan die Beute des
-vorherigen Scans mit, und die Ordner wachsen bei jedem Durchlauf tiefer.
+Bjorn writes its module logs to **`data/logs/`**, inside the project's data
+directory, not to `/var/log`. That stays, deliberately: on systems with a
+volatile system log (DietPi's `ramlog` puts all of `/var/log` into RAM) the
+evidence is gone after the next reboot. The logs this project's findings came
+from live exactly there.
 
-## 5. Protokollierung
+The **service output** follows the same rule: the systemd unit writes with
+`StandardOutput=append:…/data/logs/service.log` instead of only to the journal.
+Traceability then hangs on our unit, not on the host's log policy;
+`journalctl -u bjorn` stays available on top.
 
-Bjorn schreibt seine Modullogs nach **`data/logs/`** — im Datenverzeichnis des
-Projekts, nicht nach `/var/log`. Das bleibt so und ist Absicht: auf Geräten mit
-flüchtigem Systemlog (DietPi legt mit `ramlog` ganz `/var/log` in den RAM) wären
-die Beweise nach dem nächsten Neustart weg. Genau die Logs, aus denen die
-Befunde dieses Projekts stammen, liegen dort.
+**Cap:** `logrotate` 5 MB × 2 for `service.log`, the same bound as the module
+logs (`RotatingFileHandler`, 5 MB × 2). Without a cap the file grows without
+limit on a card that is supposed to last years.
 
-Der **Ausgang des Dienstes** folgt derselben Regel: die systemd-Unit schreibt
-mit `StandardOutput=append:…/data/logs/service.log` dorthin und nicht allein ins
-Journal. Damit hängt die Nachvollziehbarkeit an unserer Unit und nicht an der
-Log-Politik des Betriebssystems; `journalctl -u bjorn` bleibt zusätzlich nutzbar.
+**Rule:** whoever looks for logs looks in `data/logs/`. Whoever wants them
+elsewhere changes the unit — not the operating system. An adaptation that
+rebuilds the host's `/var/log` is not a Bjorn adaptation.
 
-**Deckel:** `logrotate` 5 MB × 2 für `service.log`, dieselbe Grenze wie bei den
-Modullogs (`RotatingFileHandler`, 5 MB × 2). Ohne Deckel wächst die Datei
-unbegrenzt auf einer Karte, die jahrelang halten soll.
+## 6. Deliberately not solved here
 
-**Regel:** Wer Logs sucht, sucht in `data/logs/`. Wer sie umlegen will, ändert
-die Unit — nicht das Betriebssystem. Eine Anpassung, die `/var/log` des
-Wirtssystems umbaut, ist keine Bjorn-Anpassung.
+- **`zombies/` stays empty.** No action writes there, only comment strings
+  mentioning zombies. The counter is dead upstream, not broken on this device.
+  A real zombie mechanism would be a new attack technique and does not belong
+  in a hardware adaptation.
+- **The clock.** The Zero 2 W has no RTC; time has to come from the network.
+  That is an install concern.
+- **Update check and Tailscale.** Separate operations repository, so they do
+  not block the upstream merge.
 
-## 6. Was hier bewusst nicht gelöst wird
+## 7. Working rules
 
-- **`zombies/` bleibt leer.** Es gibt keinen Aktionscode, der dorthin schreibt,
-  nur Kommentartexte, die Zombies erwähnen. Der Zähler ist bei Upstream tot,
-  nicht auf diesem Gerät kaputt. Ein eigener Zombie-Mechanismus wäre ein neues
-  Angriffsverfahren und gehört nicht in eine Hardware-Anpassung.
-- **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
-  ist Installationssache.
-- **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
-  Upstream-Merge nicht blockieren.
-
-## 7. Arbeitsregeln
-
-- **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
-  dieses Dokument.
-- **Blaupause:** `design.md` (was und warum), `roadmap.md` (was als Nächstes),
-  `changelog.md` (was passiert ist). Keine Datei ist ein Arbeitsprotokoll.
-- **Changelog** nach keepachangelog.com, **ohne `Unreleased`-Block** — offene
-  Vorhaben stehen in der Roadmap, nicht doppelt.
-- **Deutsch und Englisch parallel.** `blaupause/*.md` ist die deutsche Fassung,
-  `blaupause/en/*.md` die englische.
-- **Ein Versionssprung bricht keine Installation.** Ein neues Release ändert
-  bestehende Installationen über den Installer, nie über eine Notiz.
-- **Pre-Alpha bleibt ungetaggt.** Ein Tag erst, wenn die Fassung auf echter
-  Hardware gelaufen ist.
+- **Design first.** Changing something described here means changing this
+  document first.
+- **Blueprint:** `design.md` (what and why), `roadmap.md` (what is next),
+  `changelog.md` (what happened). None of them is a work log.
+- **Changelog** per keepachangelog.com, **without an `Unreleased` block** —
+  open work lives in the roadmap, not twice.
+- **Language follows the original repository: English leads.** `blaupause/*.md`
+  is English, the German counterpart sits next to it as `*-de.md`. Same rule as
+  the other projects (README.md / README-de.md).
+- **A version bump never breaks a running installation.** A release changes
+  existing installs through the installer, never through a note.
+- **Release cuts are tagged, intermediate states are not.** Internal series
+  `v0.1.0-alpha.1`, `-alpha.2`, …; a given commit is only tagged once it has
+  run on real hardware. Devices pick the highest `vX.Y.Z` tag with `sort -V`
+  (otherwise `v1.9.0` beats `v1.10.0`). Tags are immutable: a mistake gets a
+  new patch release, never a moved tag.
