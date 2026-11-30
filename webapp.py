@@ -1,4 +1,6 @@
 #webapp.py 
+import base64
+import hmac
 import json
 import threading
 import http.server
@@ -20,10 +22,64 @@ logger = Logger(name="webapp.py", level=logging.DEBUG)
 favicon_path = os.path.join(shared_data.webdir, '/images/favicon.ico')
 
 class CustomHandler(http.server.SimpleHTTPRequestHandler):
+    # Static files are only served from here. Everything else in the working
+    # directory - data/ with the loot and cracked credentials, config/,
+    # backup/, .git - stays unreachable over HTTP.
+    ALLOWED_STATIC_PREFIXES = ('web/',)
+
     def __init__(self, *args, **kwargs):
         self.shared_data = shared_data
         self.web_utils = WebUtils(shared_data, logger)
         super().__init__(*args, **kwargs)
+
+    # -- authentication ---------------------------------------------------
+
+    def _auth_settings(self):
+        cfg = self.shared_data.config or {}
+        return (
+            bool(cfg.get("web_auth_enabled", True)),
+            cfg.get("web_auth_user") or "bjorn",
+            cfg.get("web_auth_password") or "",
+        )
+
+    def _authorized(self):
+        enabled, user, password = self._auth_settings()
+        if not enabled:
+            return True
+        if not password:
+            # Fail closed: without a configured password nobody gets in,
+            # rather than everybody.
+            return False
+        header = self.headers.get("Authorization", "")
+        if not header.startswith("Basic "):
+            return False
+        try:
+            decoded = base64.b64decode(header[6:].strip()).decode("utf-8", "replace")
+        except Exception:
+            return False
+        given_user, sep, given_password = decoded.partition(":")
+        if not sep:
+            return False
+        return (hmac.compare_digest(given_user, user)
+                and hmac.compare_digest(given_password, password))
+
+    def _require_auth(self):
+        if self._authorized():
+            return True
+        body = b"Authentication required.\n"
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Bjorn", charset="UTF-8"')
+        self.send_header("Content-type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
+    def _static_path_allowed(self, path):
+        rel = os.path.normpath(path.split('?', 1)[0].lstrip('/'))
+        if rel.startswith('..') or os.path.isabs(rel):
+            return False
+        return rel.startswith(self.ALLOWED_STATIC_PREFIXES)
 
     def log_message(self, format, *args):
         # Override to suppress logging of GET requests.
@@ -58,6 +114,8 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         # Handle GET requests. Serve the HTML interface and the EPD image.
+        if not self._require_auth():
+            return
         if self.path == '/index.html' or self.path == '/':
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'index.html'), 'text/html')
         elif self.path == '/config.html':
@@ -112,11 +170,15 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.web_utils.download_file(self)
         elif self.path.startswith('/download_backup'):
             self.web_utils.download_backup(self)
-        else:
+        elif self._static_path_allowed(self.path):
             super().do_GET()
+        else:
+            self.send_error(404, "Not found")
 
     def do_POST(self):
         # Handle POST requests for saving configuration, connecting to Wi-Fi, clearing files, rebooting, and shutting down.
+        if not self._require_auth():
+            return
         if self.path == '/save_config':
             self.web_utils.save_configuration(self)
         elif self.path == '/connect_wifi':
@@ -167,6 +229,10 @@ class WebThread(threading.Thread):
         """
         while not self.shared_data.webapp_should_exit:
             try:
+                cfg = self.shared_data.config or {}
+                if cfg.get("web_auth_enabled", True) and not (cfg.get("web_auth_password") or ""):
+                    logger.error("web_auth_enabled is set but web_auth_password is empty - "
+                                 "the web interface refuses every request until a password is set.")
                 with socketserver.TCPServer(("", self.port), self.handler_class) as httpd:
                     self.httpd = httpd
                     logger.info(f"Serving at port {self.port}")

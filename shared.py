@@ -129,6 +129,9 @@ class SharedData:
             "log_critical": True,
             
             "startup_delay": 10,
+            "web_auth_enabled": True,
+            "web_auth_user": "bjorn",
+            "web_auth_password": "",
             "web_delay": 2,
             "screen_delay": 1,
             "comment_delaymin": 15,
