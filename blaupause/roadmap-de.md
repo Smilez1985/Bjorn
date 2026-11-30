@@ -9,26 +9,15 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Blockierend — vorher gilt nichts als fertig
 
-- [ ] **Patchserie auf dem Gerät einspielen und messen**
-      Der Code ist noch nie auf Hardware gelaufen. Bis dahin: Dienst auf einer
-      frisch geflashten Karte starten, vollständiges Bild auf dem Panel
-      bestätigen, keinen `imagegen`-Fehler in `data/logs/` finden.
-      Nächster Schritt: flashen, `install/install-bjorn.sh` laufen lassen,
-      `data/logs/service.log` lesen.
+- [ ] **Panel mit eigenen Augen bestätigen**
+      Das Bild wird gerendert und ausgeliefert (gemessen: 122×250, vollständiges
+      Layout, alle Zähler auf 0, WLAN-Symbol sichtbar), aber ob das Panel es
+      wirklich zeigt und wie die rote Ebene wirkt, sieht nur, wer davor steht.
 
-- [ ] **Web-Anmeldung setzen und prüfen**
-      Die Anmeldung fällt im Zweifel zu — ein unkonfiguriertes Gerät schweigt,
-      statt offen zu sein. Der Installer erzeugt ein Passwort in
-      `bjorn-web-passwort.txt`.
-      Nächster Schritt: unangemeldete Anfrage muss 401 liefern, angemeldete die
-      Seiten.
-
-- [ ] **Eigene Altlasten aus der NetKB entfernen**
-      Die alte Installation hat sich unter zwei Adressen selbst eingetragen und
-      beide als Ziel behandelt. Die IP-Sperre verhindert das künftig, räumt aber
-      nicht auf, was schon in `netkb.csv` steht.
-      Nächster Schritt: entscheiden zwischen Datenverzeichnis leeren und
-      gezielter Bereinigung.
+- [ ] **Zweite Installation ohne Handarbeit**
+      Der erste Lauf brauchte vier Handgriffe (GPIO-Pakete, PATH, Wireless-Tools,
+      die Python-3.13-Module). Alle stecken jetzt im Installer, aber dass eine
+      frische Karte ohne Eingriff durchläuft, hat noch niemand belegt.
 
 ## Kern — offen
 

@@ -8,23 +8,16 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Blocking — nothing counts as done before this
 
-- [ ] **Apply the patch series to the device and measure it**
-      The code has not run on hardware yet. Until it has: start the service on a
-      freshly flashed card, confirm the panel draws a complete frame, confirm no
-      `imagegen` error appears in `data/logs/`.
-      Next step: flash, run `install/install-bjorn.sh`, read `data/logs/service.log`.
+- [ ] **Confirm the panel with your own eyes**
+      The frame is rendered and served (verified: 122×250, complete layout, all
+      counters at 0, wireless icon visible), but only the person in front of the
+      device can tell whether the panel really shows it and how the red plane
+      looks.
 
-- [ ] **Set and verify the web login**
-      Authentication fails closed, so an unconfigured device is silent rather
-      than open. The installer generates a password into `bjorn-web-passwort.txt`.
-      Next step: check that an unauthenticated request gets 401 and an
-      authenticated one gets the pages.
-
-- [ ] **Clear the device's own leftovers from the NetKB**
-      The old installation recorded itself twice under two addresses and treated
-      both as targets. The IP blacklist stops this in future runs but does not
-      clean what is already in `netkb.csv`.
-      Next step: decide between wiping the data directory and a targeted cleanup.
+- [ ] **Second install without hand work**
+      The first run needed four manual steps (GPIO packages, PATH, wireless
+      tools, the Python 3.13 modules). All of them are in the installer now, but
+      nobody has proven that a fresh card runs through without touching it.
 
 ## Core — open
 
