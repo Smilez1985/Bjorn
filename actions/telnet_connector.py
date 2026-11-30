@@ -5,7 +5,10 @@ and logs the successful login attempts.
 
 import os
 import pandas as pd
-import telnetlib
+try:
+    import telnetlib
+except ModuleNotFoundError:  # Python 3.13 hat telnetlib entfernt (PEP 594)
+    import telnetlib_compat as telnetlib
 import threading
 import logging
 import time

@@ -27,6 +27,17 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
   `lgpio` kommen aus der Distribution, und die virtuelle Umgebung sieht sie.
 - `logrotate` und `iproute2` werden als Abhängigkeit installiert; Dienstlog und
   Adresserkennung brauchen sie.
+- Die Web-Oberfläche startet unter Python 3.13: `cgi` ist aus der
+  Standardbibliothek entfernt, der Upload-Parser nutzt jetzt `email`.
+- Die Telnet-Aktionen laufen unter Python 3.13 wieder: `telnetlib` ist
+  entfernt, ein kleiner kompatibler Client liegt dem Projekt bei.
+- Die Anzeige zeigt den WLAN-Zustand: `iwgetid` liegt in `/usr/sbin`, das in
+  der Dienstumgebung nicht im Pfad stand.
+
+### Sicherheit
+- Ein eingespieltes Archiv kann nicht mehr aus dem Zielverzeichnis
+  heraus schreiben: Upload-Namen werden auf den reinen Dateinamen reduziert,
+  Archiveinträge vor dem Entpacken geprüft.
 
 ## [0.1.0] — 2026-11-30
 

@@ -3,7 +3,10 @@ steal_files_telnet.py - This script connects to remote Telnet servers using prov
 """
 
 import os
-import telnetlib
+try:
+    import telnetlib
+except ModuleNotFoundError:  # Python 3.13 hat telnetlib entfernt (PEP 594)
+    import telnetlib_compat as telnetlib
 import logging
 import time
 from rich.console import Console

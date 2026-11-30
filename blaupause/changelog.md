@@ -27,6 +27,17 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
   from the distribution and the virtual environment can see them.
 - `logrotate` and `iproute2` are installed as dependencies; the service log and
   the local address detection need them.
+- The web interface starts on Python 3.13: `cgi` was removed from the standard
+  library, the upload parser now uses `email`.
+- The telnet actions work on Python 3.13 again: `telnetlib` was removed, a
+  small compatible client ships with the project.
+- The display shows the wireless state: `iwgetid` lives in `/usr/sbin`, which
+  the service environment did not include.
+
+### Security
+- A restored archive can no longer write outside the target directory: upload
+  names are reduced to the bare file name and archive members are checked
+  before extraction.
 
 ## [0.1.0] — 2026-11-30
 

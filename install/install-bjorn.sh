@@ -134,6 +134,8 @@ ExecStart=${BJORN_DIR}/venv/bin/python ${BJORN_DIR}/Bjorn.py
 Restart=on-failure
 RestartSec=10
 Environment="PYTHONUNBUFFERED=1"
+# iwgetid liegt in /usr/sbin; ohne diesen Pfad meldet die Anzeige kein WLAN.
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 StandardOutput=append:${BJORN_DIR}/data/logs/service.log
 StandardError=append:${BJORN_DIR}/data/logs/service.log
 

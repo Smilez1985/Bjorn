@@ -7,7 +7,8 @@ import json
 import csv
 import zipfile
 import uuid
-import cgi
+from email import policy
+from email.parser import BytesParser
 import io
 import importlib
 import logging
@@ -227,19 +228,42 @@ class WebUtils:
             handler.end_headers()
             handler.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode('utf-8'))
 
+    def single_upload(self, headers, body):
+        """Ersatz fuer cgi.FieldStorage (in Python 3.13 entfernt).
+
+        Nimmt den ersten Teil mit Dateinamen aus einem multipart/form-data-
+        Rumpf und gibt (Dateiname, Bytes) zurueck, sonst (None, None).
+        """
+        content_type = headers.get('Content-type') or headers.get('Content-Type') or ''
+        if 'multipart/form-data' not in content_type:
+            return None, None
+        raw = f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode() + body
+        message = BytesParser(policy=policy.default).parsebytes(raw)
+        for part in message.iter_parts():
+            filename = part.get_filename()
+            if filename:
+                return filename, part.get_payload(decode=True) or b""
+        return None, None
+
     def restore(self, handler):
         try:
             content_length = int(handler.headers['Content-Length'])
             field_data = handler.rfile.read(content_length)
-            field_storage = cgi.FieldStorage(fp=io.BytesIO(field_data), headers=handler.headers, environ={'REQUEST_METHOD': 'POST'})
+            file_name, file_bytes = self.single_upload(handler.headers, field_data)
 
-            file_item = field_storage['file']
-            if file_item.filename:
-                backup_path = os.path.join(self.shared_data.upload_dir, file_item.filename)
+            if file_name:
+                # Nur der reine Dateiname: ein Name wie ../../etc/x darf das
+                # Zielverzeichnis nicht verlassen.
+                backup_path = os.path.join(self.shared_data.upload_dir, os.path.basename(file_name))
                 with open(backup_path, 'wb') as output_file:
-                    output_file.write(file_item.file.read())
+                    output_file.write(file_bytes)
 
                 with zipfile.ZipFile(backup_path, 'r') as backup_zip:
+                    target = os.path.realpath(self.shared_data.currentdir)
+                    for member in backup_zip.namelist():
+                        resolved = os.path.realpath(os.path.join(target, member))
+                        if not resolved.startswith(target + os.sep) and resolved != target:
+                            raise ValueError(f"Archiveintrag zeigt aus dem Ziel heraus: {member}")
                     backup_zip.extractall(self.shared_data.currentdir)
 
                 handler.send_response(200)
