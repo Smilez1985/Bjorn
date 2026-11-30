@@ -41,6 +41,7 @@ class SharedData:
 
         # Update MAC blacklist without immediate save
         self.update_mac_blacklist()
+        self.update_ip_blacklist()
         self.setup_environment() # Setup the environment
         self.initialize_variables() # Initialize the variables used by the application
         self.create_livestatusfile() 
@@ -185,6 +186,37 @@ class SharedData:
             logger.warning("Could not add local MAC to blacklist: MAC address not found")
 
 
+
+    def get_local_ips(self):
+        """IPv4 addresses of all local interfaces, loopback excluded."""
+        ips = set()
+        try:
+            result = subprocess.run(['ip', '-4', '-o', 'addr', 'show'],
+                                    capture_output=True, text=True)
+            for line in result.stdout.splitlines():
+                # 2: wlan0    inet 192.168.1.5/24 brd ... scope global wlan0
+                parts = line.split()
+                if len(parts) > 3 and parts[1] != 'lo':
+                    ips.add(parts[3].split('/')[0])
+        except Exception as e:
+            logger.error(f"Error reading local IP addresses: {e}")
+        return ips
+
+    def update_ip_blacklist(self):
+        """Keep the device's own addresses out of the target list.
+
+        A host that scanned the network before it had an ARP entry for itself
+        ends up in netkb.csv without a MAC, so the MAC blacklist cannot catch
+        it. Without this the device brute-forces and steals from itself.
+        """
+        if 'ip_scan_blacklist' not in self.config:
+            self.config['ip_scan_blacklist'] = []
+        for ip in sorted(self.get_local_ips()):
+            if ip not in self.config['ip_scan_blacklist']:
+                self.config['ip_scan_blacklist'].append(ip)
+                logger.info(f"Added local IP {ip} to blacklist")
+            else:
+                logger.info(f"Local IP {ip} already in blacklist")
 
     def get_raspberry_mac(self):
         """Get the MAC address of the primary network interface (usually wlan0 or eth0)."""

