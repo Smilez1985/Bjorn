@@ -25,6 +25,16 @@ Tailscale, operational monitoring — lives in a separate operations repository.
 | `zero2w-hw` | the upstreamable patch series: few, separate, individually justified commits |
 | `entwicklung` | our development line; carries `zero2w-hw` plus the blueprint and everything not (yet) upstreamable |
 
+Keeping up with upstream:
+
+```sh
+git fetch upstream
+git rebase upstream/main zero2w-hw
+```
+
+If a patch no longer applies because upstream solved it, drop the patch rather
+than resolving it — that is the point of keeping them separate.
+
 Rule: a patch that could go upstream is built in `zero2w-hw` first and merged
 into `entwicklung` afterwards — never the other way round. A rebase onto
 `upstream/main` has to run without manual work; if it does not, the patch was

@@ -27,6 +27,16 @@ Betriebsrepo.
 | `zero2w-hw` | die upstream-fähige Patchserie: wenige, getrennte Commits, jeder einzeln begründet |
 | `entwicklung` | unsere Entwicklungslinie; enthält `zero2w-hw` plus Blaupause und alles, was (noch) nicht upstream-fähig ist |
 
+Upstream nachziehen:
+
+```sh
+git fetch upstream
+git rebase upstream/main zero2w-hw
+```
+
+Greift ein Patch nicht mehr, weil Upstream es gelöst hat: Patch fallen lassen,
+nicht auflösen — genau dafür sind sie getrennt.
+
 Regel: Ein Patch, der upstream gehören könnte, wird **zuerst** in
 `zero2w-hw` gebaut und später nach `entwicklung` geholt — nicht umgekehrt.
 Ein Rebase auf `upstream/main` muss ohne Handarbeit durchlaufen; geht das

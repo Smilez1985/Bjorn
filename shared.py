@@ -194,7 +194,7 @@ class SharedData:
             result = subprocess.run(['ip', '-4', '-o', 'addr', 'show'],
                                     capture_output=True, text=True)
             for line in result.stdout.splitlines():
-                # 2: wlan0    inet 192.168.1.5/24 brd ... scope global wlan0
+                # 2: wlan0    inet 192.0.2.5/24 brd ... scope global wlan0
                 parts = line.split()
                 if len(parts) > 3 and parts[1] != 'lo':
                     ips.add(parts[3].split('/')[0])
