@@ -30,6 +30,8 @@ import subprocess
 logger = Logger(name="display.py", level=logging.DEBUG)
 
 class Display:
+    # Stats whose non-zero value is worth a red pixel on 3-colour panels.
+    CRITICAL_STATS = {2, 3, 6}  # vulnerabilities, credentials, zombies
     def __init__(self, shared_data):
         """Initialize the display and start the main image and shared data update threads."""
         self.shared_data = shared_data
@@ -284,6 +286,13 @@ class Display:
                 self.display_comment(self.shared_data.bjornorch_status)
                 image = Image.new('1', (self.shared_data.width, self.shared_data.height))
                 draw = ImageDraw.Draw(image)
+                # 3-colour panels get a second plane. Only the values marked
+                # critical below are drawn there; the rest stays white.
+                red_image = None
+                red_draw = None
+                if self.epd_helper.dual_plane:
+                    red_image = Image.new('1', (self.shared_data.width, self.shared_data.height), 255)
+                    red_draw = ImageDraw.Draw(red_image)
                 draw.rectangle((0, 0, self.shared_data.width, self.shared_data.height), fill=255)
                 draw.text((int(37 * self.scale_factor_x), int(5 * self.scale_factor_y)), "BJORN", font=self.shared_data.font_viking, fill=0)
                 draw.text((int(110 * self.scale_factor_x), int(170 * self.scale_factor_y)), self.manual_mode_txt, font=self.shared_data.font_arial14, fill=0)
@@ -310,9 +319,12 @@ class Display:
                     (self.shared_data.attacks, (int(100 * self.scale_factor_x), int(218 * self.scale_factor_y)), (int(102 * self.scale_factor_x), int(237 * self.scale_factor_y)), str(self.shared_data.attacksnbr)),
                 ]
 
-                for img, img_pos, text_pos, text in stats:
+                for idx, (img, img_pos, text_pos, text) in enumerate(stats):
                     image.paste(img, img_pos)
-                    draw.text(text_pos, text, font=self.shared_data.font_arial9, fill=0)
+                    if red_draw is not None and idx in self.CRITICAL_STATS and text != "0":
+                        red_draw.text(text_pos, text, font=self.shared_data.font_arial9, fill=0)
+                    else:
+                        draw.text(text_pos, text, font=self.shared_data.font_arial9, fill=0)
 
                 self.shared_data.update_bjornstatus()
                 image.paste(self.shared_data.bjornstatusimage, (int(3 * self.scale_factor_x), int(60 * self.scale_factor_y)))
@@ -342,9 +354,10 @@ class Display:
 
                 if self.screen_reversed:
                     image = image.transpose(Image.ROTATE_180)
+                    if red_image is not None:
+                        red_image = red_image.transpose(Image.ROTATE_180)
 
-                self.epd_helper.display_partial(image)
-                self.epd_helper.display_partial(image)
+                self.epd_helper.display_partial(image, red_image)
 
                 if self.web_screen_reversed:
                     image = image.transpose(Image.ROTATE_180)

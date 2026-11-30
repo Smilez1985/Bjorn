@@ -3,17 +3,26 @@
 import importlib
 import logging
 
+from PIL import Image
+
 logger = logging.getLogger(__name__)
 
 class EPDHelper:
     def __init__(self, epd_type):
         self.epd_type = epd_type
+        self._module = None
         self.epd = self._load_epd_module()
+
+    @property
+    def dual_plane(self):
+        """True for panels that take a separate black and red buffer."""
+        return bool(getattr(self._module, 'DUAL_PLANE', False))
 
     def _load_epd_module(self):
         try:
             epd_module_name = f'resources.waveshare_epd.{self.epd_type}'
             epd_module = importlib.import_module(epd_module_name)
+            self._module = epd_module
             return epd_module.EPD()
         except ImportError as e:
             logger.error(f"EPD module {self.epd_type} not found: {e}")
@@ -48,9 +57,15 @@ class EPDHelper:
             logger.error(f"Error initializing EPD for partial update: {e}")
             raise
 
-    def display_partial(self, image):
+    def display_partial(self, image, red_image=None):
         try:
-            if hasattr(self.epd, 'displayPartial'):
+            if self.dual_plane:
+                # 3-colour panels expect both planes; anything not drawn on the
+                # red plane stays paper-white.
+                if red_image is None:
+                    red_image = Image.new('1', image.size, 255)
+                self.epd.display(self.epd.getbuffer(image), self.epd.getbuffer(red_image))
+            elif hasattr(self.epd, 'displayPartial'):
                 self.epd.displayPartial(self.epd.getbuffer(image))
             else:
                 self.epd.display(self.epd.getbuffer(image))
