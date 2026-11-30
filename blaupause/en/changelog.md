@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes. English; the German version lives in
+`blaupause/changelog.md`.
+
+**Format:** [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — per
+version the sections *Added*, *Changed*, *Deprecated*, *Removed*, *Fixed*,
+*Security*, **one line per change**: what changes for the user. No why, no
+measurements, no test numbers.
+
+**Deliberate deviation:** there is **no `Unreleased` block.** Work that is not
+finished lives in `roadmap.md`. A changelog that carries intentions becomes a
+second roadmap and drifts away from the first.
+
+**Versioning:** this fork counts on its own, independently of upstream's
+`version.txt`. Pre-alpha stays untagged.
+
+## [0.1.0] — 2026-11-30
+
+First version that runs on the Pi Zero 2 W with a three-colour panel.
+Untagged until it has run on real hardware.
+
+### Added
+
+- Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
+  credentials and zombies are drawn in red.
+- The device's own IP addresses are put on the scan blacklist at startup.
+- `blaupause/` with design, roadmap and changelog.
+
+### Changed
+
+- The web interface asks for a user name and password.
+- Each frame is drawn once instead of twice.
+- `shared.py` no longer creates the display binding twice.
+
+### Fixed
+
+- The device no longer attacks itself and no longer steals its own loot.
+- Stolen files are no longer copied into ever deeper loot folders.
+- The display recognises the three-colour panel and no longer crashes at start
+  on missing display values.
+
+### Security
+
+- Without a configured password the web interface refuses every request
+  instead of answering everybody.
+- Over HTTP only files below `web/` are reachable; loot, credentials,
+  configuration and source code are not.
