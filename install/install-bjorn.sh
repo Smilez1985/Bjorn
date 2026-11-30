@@ -55,7 +55,9 @@ apt-get update -qq
 apt-get install -y --no-install-recommends \
     git python3 python3-venv python3-dev python3-pip build-essential \
     libffi-dev libssl-dev libjpeg-dev zlib1g-dev libopenjp2-7 lsof \
-    nmap smbclient fonts-dejavu-core ca-certificates curl
+    nmap smbclient fonts-dejavu-core ca-certificates curl \
+    logrotate iproute2 \
+    python3-lgpio python3-spidev python3-gpiozero
 
 log "6/9 Quelltext holen (${BRANCH})"
 if [ -d "${BJORN_DIR}/.git" ]; then
@@ -71,12 +73,20 @@ echo "  Stand: $(git -C "${BJORN_DIR}" log --oneline -1)"
 
 log "7/9 Python-Umgebung"
 if [ ! -x "${BJORN_DIR}/venv/bin/python" ]; then
-    sudo -u "${BJORN_USER}" python3 -m venv "${BJORN_DIR}/venv"
+    # --system-site-packages: der EPD-Treiber holt sich gpiozero/spidev/lgpio
+    # als Distributionspakete. Ohne diesen Schalter fehlen sie im venv und der
+    # Anzeige-Start stirbt mit ModuleNotFoundError.
+    sudo -u "${BJORN_USER}" python3 -m venv --system-site-packages "${BJORN_DIR}/venv"
 fi
 sudo -u "${BJORN_USER}" "${BJORN_DIR}/venv/bin/pip" install --upgrade pip wheel -q
-# RPi.GPIO baut auf neueren Kerneln nicht mehr; lgpio/gpiozero decken das ab.
-sudo -u "${BJORN_USER}" "${BJORN_DIR}/venv/bin/pip" install -q \
-    $(grep -v '^RPi.GPIO' "${BJORN_DIR}/requirements.txt" | tr '\n' ' ')
+# Zwei Gruende, die Pins aus requirements.txt hier nicht zu verwenden:
+# RPi.GPIO baut gegen aktuelle Kernel nicht mehr (lgpio/gpiozero decken es ab),
+# und auf Debian 13 ist Python 3.13 - Pillow 9.4.0 hat dafuer kein Wheel und
+# laesst sich nicht uebersetzen. Also nach Namen installieren, nicht nach Pin.
+grep -v '^RPi.GPIO' "${BJORN_DIR}/requirements.txt" \
+    | sed -E 's/[<>=!~].*$//' | grep -v '^$' > /tmp/bjorn-req.txt
+echo "  Pakete: $(tr '\n' ' ' < /tmp/bjorn-req.txt)"
+sudo -u "${BJORN_USER}" "${BJORN_DIR}/venv/bin/pip" install -q -r /tmp/bjorn-req.txt
 
 log "8/9 Konfiguration"
 CFG="${BJORN_DIR}/config/shared_config.json"

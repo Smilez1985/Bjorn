@@ -15,6 +15,19 @@ second roadmap and drifts away from the first.
 **Versioning:** this fork counts on its own, independently of upstream's
 `version.txt`. Pre-alpha stays untagged.
 
+## [0.1.1] — 2026-12-01
+
+First run on real hardware (DietPi, Debian 13). What it turned up.
+
+### Fixed
+
+- The installer works on Debian 13: dependencies are installed by name, because
+  the pinned `Pillow 9.4.0` cannot be built for Python 3.13.
+- The display starts on a fresh system: `gpiozero`, `spidev` and `lgpio` come
+  from the distribution and the virtual environment can see them.
+- `logrotate` and `iproute2` are installed as dependencies; the service log and
+  the local address detection need them.
+
 ## [0.1.0] — 2026-11-30
 
 First version that runs on the Pi Zero 2 W with a three-colour panel.
