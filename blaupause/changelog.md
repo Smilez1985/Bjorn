@@ -34,6 +34,12 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
 - The display shows the wireless state: `iwgetid` lives in `/usr/sbin`, which
   the service environment did not include.
 
+- The counters no longer count `.gitkeep`: a fresh device reported one zombie
+  and one stolen file before it had scanned anything.
+- The display only redraws when the picture actually changes. Every three
+  seconds a full refresh ran, which on a three-colour panel is seconds of
+  flicker for an identical image.
+
 ### Security
 - A restored archive can no longer write outside the target directory: upload
   names are reduced to the bare file name and archive members are checked

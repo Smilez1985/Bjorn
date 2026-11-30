@@ -39,6 +39,9 @@ class Display:
         self.shared_data.bjornstatustext2 = "Awakening..."
         self.commentaire_ia = Commentaireia()
         self.semaphore = threading.Semaphore(10)
+        self.main_image = None
+        self.last_signature = None
+        self.manual_mode_txt = ""
         self.screen_reversed = self.shared_data.screen_reversed
         self.web_screen_reversed = self.shared_data.web_screen_reversed
 
@@ -186,11 +189,10 @@ class Display:
 
                 self.shared_data.crednbr = total_passwords
 
-                total_data = sum([len(files) for r, d, files in os.walk(self.shared_data.datastolendir)])
-                self.shared_data.datanbr = total_data
-
-                total_zombies = sum([len(files) for r, d, files in os.walk(self.shared_data.zombiesdir)])
-                self.shared_data.zombiesnbr = total_zombies
+                # Punktdateien zaehlen nicht: ein leeres Verzeichnis enthaelt
+                # .gitkeep und meldete sonst "1 Zombie".
+                self.shared_data.datanbr = self.count_real_files(self.shared_data.datastolendir)
+                self.shared_data.zombiesnbr = self.count_real_files(self.shared_data.zombiesdir)
                 total_attacks = sum([len(files) for r, d, files in os.walk(self.shared_data.actions_dir) if not r.endswith("__pycache__")]) - 2
 
                 self.shared_data.attacksnbr = total_attacks
@@ -209,6 +211,22 @@ class Display:
                 logger.error(f"Error: {e}")
             except Exception as e:
                 logger.error(f"Error updating shared data: {e}")
+
+    @staticmethod
+    def count_real_files(root):
+        """Dateien zaehlen, aber keine Punktdateien wie .gitkeep."""
+        return sum(1 for _, _, files in os.walk(root)
+                   for name in files if not name.startswith('.'))
+
+    def frame_signature(self):
+        """Alles, was auf dem Bild landet. Gleiche Signatur = gleiches Bild."""
+        d = self.shared_data
+        return (
+            d.targetnbr, d.portnbr, d.vulnnbr, d.crednbr, d.coinnbr, d.levelnbr,
+            d.zombiesnbr, d.networkkbnbr, d.datanbr, d.attacksnbr,
+            d.bjornstatustext, d.bjornstatustext2, d.bjornsay,
+            self.manual_mode_txt, d.wifi_connected, d.pan_connected, d.usb_active,
+        )
 
     def display_comment(self, status):
         """Display the comment based on the status of the BjornOrch."""
@@ -282,8 +300,15 @@ class Display:
         self.manual_mode_txt = ""
         while not self.shared_data.display_should_exit:
             try:
-                self.epd_helper.init_partial_update()
                 self.display_comment(self.shared_data.bjornorch_status)
+                # Ein 3-Farb-Panel kennt kein Partial-Update: jeder Aufruf ist
+                # ein Voll-Refresh (Sekunden, Flackern, Verschleiss). Also nur
+                # zeichnen, wenn das Bild wirklich anders aussieht.
+                signature = self.frame_signature()
+                if signature == self.last_signature:
+                    time.sleep(self.shared_data.screen_delay)
+                    continue
+                self.epd_helper.init_partial_update()
                 image = Image.new('1', (self.shared_data.width, self.shared_data.height))
                 draw = ImageDraw.Draw(image)
                 # 3-colour panels get a second plane. Only the values marked
@@ -358,6 +383,7 @@ class Display:
                         red_image = red_image.transpose(Image.ROTATE_180)
 
                 self.epd_helper.display_partial(image, red_image)
+                self.last_signature = signature
 
                 if self.web_screen_reversed:
                     image = image.transpose(Image.ROTATE_180)

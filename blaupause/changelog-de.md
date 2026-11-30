@@ -34,6 +34,12 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
 - Die Anzeige zeigt den WLAN-Zustand: `iwgetid` liegt in `/usr/sbin`, das in
   der Dienstumgebung nicht im Pfad stand.
 
+- Die Zähler zählen kein `.gitkeep` mehr: ein frisches Gerät meldete einen
+  Zombie und eine gestohlene Datei, bevor es überhaupt gescannt hatte.
+- Die Anzeige zeichnet nur noch neu, wenn sich das Bild wirklich ändert.
+  Vorher lief alle drei Sekunden ein Voll-Refresh — auf einem 3-Farb-Panel
+  Sekunden Flackern für dasselbe Bild.
+
 ### Sicherheit
 - Ein eingespieltes Archiv kann nicht mehr aus dem Zielverzeichnis
   heraus schreiben: Upload-Namen werden auf den reinen Dateinamen reduziert,
