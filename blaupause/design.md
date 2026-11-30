@@ -12,8 +12,11 @@ Basis `42f1dc3`, Fassung 1.0.0 alpha 2. Der Fork ist absichtlich dünn.
 die Fernzugriffspunkte schließen, ohne den Anschluss an Upstream zu verlieren.
 
 **Nicht-Ziel:** Bjorn neu zu schreiben. Was upstream gelöst ist, bleibt
-upstream. Eigene Erweiterungen, die nicht in den Bjorn-Code gehören
-(Update-Prüfung, Tailscale, Installer), leben in einem getrennten
+upstream.
+
+Der **Installer** (`install/install-bjorn.sh`) gehört hierher: er richtet
+Bjorn ein und ist ohne Bjorn nutzlos. Was Bjorn nicht einrichtet —
+Update-Prüfung, Tailscale, Betriebsüberwachung — lebt in einem getrennten
 Betriebsrepo.
 
 ### Branch-Modell

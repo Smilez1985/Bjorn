@@ -12,8 +12,10 @@ A fork of [infinition/Bjorn](https://github.com/infinition/Bjorn), base
 remote-access holes, without losing the connection to upstream.
 
 **Not the goal:** rewriting Bjorn. What upstream solves stays upstream.
-Extensions that are not Bjorn code (update check, Tailscale, installer) live
-in a separate operations repository.
+
+The **installer** (`install/install-bjorn.sh`) belongs here: it sets Bjorn up
+and is useless without Bjorn. What does not set Bjorn up — update check,
+Tailscale, operational monitoring — lives in a separate operations repository.
 
 ### Branch model
 
