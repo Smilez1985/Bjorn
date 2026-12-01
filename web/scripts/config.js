@@ -1,4 +1,9 @@
 
+// Felder, die einen Schieberegler bekommen: key -> [min, max, Schritt, Einheit]
+const RANGE_FIELDS = {
+    min_redraw_minutes: [1, 1440, 1, "min"]
+};
+
 function generateConfigForm(config) {
     const formElement = document.querySelector(".config-form");
     formElement.innerHTML = ''; // Clear the form
@@ -30,6 +35,15 @@ function generateConfigForm(config) {
                 <div class="section-item">
                     <label for="${key}">${key}:</label>
                     <input type="text" id="${key}" name="${key}" value="${listValue}">
+                </div>
+            `;
+        } else if (key in RANGE_FIELDS) {
+            const [rMin, rMax, rStep, rUnit] = RANGE_FIELDS[key];
+            rightColumn.innerHTML += `
+                <div class="section-item">
+                    <label for="${key}">${key} (${rUnit}): <output id="${key}_out">${value}</output></label>
+                    <input type="range" id="${key}" name="${key}" min="${rMin}" max="${rMax}" step="${rStep}" value="${value}"
+                           oninput="document.getElementById('${key}_out').textContent = this.value">
                 </div>
             `;
         } else if (!isNaN(value) && !key.toLowerCase().includes("ip") && !key.toLowerCase().includes("mac")) {

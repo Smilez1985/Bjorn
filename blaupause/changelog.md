@@ -67,6 +67,9 @@ Untagged until it has run on real hardware.
 - Zombies are recorded: a host with working SSH credentials gets a marker and
   one record file, so the counter on the display shows something real.
 
+- The minimum time between two frames is adjustable in the web interface: a
+  slider from one minute to one day, in minute steps. Default ten minutes.
+
 ### Changed
 
 - The web interface asks for a user name and password.

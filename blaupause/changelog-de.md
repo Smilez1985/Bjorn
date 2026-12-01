@@ -69,6 +69,10 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   bekommt einen Marker und eine Datensatzdatei, damit der Zähler auf der
   Anzeige etwas Echtes zeigt.
 
+- Der Mindestabstand zwischen zwei Bildern ist in der Web-Oberfläche
+  einstellbar: ein Schieberegler von einer Minute bis zu einem Tag, in
+  Minutenschritten. Vorgabe zehn Minuten.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

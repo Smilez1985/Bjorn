@@ -134,9 +134,12 @@ class SharedData:
             "web_auth_user": "bjorn",
             "web_auth_password": "",
             "web_delay": 2,
-            "screen_delay": 1,
-            "comment_delaymin": 15,
-            "comment_delaymax": 30,
+            "screen_delay": 5,
+            # Mindestabstand zwischen zwei Bildern: ein 3-Farb-Panel macht bei
+            # jedem Bild einen Voll-Refresh mit sichtbarem Flackern.
+            "min_redraw_minutes": 10,
+            "comment_delaymin": 120,
+            "comment_delaymax": 180,
             "livestatus_delay": 8,
             "image_display_delaymin": 2,
             "image_display_delaymax": 8,

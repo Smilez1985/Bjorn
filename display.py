@@ -42,6 +42,13 @@ class Display:
         self.main_image = None
         self.last_signature = None
         self.manual_mode_txt = ""
+        self.last_redraw = 0.0
+        try:
+            minutes = float(self.shared_data.config.get('min_redraw_minutes', 10))
+        except (TypeError, ValueError):
+            minutes = 10.0
+        # 1 Minute bis 1 Tag, alles dazwischen ist erlaubt.
+        self.min_redraw_interval = max(60.0, min(86400.0, minutes * 60.0))
         self.screen_reversed = self.shared_data.screen_reversed
         self.web_screen_reversed = self.shared_data.web_screen_reversed
 
@@ -319,7 +326,12 @@ class Display:
                     changed = [name for name, old, new in zip(self.SIGNATURE_FIELDS,
                                                               self.last_signature, signature)
                                if old != new]
-                    logger.info(f"Neu gezeichnet, geaendert: {', '.join(changed) or 'nur Bilddaten'}")
+                    since = time.time() - self.last_redraw
+                    if since < self.min_redraw_interval:
+                        time.sleep(self.shared_data.screen_delay)
+                        continue
+                    logger.info(f"Neu gezeichnet nach {int(since)} s, geaendert: "
+                                f"{', '.join(changed) or 'nur Bilddaten'}")
                 self.epd_helper.init_partial_update()
                 image = Image.new('1', (self.shared_data.width, self.shared_data.height))
                 draw = ImageDraw.Draw(image)
@@ -398,6 +410,7 @@ class Display:
 
                 self.epd_helper.display_partial(image, red_image)
                 self.last_signature = signature
+                self.last_redraw = time.time()
 
                 if self.web_screen_reversed:
                     image = image.transpose(Image.ROTATE_180)
