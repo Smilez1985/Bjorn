@@ -60,13 +60,19 @@ TMP="$(mktemp)"
 holen "$USER_URL" "$TMP"
 echo "   Quelle: $(wc -l < "$TMP") Eintraege"
 [ -f "$DICT/users.txt" ] && cp "$DICT/users.txt" "$DICT/users.txt.$STAMP.bak"
-grep -v '^[[:space:]]*$' "$TMP" | grep -v '^#' | head -n "$LIMIT_U" > "$DICT/users.txt"
+grep -v '^[[:space:]]*$' "$TMP" | grep -v '^#' > "$DICT/users.full.txt"
 rm -f "$TMP"
-echo "   Arbeitsdatei: $(wc -l < "$DICT/users.txt") Benutzer"
+echo "   Quelle vollstaendig: $(wc -l < "$DICT/users.full.txt") Benutzer"
 
-P=$(wc -l < "$DICT/passwords.txt")
-U=$(wc -l < "$DICT/users.txt")
+# Der Dienst laeuft als bjorn; wer das Skript mit sudo aufruft, hinterlaesst
+# sonst root-Dateien mit 0600, die Bjorn nicht lesen kann.
+chown -R "${BJORN_OWNER:-bjorn}:${BJORN_OWNER:-bjorn}" "$DICT" 2>/dev/null || true
+chmod 644 "$DICT"/*.txt "$DICT"/*.queue 2>/dev/null || true
+
 echo
-echo "Kombinationen je Host und Dienst: $((U * P))"
-echo "Dateien: $DICT  (passwords.full.txt = die ganze Liste, nur zur Ansicht)"
+echo "== Erster Block (Rotation macht tools/next-batch.sh bei jedem Start)"
+BJORN_DIR="$BJORN_DIR" bash "$(dirname "$0")/next-batch.sh" "${LIMIT_P:-200}" "${LIMIT_U:-20}" || true
+echo
+echo "Dateien: $DICT"
+echo "  *.full.txt = ganze Listen, *.queue = was noch nicht dran war"
 echo "Zum Wirksamwerden:  sudo systemctl restart bjorn"

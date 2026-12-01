@@ -130,6 +130,9 @@ Type=simple
 User=${BJORN_USER}
 Group=${BJORN_USER}
 WorkingDirectory=${BJORN_DIR}
+# Jeder Dienststart zieht den naechsten zufaelligen Block aus den Listen.
+# Das Minus davor: fehlen die Listen, startet Bjorn trotzdem.
+ExecStartPre=-${BJORN_DIR}/tools/next-batch.sh
 ExecStart=${BJORN_DIR}/venv/bin/python ${BJORN_DIR}/Bjorn.py
 Restart=on-failure
 RestartSec=10

@@ -74,6 +74,10 @@ Untagged until it has run on real hardware.
 - `tools/fetch-wordlists.sh` fetches public lists (SecLists) as test data and
   caps the working file, because the brute force has no limit of its own.
 
+- Each service start pulls a random block from the wordlists (200 passwords,
+  20 usernames by default). The rest waits in a queue, so over several runs
+  every entry is tried once, without a single run taking hours.
+
 ### Changed
 
 - The web interface asks for a user name and password.

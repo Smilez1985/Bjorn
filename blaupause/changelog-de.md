@@ -77,6 +77,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
 - `tools/fetch-wordlists.sh` holt öffentliche Listen (SecLists) als Testdaten
   und beschneidet die Arbeitsdatei, weil der Bruteforce selbst keinen Deckel hat.
 
+- Jeder Dienststart zieht einen zufälligen Block aus den Wortlisten (200
+  Passwörter, 20 Benutzernamen voreingestellt). Der Rest wartet in einer
+  Schlange: über mehrere Läufe kommt jeder Eintrag einmal dran, ohne dass ein
+  einzelner Lauf Stunden dauert.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.
