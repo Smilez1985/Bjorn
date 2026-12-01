@@ -74,6 +74,9 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Vorgaben (5 min bis 24 h) und eine freie Eingabe in Tagen, Stunden und
   Minuten. Alle drei schreiben denselben Wert.
 
+- `tools/fetch-wordlists.sh` holt öffentliche Listen (SecLists) als Testdaten
+  und beschneidet die Arbeitsdatei, weil der Bruteforce selbst keinen Deckel hat.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

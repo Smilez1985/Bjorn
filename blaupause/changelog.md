@@ -71,6 +71,9 @@ Untagged until it has run on real hardware.
   slider from one minute to one day, seven presets (5 min to 24 h) and a free
   entry in days, hours and minutes. All three write the same value.
 
+- `tools/fetch-wordlists.sh` fetches public lists (SecLists) as test data and
+  caps the working file, because the brute force has no limit of its own.
+
 ### Changed
 
 - The web interface asks for a user name and password.
