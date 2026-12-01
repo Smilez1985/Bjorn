@@ -95,6 +95,10 @@ Untagged until it has run on real hardware.
   (SQLite, WAL) and to `data/state/history.md`, and `/history` serves it as JSON.
   Hosts, ports, CVEs, credentials and zombies carry first and last sighting.
 
+- A "history" page shows what the device remembers: last run, host count, open
+  ports, vulnerabilities and credentials, per host first and last sighting,
+  ports opened or closed since the previous run, and the heaviest CVEs.
+
 ### Changed
 
 - The web interface asks for a user name and password.

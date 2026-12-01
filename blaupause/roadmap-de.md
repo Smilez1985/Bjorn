@@ -24,12 +24,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Nächster Schritt: je Wesen eine Vergleichsfunktion, aufgerufen am Ende
       eines Laufs.
 
-- [ ] **Web-Seite „Verlauf"**
-      `/history` liefert die Daten bereits als JSON; es fehlt die Seite darüber:
-      je Host erster und letzter Sichtungspunkt, Ports gegen den Lauf davor,
-      CVEs und Zugangsdaten mit Datum.
-      Nächster Schritt: die Seite gegen den vorhandenen Endpunkt bauen.
-
 ## Später
 
 - [ ] **Update-Prüfung im Betriebsrepo**

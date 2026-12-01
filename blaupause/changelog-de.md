@@ -100,6 +100,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   `/history` liefert es als JSON. Hosts, Ports, CVEs, Zugangsdaten und Zombies
   tragen ersten und letzten Sichtungspunkt.
 
+- Eine Seite „Verlauf" zeigt, was das Gerät erinnert: letzter Lauf, Hostzahl,
+  offene Ports, Schwachstellen und Zugangsdaten, je Host erster und letzter
+  Sichtungspunkt, seit dem Lauf davor aufgegangene oder geschlossene Ports und
+  die schwersten CVEs.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

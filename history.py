@@ -295,18 +295,56 @@ class History:
         os.replace(mit_tmp, self.md_path)
 
     def report(self):
-        """Kurzbericht als dict — fuer den JSON-Endpunkt der Oberflaeche."""
+        """Kurzbericht als dict — fuer die Seite 'Verlauf'.
+
+        Je Host: Sichtungspunkte, offene Ports, was gegenueber dem Lauf davor
+        neu oder weg ist, die schwersten CVEs und gefundene Zugangsdaten.
+        """
         cur = self.conn.cursor()
-        lauf = cur.execute("SELECT id, started, finished, hosts, ports, changed FROM runs ORDER BY id DESC LIMIT 1").fetchone()
-        hosts = cur.execute("SELECT ip, COALESCE(hostname,''), first_seen, last_seen FROM hosts ORDER BY ip").fetchall()
+        lauf = cur.execute(
+            "SELECT id, started, finished, hosts, ports, changed FROM runs ORDER BY id DESC LIMIT 1").fetchone()
+        vorher_id = None
+        if lauf:
+            zeile = cur.execute("SELECT id FROM runs WHERE id < ? ORDER BY id DESC LIMIT 1", (lauf[0],)).fetchone()
+            vorher_id = zeile[0] if zeile else None
+
+        def ports_von(run_id, ip):
+            if run_id is None:
+                return set()
+            return {p for (p,) in cur.execute(
+                "SELECT port FROM host_ports WHERE run_id=? AND ip=?", (run_id, ip)).fetchall()}
+
+        hosts = []
+        for ip, hostname, mac, first, last in cur.execute(
+                "SELECT ip, COALESCE(hostname,''), COALESCE(mac,''), first_seen, last_seen "
+                "FROM hosts ORDER BY ip").fetchall():
+            jetzt = ports_von(lauf[0] if lauf else None, ip)
+            davor = ports_von(vorher_id, ip)
+            cves = [{"cve": cve, "score": score} for cve, score in cur.execute(
+                "SELECT cve, COALESCE(score,0) FROM vulns WHERE ip=? ORDER BY COALESCE(score,0) DESC LIMIT 5",
+                (ip,)).fetchall()]
+            creds = [{"service": dienst, "user": user} for dienst, user in cur.execute(
+                "SELECT service, user FROM creds WHERE ip=?", (ip,)).fetchall()]
+            zombies = cur.execute("SELECT COUNT(*) FROM zombies WHERE ip=?", (ip,)).fetchone()[0]
+            hosts.append({
+                "ip": ip, "hostname": hostname, "mac": mac,
+                "first_seen": first, "last_seen": last,
+                "ports": sorted(jetzt, key=lambda x: int(x) if x.isdigit() else 0),
+                "new_ports": sorted(jetzt - davor, key=lambda x: int(x) if x.isdigit() else 0),
+                "gone_ports": sorted(davor - jetzt, key=lambda x: int(x) if x.isdigit() else 0),
+                "vulns": cves, "creds": creds, "zombie": bool(zombies),
+            })
+
         return {
             "run": {"id": lauf[0], "started": lauf[1], "finished": lauf[2],
                     "hosts": lauf[3], "ports": lauf[4], "changes": lauf[5]} if lauf else None,
-            "hosts": [{"ip": h[0], "hostname": h[1], "first_seen": h[2], "last_seen": h[3]} for h in hosts],
-            "vulns": [{"ip": r[0], "cve": r[1], "score": r[2]} for r in cur.execute(
-                "SELECT ip, cve, score FROM vulns ORDER BY score DESC LIMIT 20").fetchall()],
-            "creds": [{"ip": r[0], "service": r[1], "user": r[2]} for r in cur.execute(
-                "SELECT ip, service, user FROM creds").fetchall()],
-            "zombies": [{"ip": r[0], "user": r[1]} for r in cur.execute(
-                "SELECT ip, user FROM zombies").fetchall()],
+            "previous_run": vorher_id,
+            "summary": {
+                "hosts": len(hosts),
+                "ports": sum(len(h["ports"]) for h in hosts),
+                "vulns": cur.execute("SELECT COUNT(*) FROM vulns").fetchone()[0],
+                "creds": cur.execute("SELECT COUNT(*) FROM creds").fetchone()[0],
+                "zombies": cur.execute("SELECT COUNT(*) FROM zombies").fetchone()[0],
+            },
+            "hosts": hosts,
         }

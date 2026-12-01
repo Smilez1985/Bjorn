@@ -21,12 +21,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       host new or gone, port opened or closed, CVE new, credential new.
       Next step: one diff function per entity, called at the end of a run.
 
-- [ ] **Web page "history"**
-      `/history` already serves the data as JSON; what is missing is the page on
-      top of it: per host first and last sighting, ports now against the previous
-      run, CVEs and credentials with dates.
-      Next step: build the page against the existing endpoint.
-
 ## Later
 
 - [ ] **Update check in the operations repo**
