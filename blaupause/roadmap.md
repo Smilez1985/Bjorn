@@ -16,12 +16,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
-- [ ] **History store: know what changed, not just what is**
-      Today every scan overwrites `netkb.csv`; "new" means "not in the file yet".
-      Design section 8 fixes the shape: SQLite in `data/state/bjorn.db`, WAL
-      mode, plus a Markdown snapshot for humans and backups.
-      Next step: schema and writer, then fill it from the orchestrator run.
-
 - [ ] **Change detection on top of the store**
       With the store in place, a run has to be compared to the previous one:
       host new or gone, port opened or closed, CVE new, credential new.

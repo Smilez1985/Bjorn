@@ -91,6 +91,10 @@ Untagged until it has run on real hardware.
   top five by severity, nothing below 4.0. vulners returned 64 lines for one
   host, including a placeholder id and entries scored 0.0.
 
+- The device now has a memory: every run is written to `data/state/bjorn.db`
+  (SQLite, WAL) and to `data/state/history.md`, and `/history` serves it as JSON.
+  Hosts, ports, CVEs, credentials and zombies carry first and last sighting.
+
 ### Changed
 
 - The web interface asks for a user name and password.

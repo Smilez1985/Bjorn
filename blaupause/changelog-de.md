@@ -95,6 +95,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Bewertung, die fünf schwersten, nichts unter 4.0. vulners lieferte für einen
   Host 64 Zeilen, darunter eine Platzhalter-Kennung und Einträge mit 0.0.
 
+- Das Gerät hat jetzt ein Gedächtnis: jeder Durchlauf landet in
+  `data/state/bjorn.db` (SQLite, WAL) und in `data/state/history.md`, und
+  `/history` liefert es als JSON. Hosts, Ports, CVEs, Zugangsdaten und Zombies
+  tragen ersten und letzten Sichtungspunkt.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

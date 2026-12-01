@@ -160,6 +160,8 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.web_utils.serve_manifest(self)
         elif self.path == '/apple-touch-icon':
             self.web_utils.serve_apple_touch_icon(self)
+        elif self.path == '/history':
+            self.web_utils.serve_history(self)
         elif self.path == '/get_logs':
             self.web_utils.serve_logs(self)
         elif self.path == '/list_credentials':

@@ -18,14 +18,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
-- [ ] **Gedächtnis: wissen, was sich geändert hat**
-      Heute überschreibt jeder Scan die `netkb.csv`; „neu" heißt „noch nicht in
-      der Datei". Design Abschnitt 8 legt die Form fest: SQLite in
-      `data/state/bjorn.db`, WAL-Modus, dazu eine Markdown-Ausgabe für Menschen
-      und Sicherungen.
-      Nächster Schritt: Schema und Schreiber, dann aus dem Orchestrator-Lauf
-      füllen.
-
 - [ ] **Änderungserkennung auf dem Gedächtnis**
       Mit dem Speicher muss ein Lauf gegen den vorherigen gehalten werden: Host
       neu oder weg, Port auf oder zu, CVE neu, Zugangsdaten neu.

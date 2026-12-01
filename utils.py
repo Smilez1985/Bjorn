@@ -146,6 +146,24 @@ class WebUtils:
             handler.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode('utf-8'))
 
 
+    def serve_history(self, handler):
+        """Verlauf als JSON: was Bjorn ueber die Zeit gesehen hat."""
+        try:
+            from history import History
+            if getattr(self, "_history", None) is None:
+                self._history = History(self.shared_data)
+            daten = self._history.report()
+            antwort = json.dumps(daten).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json")
+            handler.send_header("Content-Length", str(len(antwort)))
+            handler.end_headers()
+            handler.wfile.write(antwort)
+        except Exception as exc:
+            self.logger.error(f"Verlauf nicht abrufbar: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
     def serve_logs(self, handler):
         try:
             log_file_path = self.shared_data.webconsolelog

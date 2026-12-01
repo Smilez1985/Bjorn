@@ -22,6 +22,7 @@ import sys
 import threading
 from datetime import datetime, timedelta
 from actions.nmap_vuln_scanner import NmapVulnScanner
+from history import History
 from init_shared import shared_data
 from logger import Logger
 
@@ -36,6 +37,12 @@ class Orchestrator:
         self.failed_scans_count = 0  # Count the number of failed scans
         self.network_scanner = None
         self.last_vuln_scan_time = datetime.min  # Set the last vulnerability scan time to the minimum datetime value
+        # Das Gedaechtnis zuerst: es muss stehen, bevor der erste Lauf schreibt.
+        try:
+            self.history = History(self.shared_data)
+        except Exception as exc:
+            logger.error(f"Gedaechtnis nicht verfuegbar: {exc}")
+            self.history = None
         self.load_actions()  # Load all actions from the actions file
         actions_loaded = [action.__class__.__name__ for action in self.actions + self.standalone_actions]  # Get the names of the loaded actions
         logger.info(f"Actions loaded: {actions_loaded}")
@@ -307,6 +314,17 @@ class Orchestrator:
             current_data = self.shared_data.read_data()
             # Eigener Zeitplan, nicht an den Leerlauf gebunden.
             self.maybe_run_vulnerability_scan(current_data)
+            # Gedaechtnis am Anfang des Durchlaufs: am Ende kann er Stunden
+            # spaeter sein, wenn Aktionen laufen. Die Signatur verhindert
+            # Zeilen ohne Aenderung.
+            if self.history is not None:
+                try:
+                    neu = self.history.record(current_data)
+                    if neu:
+                        logger.info("Verlauf: " + ", ".join(
+                            f"{len(v)} {k}" for k, v in neu.items() if v))
+                except Exception as exc:
+                    logger.error(f"Verlauf konnte nicht geschrieben werden: {exc}")
             any_action_executed = False
             action_executed_status = None
             action_retry_pending = False
@@ -348,6 +366,7 @@ class Orchestrator:
                                 break
 
             self.shared_data.write_data(current_data)
+
 
             if not any_action_executed:
                 self.shared_data.bjornorch_status = "IDLE"
