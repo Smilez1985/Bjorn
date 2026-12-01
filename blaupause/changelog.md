@@ -22,6 +22,9 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
 - The installer pulls `freerdp2-x11`: the RDP actions call `xfreerdp`, which was
   never installed, so every RDP attempt ended in "failed" without saying why.
 
+- The vulnerability pass no longer waits for an idle cycle: it has its own
+  interval, so long brute force runs cannot starve it any more.
+
 ### Fixed
 
 - The installer works on Debian 13: dependencies are installed by name, because

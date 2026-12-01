@@ -22,6 +22,9 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
 - Der Installer holt `freerdp2-x11`: die RDP-Aktionen rufen `xfreerdp` auf, das
   nie installiert war — jeder RDP-Versuch endete mit „failed", ohne zu sagen warum.
 
+- Der Schwachstellen-Lauf wartet nicht mehr auf einen Leerlauf: er hat einen
+  eigenen Abstand, lange Bruteforce-Läufe können ihn nicht mehr aushungern.
+
 ### Behoben
 
 - Der Installer läuft auf Debian 13: Abhängigkeiten werden nach Namen
