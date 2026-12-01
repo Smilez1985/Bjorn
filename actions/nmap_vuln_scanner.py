@@ -6,6 +6,7 @@ import os
 import pandas as pd
 import subprocess
 import logging
+import re
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from rich.console import Console
@@ -27,6 +28,15 @@ class NmapVulnScanner:
     """
     def __init__(self, shared_data):
         self.shared_data = shared_data
+        # Rauschgrenze: was drunter liegt, ist keine Meldung wert.
+        try:
+            self.min_cve_score = float(shared_data.config.get("min_cve_score", 4.0))
+        except (TypeError, ValueError):
+            self.min_cve_score = 4.0
+        try:
+            self.max_cves = int(shared_data.config.get("max_cves_per_host", 5))
+        except (TypeError, ValueError):
+            self.max_cves = 5
         self.scan_results = []
         self.summary_file = self.shared_data.vuln_summary_file
         self.create_summary_file()
@@ -135,20 +145,29 @@ class NmapVulnScanner:
             # return 'failed'
 
     def parse_vulnerabilities(self, scan_result):
+        """CVEs aus der vulners-Ausgabe ziehen und auf das Wesentliche kuerzen.
+
+        vulners liefert auch Verweise (MEND:*), Exploit-UUIDs und Eintraege mit
+        Bewertung 0.0 - am 01.12.2026 kamen fuer einen Host 69 Zeilen heraus,
+        darunter "CVE-2026-12345". Fuer die Anzeige ist das keine Aussage.
+
+        Deshalb: nur echte CVE-Kennungen, je CVE die hoechste Bewertung,
+        Bewertungen unter min_cve_score fallen weg, sortiert und gekappt.
         """
-        Parses the Nmap scan result to extract vulnerabilities.
-        """
-        vulnerabilities = set()
-        capture = False
+        best = {}
         for line in scan_result.splitlines():
-            if "VULNERABLE" in line or "CVE-" in line or "*EXPLOIT*" in line:
-                capture = True
-            if capture:
-                if line.strip() and not line.startswith('|_'):
-                    vulnerabilities.add(line.strip())
-                else:
-                    capture = False
-        return "; ".join(vulnerabilities)
+            kennungen = set(re.findall(r"CVE-\d{4}-\d{3,}", line))
+            if not kennungen:
+                continue
+            treffer = re.search(r"\t(\d+(?:\.\d+)?)\t", line)
+            score = float(treffer.group(1)) if treffer else 0.0
+            for kennung in kennungen:
+                if score > best.get(kennung, 0.0):
+                    best[kennung] = score
+
+        wichtig = [(k, v) for k, v in best.items() if v >= self.min_cve_score]
+        wichtig.sort(key=lambda paar: -paar[1])
+        return "; ".join(f"{k} ({v})" for k, v in wichtig[:self.max_cves])
 
     def save_results(self, mac_address, ip, scan_result):
         """

@@ -87,6 +87,10 @@ Untagged until it has run on real hardware.
 - The vulnerability scan runs by default, and it re-checks the ports right
   before the check instead of trusting a scan that may be hours old.
 
+- Vulnerability output is filtered: real CVEs only, highest score per CVE, the
+  top five by severity, nothing below 4.0. vulners returned 64 lines for one
+  host, including a placeholder id and entries scored 0.0.
+
 ### Changed
 
 - The web interface asks for a user name and password.

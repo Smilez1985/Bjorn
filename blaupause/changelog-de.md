@@ -91,6 +91,10 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
 - Der Schwachstellen-Lauf ist standardmäßig an und prüft die Ports unmittelbar
   vorher neu, statt einem Scan zu vertrauen, der Stunden alt sein kann.
 
+- Die Schwachstellen-Ausgabe wird gefiltert: nur echte CVEs, je CVE die höchste
+  Bewertung, die fünf schwersten, nichts unter 4.0. vulners lieferte für einen
+  Host 64 Zeilen, darunter eine Platzhalter-Kennung und Einträge mit 0.0.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

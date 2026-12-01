@@ -147,6 +147,9 @@ class SharedData:
             "image_display_delaymax": 8,
             "scan_interval": 180,
             "scan_vuln_interval": 900,
+            # Schwachstellen-Ausgabe filtern: darunter ist es Rauschen.
+            "min_cve_score": 4.0,
+            "max_cves_per_host": 5,
             "failed_retry_delay": 600,
             "success_retry_delay": 900, 
             "ref_width" :122 ,
