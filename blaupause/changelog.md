@@ -40,6 +40,11 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
   seconds a full refresh ran, which on a three-colour panel is seconds of
   flicker for an identical image.
 
+- Red is back on the panel: the mode letter is drawn on the red plane, and the
+  red plane is served as `screen_red.png` so it can be checked.
+- The service starts on DietPi: without `nmcli` the Wi-Fi check crashed the
+  thread and the web interface never came up.
+
 ### Security
 - A restored archive can no longer write outside the target directory: upload
   names are reduced to the bare file name and archive members are checked
@@ -56,6 +61,11 @@ Untagged until it has run on real hardware.
   credentials and zombies are drawn in red.
 - The device's own IP addresses are put on the scan blacklist at startup.
 - `blaupause/` with design, roadmap and changelog.
+
+### Added
+
+- Zombies are recorded: a host with working SSH credentials gets a marker and
+  one record file, so the counter on the display shows something real.
 
 ### Changed
 

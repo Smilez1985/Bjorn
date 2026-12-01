@@ -152,7 +152,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.web_utils.serve_netkb_data(self)
         elif self.path == '/netkb_data_json':
             self.web_utils.serve_netkb_data_json(self)
-        elif self.path.startswith('/screen.png'):
+        elif self.path.startswith('/screen') and self.path.endswith('.png'):
             self.web_utils.serve_image(self)
         elif self.path == '/favicon.ico':
             self.web_utils.serve_favicon(self)

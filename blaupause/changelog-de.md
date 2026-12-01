@@ -40,6 +40,12 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
   Vorher lief alle drei Sekunden ein Voll-Refresh — auf einem 3-Farb-Panel
   Sekunden Flackern für dasselbe Bild.
 
+- Rot ist wieder auf dem Panel: das Moduszeichen liegt auf der roten Ebene, und
+  die rote Ebene wird als `screen_red.png` ausgeliefert, damit man sie prüfen
+  kann.
+- Der Dienst startet auf DietPi: ohne `nmcli` stürzte die WLAN-Prüfung ab und
+  die Web-Oberfläche kam nie hoch.
+
 ### Sicherheit
 - Ein eingespieltes Archiv kann nicht mehr aus dem Zielverzeichnis
   heraus schreiben: Upload-Namen werden auf den reinen Dateinamen reduziert,
@@ -56,6 +62,12 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Zugangsdaten und Zombies erscheinen in Rot.
 - Eigene IP-Adressen werden beim Start automatisch auf die Sperrliste gesetzt.
 - `blaupause/` mit Design, Roadmap und Changelog.
+
+### Hinzugefügt
+
+- Zombies werden verbucht: ein Host mit funktionierenden SSH-Zugangsdaten
+  bekommt einen Marker und eine Datensatzdatei, damit der Zähler auf der
+  Anzeige etwas Echtes zeigt.
 
 ### Geändert
 

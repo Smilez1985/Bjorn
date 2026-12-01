@@ -96,9 +96,32 @@ class Bjorn:
             logger.info("Orchestrator thread is not running.")
 
     def is_wifi_connected(self):
-        """Checks for Wi-Fi connectivity using the nmcli command."""
-        result = subprocess.Popen(['nmcli', '-t', '-f', 'active', 'dev', 'wifi'], stdout=subprocess.PIPE, text=True).communicate()[0]
-        self.wifi_connected = 'yes' in result
+        """Wi-Fi-Status ermitteln - mit Rueckfall, weil nmcli nicht ueberall da ist.
+
+        DietPi hat kein NetworkManager; dort brach der Aufruf mit
+        FileNotFoundError ab und riss den Thread mit.
+        """
+        try:
+            result = subprocess.run(['nmcli', '-t', '-f', 'active', 'dev', 'wifi'],
+                                    capture_output=True, text=True, timeout=5)
+            if result.returncode == 0:
+                self.wifi_connected = 'yes' in result.stdout
+                return self.wifi_connected
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            pass
+
+        try:
+            result = subprocess.run(['iwgetid', '-r'], capture_output=True, text=True, timeout=5)
+            self.wifi_connected = bool(result.stdout.strip())
+            return self.wifi_connected
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            pass
+
+        try:
+            with open('/sys/class/net/wlan0/operstate') as state:
+                self.wifi_connected = state.read().strip() == 'up'
+        except OSError:
+            self.wifi_connected = False
         return self.wifi_connected
 
     

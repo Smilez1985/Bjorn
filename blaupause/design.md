@@ -124,18 +124,26 @@ limit on a card that is supposed to last years.
 elsewhere changes the unit — not the operating system. An adaptation that
 rebuilds the host's `/var/log` is not a Bjorn adaptation.
 
-## 6. Deliberately not solved here
+## 6. Zombies
 
-- **`zombies/` stays empty.** No action writes there, only comment strings
-  mentioning zombies. The counter is dead upstream, not broken on this device.
-  A real zombie mechanism would be a new attack technique and does not belong
-  in a hardware adaptation.
+A zombie is a host whose SSH credentials work. `actions/zombify_ssh.py` records
+it: it appends one timestamped line to `~/.bjorn_zombie` on the host and writes
+`data/output/zombies/<ip>.json` locally, one file per host. The counter on the
+display counts those files, so it reports something true now.
+
+**Deliberately not a backdoor:** no persistence, no tunnel, no remote control.
+The marker proves the access still works and disappears with the user's home
+directory. Recording is idempotent — an existing record is left alone, so a host
+does not inflate the counter on every run.
+
+## 7. Deliberately not solved here
+
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.
 - **Update check and Tailscale.** Separate operations repository, so they do
   not block the upstream merge.
 
-## 7. Working rules
+## 8. Working rules
 
 - **Design first.** Changing something described here means changing this
   document first.

@@ -380,7 +380,11 @@ class WebUtils:
         handler.wfile.write(json.dumps(self.shared_data.config).encode('utf-8'))
 
     def serve_image(self, handler):
-        image_path = os.path.join(self.shared_data.webdir, 'screen.png')
+        # /screen.png oder /screen_red.png - beides liegt im web-Verzeichnis.
+        name = os.path.basename(handler.path.split('?', 1)[0]) or 'screen.png'
+        if name not in ('screen.png', 'screen_red.png'):
+            name = 'screen.png'
+        image_path = os.path.join(self.shared_data.webdir, name)
         try:
             with open(image_path, 'rb') as file:
                 handler.send_response(200)

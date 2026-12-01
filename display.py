@@ -218,6 +218,13 @@ class Display:
         return sum(1 for _, _, files in os.walk(root)
                    for name in files if not name.startswith('.'))
 
+    # Reihenfolge muss zu frame_signature() passen (nur fuer das Log).
+    SIGNATURE_FIELDS = (
+        "targetnbr", "portnbr", "vulnnbr", "crednbr", "coinnbr", "levelnbr",
+        "zombiesnbr", "networkkbnbr", "datanbr", "attacksnbr",
+        "status1", "status2", "kommentar", "modus", "wlan", "pan", "usb",
+    )
+
     def frame_signature(self):
         """Alles, was auf dem Bild landet. Gleiche Signatur = gleiches Bild."""
         d = self.shared_data
@@ -308,19 +315,26 @@ class Display:
                 if signature == self.last_signature:
                     time.sleep(self.shared_data.screen_delay)
                     continue
+                if self.last_signature is not None:
+                    changed = [name for name, old, new in zip(self.SIGNATURE_FIELDS,
+                                                              self.last_signature, signature)
+                               if old != new]
+                    logger.info(f"Neu gezeichnet, geaendert: {', '.join(changed) or 'nur Bilddaten'}")
                 self.epd_helper.init_partial_update()
                 image = Image.new('1', (self.shared_data.width, self.shared_data.height))
                 draw = ImageDraw.Draw(image)
-                # 3-colour panels get a second plane. Only the values marked
-                # critical below are drawn there; the rest stays white.
+                # 3-colour panels get a second plane: the mode letter and the
+                # three critical counters live there, everything else stays on
+                # the black plane.
                 red_image = None
                 red_draw = None
                 if self.epd_helper.dual_plane:
                     red_image = Image.new('1', (self.shared_data.width, self.shared_data.height), 255)
                     red_draw = ImageDraw.Draw(red_image)
+                mode_draw = red_draw if red_draw is not None else draw
                 draw.rectangle((0, 0, self.shared_data.width, self.shared_data.height), fill=255)
                 draw.text((int(37 * self.scale_factor_x), int(5 * self.scale_factor_y)), "BJORN", font=self.shared_data.font_viking, fill=0)
-                draw.text((int(110 * self.scale_factor_x), int(170 * self.scale_factor_y)), self.manual_mode_txt, font=self.shared_data.font_arial14, fill=0)
+                mode_draw.text((int(110 * self.scale_factor_x), int(170 * self.scale_factor_y)), self.manual_mode_txt, font=self.shared_data.font_arial14, fill=0)
                 
                 if self.shared_data.wifi_connected:
                     image.paste(self.shared_data.wifi, (int(3 * self.scale_factor_x), int(3 * self.scale_factor_y)))
@@ -387,10 +401,20 @@ class Display:
 
                 if self.web_screen_reversed:
                     image = image.transpose(Image.ROTATE_180)
+                    if red_image is not None:
+                        red_image = red_image.transpose(Image.ROTATE_180)
                 with open(os.path.join(self.shared_data.webdir, "screen.png"), 'wb') as img_file:
                     image.save(img_file)
                     img_file.flush()
                     os.fsync(img_file.fileno())
+
+                if red_image is not None:
+                    # Zweite Ebene separat ablegen: im screen.png steckt nur
+                    # Schwarz/Weiss, sonst ist die rote Ebene nicht pruefbar.
+                    with open(os.path.join(self.shared_data.webdir, "screen_red.png"), 'wb') as red_file:
+                        red_image.save(red_file)
+                        red_file.flush()
+                        os.fsync(red_file.fileno())
                 
                 time.sleep(self.shared_data.screen_delay)
             except Exception as e:

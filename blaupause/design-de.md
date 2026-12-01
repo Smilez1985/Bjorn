@@ -130,18 +130,27 @@ unbegrenzt auf einer Karte, die jahrelang halten soll.
 die Unit — nicht das Betriebssystem. Eine Anpassung, die `/var/log` des
 Wirtssystems umbaut, ist keine Bjorn-Anpassung.
 
-## 6. Was hier bewusst nicht gelöst wird
+## 6. Zombies
 
-- **`zombies/` bleibt leer.** Es gibt keinen Aktionscode, der dorthin schreibt,
-  nur Kommentartexte, die Zombies erwähnen. Der Zähler ist bei Upstream tot,
-  nicht auf diesem Gerät kaputt. Ein eigener Zombie-Mechanismus wäre ein neues
-  Angriffsverfahren und gehört nicht in eine Hardware-Anpassung.
+Ein Zombie ist ein Host, dessen SSH-Zugangsdaten funktionieren.
+`actions/zombify_ssh.py` verbucht ihn: eine Zeitstempelzeile landet in
+`~/.bjorn_zombie` auf dem Ziel, und lokal entsteht `data/output/zombies/<ip>.json`,
+eine Datei je Host. Der Zähler auf der Anzeige zählt diese Dateien — er sagt
+jetzt die Wahrheit.
+
+**Bewusst keine Hintertür:** keine Persistenz, kein Tunnel, keine Fernsteuerung.
+Der Marker bezeugt nur, dass der Zugang noch funktioniert, und verschwindet mit
+dem Home-Verzeichnis des Nutzers. Das Verbuchen ist idempotent — ein vorhandener
+Eintrag bleibt stehen, ein Host bläht den Zähler nicht bei jedem Lauf auf.
+
+## 7. Was hier bewusst nicht gelöst wird
+
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
   ist Installationssache.
 - **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
   Upstream-Merge nicht blockieren.
 
-## 7. Arbeitsregeln
+## 8. Arbeitsregeln
 
 - **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
   dieses Dokument.
