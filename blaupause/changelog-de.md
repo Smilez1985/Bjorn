@@ -19,6 +19,9 @@ zweiten Roadmap und driftet von ihr weg.
 
 Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
 
+- Der Installer holt `freerdp2-x11`: die RDP-Aktionen rufen `xfreerdp` auf, das
+  nie installiert war — jeder RDP-Versuch endete mit „failed", ohne zu sagen warum.
+
 ### Behoben
 
 - Der Installer läuft auf Debian 13: Abhängigkeiten werden nach Namen
@@ -81,6 +84,9 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Passwörter, 20 Benutzernamen voreingestellt). Der Rest wartet in einer
   Schlange: über mehrere Läufe kommt jeder Eintrag einmal dran, ohne dass ein
   einzelner Lauf Stunden dauert.
+
+- Der Schwachstellen-Lauf ist standardmäßig an und prüft die Ports unmittelbar
+  vorher neu, statt einem Scan zu vertrauen, der Stunden alt sein kann.
 
 ### Geändert
 

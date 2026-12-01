@@ -4,7 +4,6 @@ Was dieses Projekt ist, warum es so gebaut ist und wo seine Grenzen liegen.
 Belege und Messungen stehen in den Commit-Nachrichten, nicht hier.
 
 ## 1. Verhältnis zu Upstream
-
 Dies ist ein Fork von [infinition/Bjorn](https://github.com/infinition/Bjorn),
 Basis `42f1dc3`, Fassung 1.0.0 alpha 2. Der Fork ist absichtlich dünn.
 
@@ -43,7 +42,6 @@ Ein Rebase auf `upstream/main` muss ohne Handarbeit durchlaufen; geht das
 nicht, war der Patch zu groß.
 
 ## 2. Hardware
-
 Der Pi Zero 2 W braucht **keine** Anpassung: gleiches armhf-Userspace, gleicher
 GPIO-Kopf, gleiche 512 MB wie der Zero W. Wer hier einen Unterschied vermutet,
 sucht an der falschen Stelle.
@@ -69,8 +67,28 @@ Die zweite Ebene wird nur für drei Werte benutzt (Schwachstellen,
 Zugangsdaten, Zombies) und nur, wenn sie nicht `0` sind. Alles andere bleibt
 schwarz — rote Flächen auf E-Ink kosten Kontrast an anderer Stelle.
 
-## 3. Sicherheitskonzept
+## 3. Scannen
+Der Scanner findet Hosts und Ports. Alles andere hängt daran: Bruteforce je
+Dienst, Dateidiebstahl nach erfolgreicher Anmeldung, das Zombie-Verbuchen
+danach.
 
+**Der Schwachstellen-Lauf ist standardmäßig an.** Er war aus
+(`scan_vuln_running: false`), der Zähler auf der Anzeige konnte also nur Null
+zeigen, obwohl die Fähigkeit da ist — gegen die eigene SSH gemessen liefert
+`vulners.nse` CVEs ohne API-Schlüssel.
+
+**Vor der Prüfung werden die Ports neu gelesen.** Der Scanner kennt den Stand,
+als der Host zuletzt gesehen wurde; ein Dienst, der danach aufgegangen ist,
+bliebe für die Prüfung unsichtbar. Deshalb macht der Schwachstellen-Lauf selbst
+einen kurzen Portscan und arbeitet mit dessen Ergebnis.
+
+**Jede Aktion nennt das Programm, das sie braucht.** `smbclient` für SMB,
+`xfreerdp` für RDP, `paramiko` für SSH, `ftplib` für FTP, `pymysql` für SQL,
+der beigelegte Client für Telnet. Ein fehlendes Programm wird als *nicht
+verfügbar* gemeldet, nicht als *fehlgeschlagen*: ein Versuch, der nicht klappte,
+und eine Fähigkeit, die es nicht gibt, sind zwei verschiedene Aussagen.
+
+## 4. Sicherheitskonzept
 Bjorn ist ein Angriffswerkzeug mit einem Webserver. Beides zusammen heißt:
 wer den Server erreicht, kann das Gerät fernsteuern (`/reboot`, `/shutdown`,
 `/clear_files`, `/restore`, `/execute_manual_attack`).
@@ -92,8 +110,7 @@ wer den Server erreicht, kann das Gerät fernsteuern (`/reboot`, `/shutdown`,
    Heimnetzes gehören in die Installation auf dem Gerät, nicht in eine Datei,
    die gepusht wird. Prüfung vor jedem Push.
 
-## 4. Selbstschutz
-
+## 5. Selbstschutz
 Ein Gerät, das im selben Netz scannt, in dem es steht, muss sich selbst
 ausnehmen. Zwei Sperren greifen:
 
@@ -109,8 +126,7 @@ und seine eigene Beute kopiert.
 bereits in einem Beuteordner liegen. Ohne das kopiert jeder Scan die Beute des
 vorherigen Scans mit, und die Ordner wachsen bei jedem Durchlauf tiefer.
 
-## 5. Protokollierung
-
+## 6. Protokollierung
 Bjorn schreibt seine Modullogs nach **`data/logs/`** — im Datenverzeichnis des
 Projekts, nicht nach `/var/log`. Das bleibt so und ist Absicht: auf Geräten mit
 flüchtigem Systemlog (DietPi legt mit `ramlog` ganz `/var/log` in den RAM) wären
@@ -130,8 +146,7 @@ unbegrenzt auf einer Karte, die jahrelang halten soll.
 die Unit — nicht das Betriebssystem. Eine Anpassung, die `/var/log` des
 Wirtssystems umbaut, ist keine Bjorn-Anpassung.
 
-## 6. Zombies
-
+## 7. Zombies
 Ein Zombie ist ein Host, dessen SSH-Zugangsdaten funktionieren.
 `actions/zombify_ssh.py` verbucht ihn: eine Zeitstempelzeile landet in
 `~/.bjorn_zombie` auf dem Ziel, und lokal entsteht `data/output/zombies/<ip>.json`,
@@ -143,15 +158,68 @@ Der Marker bezeugt nur, dass der Zugang noch funktioniert, und verschwindet mit
 dem Home-Verzeichnis des Nutzers. Das Verbuchen ist idempotent — ein vorhandener
 Eintrag bleibt stehen, ein Host bläht den Zähler nicht bei jedem Lauf auf.
 
-## 7. Was hier bewusst nicht gelöst wird
+## 8. Gedächtnis
+Bjorn kennt nur die Gegenwart. Was er lernt, landet in `netkb.csv` und wird mit
+dem nächsten Scan überschrieben: kein erster Sichtungspunkt, kein letzter, kein
+Vergleich. „Neu" heißt dort „noch nicht in der CSV", nicht „geändert".
 
+Das ist die größte Blindstelle des Werkzeugs — größer als jede fehlende Aktion.
+
+### Ablage: SQLite, mit Markdown-Ausgabe
+
+`data/state/bjorn.db`, eine Datei, nach jedem Lauf geschrieben.
+
+SQLite und nicht Markdown, weil die Anforderung Abfragen sind und keine Prosa:
+je Host der letzte Stand, der Unterschied zum Lauf davor, die Geschichte eines
+Ports, die Zugangsdaten, die wann auftauchten. Textdateien hieße: bei jedem
+Seitenaufbau parsen und Sperren selbst bauen; SQLite gibt Transaktionen,
+Indizes und eine Abfragesprache mit der Standardbibliothek.
+
+Stromausfall ist das echte Risiko auf einem Pi ohne USV, deshalb läuft die
+Datenbank im WAL-Modus und jede Schreibung ist eine kurze Transaktion.
+
+Daneben entsteht nach jedem Lauf eine Markdown-Ausgabe
+(`data/state/history.md`). Sie ist nicht die Wahrheit, sondern das, was ein
+Mensch liest, wenn die Datenbank weg ist oder das Werkzeug nicht startet — und
+was in eine Sicherung wandert.
+
+**Nicht** in `/var/log`: DietPi legt das ins RAM, und ein Gedächtnis, das beim
+Neustart vergisst, ist keins.
+
+### Was festgehalten wird
+
+| Tabelle | Inhalt |
+|---|---|
+| `runs` | Beginn, Ende, Anzahl Hosts und Ports |
+| `hosts` | MAC, IP, Hostname, zuerst gesehen, zuletzt gesehen |
+| `host_ports` | je Lauf: welche Ports waren auf welchem Host offen |
+| `vulns` | CVE, Bewertung, Port, zuerst gesehen |
+| `creds` | Host, Dienst, Benutzer, Passwort, gefunden am |
+| `zombies` | Host, Benutzer, Marker, verbucht am |
+
+### Was die Web-Oberfläche zeigt
+
+Eine Seite „Verlauf": je Host erster und letzter Sichtungspunkt, offene Ports
+jetzt gegen den Lauf davor (neu, weg), CVEs neu und offen, gefundene
+Zugangsdaten. Dazu der Unterschied der letzten beiden Läufe als eine
+Zusammenfassung je Host.
+
+Der Sinn ist nicht das Archiv. Der Sinn ist, dass „neu" eine Aussage über eine
+Änderung wird statt eine Aussage über eine Datei.
+
+### Klein halten
+
+Die Datenbank wächst je Lauf um einen Satz Zeilen. Läufe älter als die letzten
+N (Vorgabe 500) werden entfernt, die Markdown-Ausgabe wird neu geschrieben,
+nie angehängt.
+
+## 9. Was hier bewusst nicht gelöst wird
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
   ist Installationssache.
 - **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
   Upstream-Merge nicht blockieren.
 
-## 8. Arbeitsregeln
-
+## 10. Arbeitsregeln
 - **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
   dieses Dokument.
 - **Blaupause:** `design.md` (was und warum), `roadmap.md` (was als Nächstes),

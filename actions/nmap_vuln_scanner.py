@@ -64,11 +64,43 @@ class NmapVulnScanner:
             logger.error(f"Error updating summary file: {e}")
 
 
+    def open_ports_now(self, ip, ports):
+        """Kurzer Portscan direkt vor der Pruefung.
+
+        Der Bestand stammt vom letzten Netzwerkscan und kann Minuten oder
+        Stunden alt sein. Ein Dienst, der seitdem aufgegangen ist, waere fuer
+        die Pruefung unsichtbar - deshalb wird kurz nachgesehen.
+        """
+        try:
+            result = subprocess.run(
+                ["nmap", "-T4", "--open", "-p", ",".join(ports), "-oG", "-", ip],
+                capture_output=True, text=True, timeout=180
+            )
+            for line in result.stdout.splitlines():
+                if line.startswith("Host:") and "Ports:" in line:
+                    found = []
+                    for entry in line.split("Ports:")[1].split(","):
+                        parts = entry.strip().split("/")
+                        if len(parts) >= 4 and parts[1] == "open":
+                            found.append(parts[0])
+                    return found
+        except subprocess.TimeoutExpired:
+            logger.warning(f"Portnachpruefung fuer {ip} hat zu lange gebraucht")
+        except Exception as exc:
+            logger.error(f"Fehler bei der Portnachpruefung fuer {ip}: {exc}")
+        return []
+
     def scan_vulnerabilities(self, ip, hostname, mac, ports):
         combined_result = ""
         success = True  # Initialize to True, will become False if an error occurs
         try:
             self.shared_data.bjornstatustext2 = ip
+
+            aktuell = self.open_ports_now(ip, ports)
+            if not aktuell:
+                logger.info(f"{ip}: keiner der bekannten Ports ist offen, Pruefung uebersprungen")
+                return ""
+            ports = aktuell
 
             # Proceed with scanning if ports are not already scanned
             logger.info(f"Scanning {ip} on ports {','.join(ports)} for vulnerabilities with aggressivity {self.shared_data.nmap_scan_aggressivity}")

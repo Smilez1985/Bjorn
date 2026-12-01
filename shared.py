@@ -118,7 +118,9 @@ class SharedData:
             "websrv": True,
             "web_increment ": False,
             "debug_mode": True,
-            "scan_vuln_running": False,
+            # Schwachstellen-Lauf standardmaessig an: er ist die einzige
+            # Faehigkeit, die echte CVEs liefert, und er kostet nur Zeit.
+            "scan_vuln_running": True,
             "retry_success_actions": False,
             "retry_failed_actions": True,
             "blacklistcheck": True,

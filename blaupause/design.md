@@ -4,7 +4,6 @@ What this project is, why it is built this way and where its limits are.
 Evidence and measurements belong in commit messages, not here.
 
 ## 1. Relationship to upstream
-
 A fork of [infinition/Bjorn](https://github.com/infinition/Bjorn), base
 `42f1dc3`, version 1.0.0 alpha 2. Deliberately thin.
 
@@ -41,7 +40,6 @@ into `entwicklung` afterwards — never the other way round. A rebase onto
 too large.
 
 ## 2. Hardware
-
 The Pi Zero 2 W needs **no** change: same armhf userland, same GPIO header,
 same 512 MB as the Zero W. Anyone looking for a difference here is looking in
 the wrong place.
@@ -67,8 +65,27 @@ The second plane is used for three values only (vulnerabilities, credentials,
 zombies) and only when they are not `0`. Everything else stays black — red
 areas on e-ink cost contrast elsewhere.
 
-## 3. Security concept
+## 3. Scanning
+The scanner finds hosts and ports. Everything else hangs off that: brute force
+per service, theft after a successful login, the zombie record afterwards.
 
+**The vulnerability pass runs by default.** It was off (`scan_vuln_running:
+false`), so the counter on the display could only ever show zero while the
+capability was there - measured against this box's own SSH, `vulners.nse`
+returns CVEs without an API key.
+
+**Ports are re-read immediately before the check.** The scanner reports what was
+open when the host was last seen; a service that opened in between would be
+invisible to the check. So the vulnerability pass does a short port scan itself
+and works from that result.
+
+**Every action names the program it needs.** `smbclient` for SMB, `xfreerdp` for
+RDP, `paramiko` for SSH, `ftplib` for FTP, `pymysql` for SQL, the bundled client
+for Telnet. A missing program is reported as *unavailable*, not as *failed*: an
+attempt that did not work and a capability that does not exist are two different
+statements, and the display must not blur them.
+
+## 4. Security concept
 Bjorn is an offensive tool with a web server. Both together mean: whoever
 reaches the server can drive the device (`/reboot`, `/shutdown`,
 `/clear_files`, `/restore`, `/execute_manual_attack`).
@@ -88,8 +105,7 @@ reaches the server can drive the device (`/reboot`, `/shutdown`,
 5. **No secrets in the repository.** Passwords, keys and home-network addresses
    belong to the install on the device, not to a file that gets pushed.
 
-## 4. Self-protection
-
+## 5. Self-protection
 A device scanning the network it sits in has to exclude itself. Two locks
 apply: the MAC blacklist (existing, own wireless address) and the IP blacklist
 (new, all own IPv4 addresses, resolved at startup).
@@ -103,8 +119,7 @@ copied its own loot.
 folder are skipped. Without that, every scan copies the previous scan's loot
 and the folders get deeper on every run.
 
-## 5. Logging
-
+## 6. Logging
 Bjorn writes its module logs to **`data/logs/`**, inside the project's data
 directory, not to `/var/log`. That stays, deliberately: on systems with a
 volatile system log (DietPi's `ramlog` puts all of `/var/log` into RAM) the
@@ -124,8 +139,7 @@ limit on a card that is supposed to last years.
 elsewhere changes the unit — not the operating system. An adaptation that
 rebuilds the host's `/var/log` is not a Bjorn adaptation.
 
-## 6. Zombies
-
+## 7. Zombies
 A zombie is a host whose SSH credentials work. `actions/zombify_ssh.py` records
 it: it appends one timestamped line to `~/.bjorn_zombie` on the host and writes
 `data/output/zombies/<ip>.json` locally, one file per host. The counter on the
@@ -136,15 +150,67 @@ The marker proves the access still works and disappears with the user's home
 directory. Recording is idempotent — an existing record is left alone, so a host
 does not inflate the counter on every run.
 
-## 7. Deliberately not solved here
+## 8. History and memory
+Bjorn knows only the present. Everything it learns lands in `netkb.csv`, which
+is overwritten by the next scan: no first sighting, no last sighting, no
+comparison. "New" means "not yet in the CSV", not "changed".
 
+That is the largest blind spot of the tool, larger than any missing action.
+
+### Storage: SQLite, with a Markdown export
+
+`data/state/bjorn.db`, one file, written after every run.
+
+SQLite rather than Markdown because the requirements are queries, not prose:
+per host the last state, the diff to the previous run, the history of one port,
+the credentials that appeared when. Text files would mean parsing on every page
+load and hand-rolled locking; SQLite gives transactions, indexes and a query
+language with the standard library.
+
+Power loss is the real risk on a Pi without a UPS, so the database runs in WAL
+mode and every write is one short transaction.
+
+A Markdown snapshot is generated next to it (`data/state/history.md`) after each
+run. It is not the source of truth - it is what a human reads when the database
+is gone or the tool will not start, and what ends up in a backup.
+
+**Not** in `/var/log`: DietPi puts that directory in RAM, and a memory that
+forgets on reboot is not a memory.
+
+### What is recorded
+
+| Table | Content |
+|---|---|
+| `runs` | start, end, number of hosts and ports |
+| `hosts` | MAC, IP, hostname, first seen, last seen |
+| `host_ports` | per run: which ports were open on which host |
+| `vulns` | CVE, score, port, first seen |
+| `creds` | host, service, user, password, found at |
+| `zombies` | host, user, marker, recorded at |
+
+### What the web interface shows
+
+A "history" page: for every host first/last sighting, open ports now against the
+previous run (new, gone), CVEs new and open, credentials found. Plus the diff of
+the last two runs as a summary line per host.
+
+The point is not the archive. The point is that "new" becomes a statement about
+change instead of a statement about the file.
+
+### Keeping it small
+
+The database grows by one row set per run. Runs older than the last N (default
+500) are pruned, and the Markdown snapshot is rewritten, never appended.
+
+## 9. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.
 - **Update check and Tailscale.** Separate operations repository, so they do
   not block the upstream merge.
+- **Network namespaces or rate limits.** Bjorn hammers; a real deployment
+  needs pacing, but that is a product decision, not a hardware adaptation.
 
-## 8. Working rules
-
+## 10. Working rules
 - **Design first.** Changing something described here means changing this
   document first.
 - **Blueprint:** `design.md` (what and why), `roadmap.md` (what is next),

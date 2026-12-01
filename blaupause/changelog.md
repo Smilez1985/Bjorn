@@ -19,6 +19,9 @@ second roadmap and drifts away from the first.
 
 First run on real hardware (DietPi, Debian 13). What it turned up.
 
+- The installer pulls `freerdp2-x11`: the RDP actions call `xfreerdp`, which was
+  never installed, so every RDP attempt ended in "failed" without saying why.
+
 ### Fixed
 
 - The installer works on Debian 13: dependencies are installed by name, because
@@ -77,6 +80,9 @@ Untagged until it has run on real hardware.
 - Each service start pulls a random block from the wordlists (200 passwords,
   20 usernames by default). The rest waits in a queue, so over several runs
   every entry is tried once, without a single run taking hours.
+
+- The vulnerability scan runs by default, and it re-checks the ports right
+  before the check instead of trusting a scan that may be hours old.
 
 ### Changed
 
