@@ -22,11 +22,10 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Next step: one diff function per entity, called at the end of a run.
 
 - [ ] **Web page "history"**
-      Per host: first and last sighting, open ports now against the previous run,
-      CVEs and credentials with their dates, and a one-line summary of the last
-      two runs.
-      Next step: JSON endpoint first, page second — the data has to be right
-      before it is pretty.
+      `/history` already serves the data as JSON; what is missing is the page on
+      top of it: per host first and last sighting, ports now against the previous
+      run, CVEs and credentials with dates.
+      Next step: build the page against the existing endpoint.
 
 ## Later
 
@@ -61,6 +60,8 @@ full of `[x]` claims "nothing open" after a year and is wrong.
   so the display visibly redraws; the interval is a setting.
 - **Telnet and FTP are museum pieces.** Both work, both are almost never exposed
   in a home network, so the actions mostly report failure.
+- **The first run counts everything as new.** With no predecessor there is
+  nothing to compare; the change count of run one is simply every finding.
 - **The scanner only looks at ports it saw.** A service that opens later is
   missed until the next full scan.
 

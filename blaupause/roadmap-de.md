@@ -25,11 +25,10 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       eines Laufs.
 
 - [ ] **Web-Seite „Verlauf"**
-      Je Host: erster und letzter Sichtungspunkt, offene Ports jetzt gegen den
-      Lauf davor, CVEs und Zugangsdaten mit Datum, dazu eine Zusammenfassung der
-      letzten beiden Läufe.
-      Nächster Schritt: erst der JSON-Endpunkt, dann die Seite — die Daten
-      müssen stimmen, bevor sie hübsch werden.
+      `/history` liefert die Daten bereits als JSON; es fehlt die Seite darüber:
+      je Host erster und letzter Sichtungspunkt, Ports gegen den Lauf davor,
+      CVEs und Zugangsdaten mit Datum.
+      Nächster Schritt: die Seite gegen den vorhandenen Endpunkt bauen.
 
 ## Später
 
@@ -65,6 +64,8 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
   aktualisieren, die Anzeige zeichnet sichtbar neu; der Abstand ist einstellbar.
 - **Telnet und FTP sind Museumsstücke.** Beide funktionieren, beide sind im
   Heimnetz fast nie erreichbar — die Aktionen melden überwiegend Fehlschläge.
+- **Der erste Durchlauf zählt alles als neu.** Ohne Vorgänger gibt es keinen
+  Vergleich; die Zahl der Änderungen im ersten Lauf ist die Summe aller Funde.
 - **Der Scanner schaut nur auf Ports, die er gesehen hat.** Ein Dienst, der
   später aufgeht, fehlt bis zum nächsten vollen Scan.
 
