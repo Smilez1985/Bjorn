@@ -77,6 +77,13 @@ danach.
 zeigen, obwohl die Fähigkeit da ist — gegen die eigene SSH gemessen liefert
 `vulners.nse` CVEs ohne API-Schlüssel.
 
+**Der Schwachstellen-Lauf hat einen eigenen Zeitplan.** Er hing in dem Zweig,
+der nur läuft, wenn ein Durchgang nichts zu tun findet. Mit echten Wortlisten
+gibt es immer etwas zu tun: am 01.12.2026 stand der Orchestrator über eine
+Stunde in einem SMB-Bruteforce gegen einen einzigen Host, und der Lauf hatte nie
+begonnen. Jetzt ist er eine Methode mit eigenem Abstand, am Anfang jedes
+Durchgangs aufgerufen.
+
 **Vor der Prüfung werden die Ports neu gelesen.** Der Scanner kennt den Stand,
 als der Host zuletzt gesehen wurde; ein Dienst, der danach aufgegangen ist,
 bliebe für die Prüfung unsichtbar. Deshalb macht der Schwachstellen-Lauf selbst

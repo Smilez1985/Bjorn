@@ -74,6 +74,12 @@ false`), so the counter on the display could only ever show zero while the
 capability was there - measured against this box's own SSH, `vulners.nse`
 returns CVEs without an API key.
 
+**The vulnerability pass has its own schedule.** It used to sit in the branch
+that only runs when a cycle finds nothing to do. With real wordlists there is
+always something to do: measured on 01.12.2026 the orchestrator spent over an
+hour in an SMB brute force against a single host and the pass never began. It is
+now a method with its own interval, called at the top of every cycle.
+
 **Ports are re-read immediately before the check.** The scanner reports what was
 open when the host was last seen; a service that opened in between would be
 invisible to the check. So the vulnerability pass does a short port scan itself
