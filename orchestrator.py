@@ -243,6 +243,59 @@ class Orchestrator:
             self.shared_data.write_data(current_data)
             return False
 
+    def maybe_run_vulnerability_scan(self, current_data):
+        """Schwachstellen-Lauf, unabhaengig vom Leerlauf.
+
+        Er hing vorher im Zweig "keine Ziele verfuegbar". Bei langen
+        Bruteforce-Laeufen wird der nie erreicht: gemessen am 01.12.2026 stand
+        der Orchestrator ueber eine Stunde in einem SMB-Bruteforce gegen einen
+        einzigen Host, und der Schwachstellen-Lauf hatte nie begonnen.
+        """
+        if not self.shared_data.scan_vuln_running:
+            return
+        current_time = datetime.now()
+        if current_time < self.last_vuln_scan_time + timedelta(seconds=self.shared_data.scan_vuln_interval):
+            return
+        try:
+            logger.info("Starting vulnerability scans...")
+            for row in current_data:
+                if row["Alive"] != '1':
+                    continue
+                ip = row["IPs"]
+                scan_status = row.get("NmapVulnScanner", "")
+                if not self.vuln_scan_due(ip, scan_status):
+                    continue
+                with self.semaphore:
+                    result = self.nmap_vuln_scanner.execute(ip, row, "NmapVulnScanner")
+                    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    row["NmapVulnScanner"] = ('success_' if result == 'success' else 'failed_') + timestamp
+                    self.shared_data.write_data(current_data)
+            self.last_vuln_scan_time = current_time
+        except Exception as e:
+            logger.error(f"Error during vulnerability scan: {e}")
+
+    def vuln_scan_due(self, ip, scan_status):
+        """Wiederholungsabstand je Host pruefen (Erfolg und Fehlschlag getrennt)."""
+        for marker, delay, allowed in (
+            ('success', self.shared_data.success_retry_delay, self.shared_data.retry_success_actions),
+            ('failed', self.shared_data.failed_retry_delay, True),
+        ):
+            if marker not in scan_status:
+                continue
+            try:
+                stamp = datetime.strptime(scan_status.split('_')[1] + "_" + scan_status.split('_')[2], "%Y%m%d_%H%M%S")
+            except (IndexError, ValueError):
+                return True
+            if marker == 'success' and not allowed:
+                logger.warning(f"Skipping vulnerability scan for {ip}: retry on success is disabled.")
+                return False
+            if datetime.now() < stamp + timedelta(seconds=delay):
+                rest = (stamp + timedelta(seconds=delay) - datetime.now()).seconds
+                logger.warning(f"Skipping vulnerability scan for {ip}, retry possible in: {timedelta(seconds=rest)}")
+                return False
+            return True
+        return True
+
     def run(self):
         """Run the orchestrator cycle to execute actions"""
         #Run the scanner a first time to get the initial data
@@ -252,6 +305,8 @@ class Orchestrator:
         self.shared_data.bjornstatustext2 = ""
         while not self.shared_data.orchestrator_should_exit:
             current_data = self.shared_data.read_data()
+            # Eigener Zeitplan, nicht an den Leerlauf gebunden.
+            self.maybe_run_vulnerability_scan(current_data)
             any_action_executed = False
             action_executed_status = None
             action_retry_pending = False
@@ -304,49 +359,6 @@ class Orchestrator:
                      # Relire les données mises à jour après le scan
                     current_data = self.shared_data.read_data()
                     any_action_executed = self.process_alive_ips(current_data)
-                    if self.shared_data.scan_vuln_running:
-                        current_time = datetime.now()
-                        if current_time >= self.last_vuln_scan_time + timedelta(seconds=self.shared_data.scan_vuln_interval):
-                            try:
-                                logger.info("Starting vulnerability scans...")
-                                for row in current_data:
-                                    if row["Alive"] == '1':
-                                        ip = row["IPs"]
-                                        scan_status = row.get("NmapVulnScanner", "")
-
-                                        # Check success retry delay
-                                        if 'success' in scan_status:
-                                            last_success_time = datetime.strptime(scan_status.split('_')[1] + "_" + scan_status.split('_')[2], "%Y%m%d_%H%M%S")
-                                            if not self.shared_data.retry_success_actions:
-                                                logger.warning(f"Skipping vulnerability scan for {ip} because retry on success is disabled.")
-                                                continue  # Skip if retry on success is disabled
-                                            if datetime.now() < last_success_time + timedelta(seconds=self.shared_data.success_retry_delay):
-                                                retry_in_seconds = (last_success_time + timedelta(seconds=self.shared_data.success_retry_delay) - datetime.now()).seconds
-                                                formatted_retry_in = str(timedelta(seconds=retry_in_seconds))
-                                                logger.warning(f"Skipping vulnerability scan for {ip} due to success retry delay, retry possible in: {formatted_retry_in}")
-                                                # Skip if the retry delay has not passed
-                                                continue
-
-                                        # Check failed retry delay
-                                        if 'failed' in scan_status:
-                                            last_failed_time = datetime.strptime(scan_status.split('_')[1] + "_" + scan_status.split('_')[2], "%Y%m%d_%H%M%S")
-                                            if datetime.now() < last_failed_time + timedelta(seconds=self.shared_data.failed_retry_delay):
-                                                retry_in_seconds = (last_failed_time + timedelta(seconds=self.shared_data.failed_retry_delay) - datetime.now()).seconds
-                                                formatted_retry_in = str(timedelta(seconds=retry_in_seconds))
-                                                logger.warning(f"Skipping vulnerability scan for {ip} due to failed retry delay, retry possible in: {formatted_retry_in}")
-                                                continue
-
-                                        with self.semaphore:
-                                            result = self.nmap_vuln_scanner.execute(ip, row, "NmapVulnScanner")
-                                            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                                            if result == 'success':
-                                                row["NmapVulnScanner"] = f'success_{timestamp}'
-                                            else:
-                                                row["NmapVulnScanner"] = f'failed_{timestamp}'
-                                            self.shared_data.write_data(current_data)
-                                self.last_vuln_scan_time = current_time
-                            except Exception as e:
-                                logger.error(f"Error during vulnerability scan: {e}")
 
 
                 else:
