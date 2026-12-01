@@ -1,8 +1,83 @@
 
-// Felder, die einen Schieberegler bekommen: key -> [min, max, Schritt, Einheit]
-const RANGE_FIELDS = {
-    min_redraw_minutes: [1, 1440, 1, "min"]
-};
+// Mindestabstand zwischen zwei Bildern: Regler, Vorgaben und freie Eingabe
+// (Tage/Stunden/Minuten) schreiben alle in dasselbe Feld in Minuten.
+const REDRAW_KEY = "min_redraw_minutes";
+const REDRAW_PRESETS = [
+    [5, "5 min"], [15, "15 min"], [60, "1 h"],
+    [180, "3 h"], [300, "5 h"], [720, "12 h"], [1440, "24 h"]
+];
+
+function redrawClamp(minutes) {
+    const n = Number(minutes);
+    if (!isFinite(n)) return 10;
+    return Math.max(1, Math.min(1440, Math.round(n)));
+}
+
+function redrawParts(minutes) {
+    const total = redrawClamp(minutes);
+    return {
+        d: Math.floor(total / 1440),
+        h: Math.floor((total % 1440) / 60),
+        m: total % 60
+    };
+}
+
+function redrawLabel(minutes) {
+    const p = redrawParts(minutes);
+    const bits = [];
+    if (p.d) bits.push(p.d + " T");
+    if (p.h) bits.push(p.h + " h");
+    if (p.m || bits.length === 0) bits.push(p.m + " min");
+    return bits.join(" ");
+}
+
+function redrawShow(minutes) {
+    const total = redrawClamp(minutes);
+    const p = redrawParts(total);
+    const hidden = document.getElementById(REDRAW_KEY);
+    if (hidden) hidden.value = total;
+    const slider = document.getElementById(REDRAW_KEY + "_slider");
+    if (slider && Number(slider.value) !== total) slider.value = total;
+    for (const [part, suffix] of [["d", "_d"], ["h", "_h"], ["m", "_m"]]) {
+        const field = document.getElementById(REDRAW_KEY + suffix);
+        if (field && Number(field.value) !== p[part]) field.value = p[part];
+    }
+    const out = document.getElementById(REDRAW_KEY + "_out");
+    if (out) out.textContent = redrawLabel(total);
+}
+
+function redrawSet(minutes) { redrawShow(minutes); }
+
+function redrawFromParts() {
+    const get = (suffix) => {
+        const el = document.getElementById(REDRAW_KEY + suffix);
+        return el ? Number(el.value) || 0 : 0;
+    };
+    redrawShow(get("_d") * 1440 + get("_h") * 60 + get("_m"));
+}
+
+function redrawFieldHtml(key, minutes) {
+    const total = redrawClamp(minutes);
+    const p = redrawParts(total);
+    const options = REDRAW_PRESETS
+        .map(([value, label]) => `<option value="${value}"${value === total ? " selected" : ""}>${label}</option>`)
+        .join("");
+    const pick = (suffix, value, max, label) =>
+        `<input type="number" id="${key}${suffix}" min="0" max="${max}" value="${value}"
+                style="width:3.5em" title="${label}" oninput="redrawFromParts()"> ${label}`;
+    return `
+        <div class="section-item">
+            <label for="${key}_slider">${key}: <output id="${key}_out">${redrawLabel(total)}</output></label>
+            <input type="hidden" id="${key}" name="${key}" value="${total}">
+            <input type="range" id="${key}_slider" min="1" max="1440" step="1"
+                   value="${total}" oninput="redrawSet(this.value)">
+            <select onchange="redrawSet(this.value)" style="margin-left:8px">
+                <option value="">Vorgabe…</option>${options}
+            </select>
+            <div style="margin-top:6px">${pick("_d", p.d, 1, "T")} ${pick("_h", p.h, 23, "h")} ${pick("_m", p.m, 59, "min")}</div>
+        </div>
+    `;
+}
 
 function generateConfigForm(config) {
     const formElement = document.querySelector(".config-form");
@@ -37,15 +112,8 @@ function generateConfigForm(config) {
                     <input type="text" id="${key}" name="${key}" value="${listValue}">
                 </div>
             `;
-        } else if (key in RANGE_FIELDS) {
-            const [rMin, rMax, rStep, rUnit] = RANGE_FIELDS[key];
-            rightColumn.innerHTML += `
-                <div class="section-item">
-                    <label for="${key}">${key} (${rUnit}): <output id="${key}_out">${value}</output></label>
-                    <input type="range" id="${key}" name="${key}" min="${rMin}" max="${rMax}" step="${rStep}" value="${value}"
-                           oninput="document.getElementById('${key}_out').textContent = this.value">
-                </div>
-            `;
+        } else if (key === REDRAW_KEY) {
+            rightColumn.innerHTML += redrawFieldHtml(key, value);
         } else if (!isNaN(value) && !key.toLowerCase().includes("ip") && !key.toLowerCase().includes("mac")) {
             rightColumn.innerHTML += `
                 <div class="section-item">

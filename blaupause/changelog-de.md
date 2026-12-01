@@ -70,8 +70,9 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Anzeige etwas Echtes zeigt.
 
 - Der Mindestabstand zwischen zwei Bildern ist in der Web-Oberfläche
-  einstellbar: ein Schieberegler von einer Minute bis zu einem Tag, in
-  Minutenschritten. Vorgabe zehn Minuten.
+  einstellbar: ein Schieberegler von einer Minute bis zu einem Tag, sieben
+  Vorgaben (5 min bis 24 h) und eine freie Eingabe in Tagen, Stunden und
+  Minuten. Alle drei schreiben denselben Wert.
 
 ### Geändert
 

@@ -43,11 +43,12 @@ class Display:
         self.last_signature = None
         self.manual_mode_txt = ""
         self.last_redraw = 0.0
+        cfg = self.shared_data.config
         try:
-            minutes = float(self.shared_data.config.get('min_redraw_minutes', 10))
+            minutes = float(cfg.get('min_redraw_minutes', 10))
         except (TypeError, ValueError):
             minutes = 10.0
-        # 1 Minute bis 1 Tag, alles dazwischen ist erlaubt.
+        # 1 Minute bis 1 Tag; kleiner waere Flackern, groesser waere Stillstand.
         self.min_redraw_interval = max(60.0, min(86400.0, minutes * 60.0))
         self.screen_reversed = self.shared_data.screen_reversed
         self.web_screen_reversed = self.shared_data.web_screen_reversed

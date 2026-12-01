@@ -68,7 +68,8 @@ Untagged until it has run on real hardware.
   one record file, so the counter on the display shows something real.
 
 - The minimum time between two frames is adjustable in the web interface: a
-  slider from one minute to one day, in minute steps. Default ten minutes.
+  slider from one minute to one day, seven presets (5 min to 24 h) and a free
+  entry in days, hours and minutes. All three write the same value.
 
 ### Changed
 
