@@ -1,0 +1,403 @@
+{
+  "version": 0,
+  "files": {
+    "Bjorn.py": [
+      {
+        "rule": "missing-argument",
+        "startColumn": 8,
+        "endColumn": 48,
+        "lineCount": 1
+      }
+    ],
+    "actions/IDLE.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/ftp_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/nmap_vuln_scanner.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/rdp_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/scanning.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 16,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 15,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 14,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 11,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 11,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-iterable",
+        "startColumn": 72,
+        "endColumn": 88,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 24,
+        "endColumn": 53,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 24,
+        "endColumn": 59,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 24,
+        "endColumn": 58,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 36,
+        "endColumn": 52,
+        "lineCount": 1
+      }
+    ],
+    "actions/smb_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 22,
+        "lineCount": 1
+      }
+    ],
+    "actions/sql_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 14,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/ssh_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 15,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_data_sql.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 15,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_files_ftp.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_files_rdp.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_files_smb.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 22,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 13,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_files_ssh.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 15,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/steal_files_telnet.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      }
+    ],
+    "actions/telnet_connector.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 18,
+        "lineCount": 1
+      }
+    ],
+    "actions/zombify_ssh.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 15,
+        "lineCount": 1
+      }
+    ],
+    "display.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 19,
+        "lineCount": 1
+      }
+    ],
+    "logger.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 17,
+        "lineCount": 1
+      },
+      {
+        "rule": "import-not-found",
+        "startColumn": 5,
+        "endColumn": 15,
+        "lineCount": 1
+      }
+    ],
+    "orchestrator.py": [
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 8,
+        "endColumn": 33,
+        "lineCount": 1
+      }
+    ],
+    "utils.py": [
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 16,
+        "endColumn": 46,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 16,
+        "endColumn": 35,
+        "lineCount": 1
+      }
+    ],
+    "webapp.py": [
+      {
+        "rule": "redundant-condition",
+        "startColumn": 94,
+        "endColumn": 96,
+        "lineCount": 1
+      }
+    ]
+  }
+}
