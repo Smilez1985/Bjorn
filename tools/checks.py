@@ -169,7 +169,7 @@ STUFEN = {
 def ausfuehren(name):
     """Eine Stufe laufen lassen; fehlt das Werkzeug, installieren und wiederholen."""
     eintrag = STUFEN[name]()
-    befehl, version, installieren = eintrag[0], eintrag[1], eintrag[2]
+    befehl, installieren = eintrag[0], eintrag[2]
     vorbereiten = eintrag[3] if len(eintrag) > 3 else None
     start = time.time()
 
