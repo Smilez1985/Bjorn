@@ -172,10 +172,10 @@ def stufe_tests():
                 fehlend.append(meldung)
         return (not fehlend), ("Abhängigkeiten vorhanden" if not fehlend else "; ".join(fehlend))
 
-    # Vier Felder: Befehl, Version (keine), Vorbereitung, Abhaengigkeiten.
-    # Mit drei Feldern wird die Vorbereitung nie aufgerufen - im Sandkasten
-    # unauffaellig, weil rich dort schon installiert ist.
-    return ["python3", "tools/run-tests.py"], None, vorbereiten, None
+    # Feld 2 laeuft nur, wenn das Werkzeug fehlt (rc 127); Feld 3 laeuft immer.
+    # Die Abhaengigkeiten gehoeren deshalb auf Platz 3 - vorher standen sie auf 2
+    # und die CI lief ohne rich weiter, waehrend der Sandkasten gruen war.
+    return ["python3", "tools/run-tests.py"], None, vorbereiten, vorbereiten
 
 STUFEN = {
     "tests": stufe_tests,
