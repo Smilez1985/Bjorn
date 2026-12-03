@@ -8,6 +8,7 @@ import logging
 import time
 from threading import Timer
 from shared import SharedData
+from utils import ist_loot_pfad
 from logger import Logger
 
 # Configure the logger
@@ -49,8 +50,7 @@ class StealFilesSSH:
 
     def is_loot_path(self, path):
         """True for files that live inside an earlier loot folder."""
-        parts = path.replace('\\', '/').split('/')
-        return 'data_stolen' in parts
+        return ist_loot_pfad(path)
 
     def find_files(self, ssh, dir_path):
         """

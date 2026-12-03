@@ -4,6 +4,7 @@ from threading import Timer
 import time
 from smb.SMBConnection import SMBConnection
 from shared import SharedData
+from utils import ist_loot_pfad
 from logger import Logger
 
 # Configure the logger
@@ -56,9 +57,15 @@ class StealFilesSMB:
                     if file.filename not in ['.', '..']:
                         files.extend(self.find_files(conn, share_name, os.path.join(dir_path, file.filename)))
                 else:
+                    pfad = os.path.join(dir_path, file.filename)
+                    if ist_loot_pfad(pfad):
+                        # Eigene Beute, die hier wieder frei liegt: nochmal
+                        # kopieren wuerde sie bei jedem Lauf eine Ebene tiefer
+                        # schachteln.
+                        continue
                     if any(file.filename.endswith(ext) for ext in self.shared_data.steal_file_extensions) or \
                        any(file_name in file.filename for file_name in self.shared_data.steal_file_names):
-                        files.append(os.path.join(dir_path, file.filename))
+                        files.append(pfad)
             logger.info(f"Found {len(files)} matching files in {dir_path} on share {share_name}")
         except Exception as e:
             logger.error(f"Error accessing path {dir_path} in share {share_name}: {e}")

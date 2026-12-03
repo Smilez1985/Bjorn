@@ -20,6 +20,19 @@ from actions.nmap_vuln_scanner import NmapVulnScanner
 logger = Logger(name="utils.py", level=logging.DEBUG)
 
 
+def ist_loot_pfad(pfad):
+    """True, wenn der Pfad in einem frueheren Beute-Ordner liegt.
+
+    Bjorn kopiert Beute in einen Ordner "data_stolen". Liegt der auf einem Ziel
+    selbst wieder frei (Freigabe, FTP-Wurzel, Desktop), findet der naechste Lauf
+    die eigene Beute und kopiert sie erneut - bei jedem Durchgang eine Ebene
+    tiefer. Der SSH-Weg hatte diese Pruefung zuerst; jetzt benutzen alle fuenf
+    denselben Test.
+    """
+    teile = str(pfad).replace('\\', '/').split('/')
+    return 'data_stolen' in teile
+
+
 class WebUtils:
     def __init__(self, shared_data, logger):
         self.shared_data = shared_data

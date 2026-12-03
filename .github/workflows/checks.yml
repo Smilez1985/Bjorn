@@ -1,7 +1,7 @@
 name: checks
 
-# Vier Prüfstufen, jede als eigener Job: ty (Typen), ruff (Lint),
-# shellcheck (Shell), actionlint (Workflows). Getrennt, damit ein Fehler in einer
+# Fünf Prüfstufen, jede als eigener Job: tests (eigene Tests), ty (Typen),
+# ruff (Lint), shellcheck (Shell), actionlint (Workflows). Getrennt, damit ein Fehler in einer
 # Stufe die anderen nicht verdeckt und man im Log sofort sieht, welche rot ist.
 #
 # Jede Stufe ruft tools/checks.py auf — dasselbe Skript, das auch auf dem Gerät
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stage: [ty, ruff, shellcheck, actionlint]
+        stage: [tests, ty, ruff, shellcheck, actionlint]
     steps:
       - uses: actions/checkout@v4
 

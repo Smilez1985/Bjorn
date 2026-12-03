@@ -16,12 +16,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
-- [ ] **A recommendation catalogue (`advice.json`)**
-      Product and, where needed, CVE map to a concrete action. Deterministic,
-      offline, reviewable in a diff - and it cannot invent a step.
-      Next step: start with the products this network actually has (Samba,
-      OpenSSH, Dropbear, Pi-hole FTL, printers, FRITZ!Box).
-
 - [ ] **Optional AI layer: two endpoints, no third**
       `advice.json` decides; a model may add one explainable sentence. Two code
       paths cover everything: OpenAI-compatible (`/chat/completions`) for OpenAI,
@@ -35,10 +29,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 - [ ] **Update check in the operations repo**
       The device should report whether it is behind `upstream/main`, and the
       interface should show it. Applying an update stays an explicit step.
-
-- [ ] **Self-protection for every steal action**
-      The recursion guard exists for SSH only. SMB, FTP, RDP and Telnet still
-      match any file whose name appears in `steal_file_names`.
 
 - [ ] **Pacing and rate limits**
       Bjorn hammers: 40 threads, no delay, no backoff. Against real hardware that
@@ -70,9 +60,9 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Open ends, named
 
-- **No tests for the actions.** The orchestrator, the connectors and the display
-  math have no automated check; every verification so far was manual against a
-  live device.
+- **Most actions have no tests.** One filter (self-protection) is covered; the
+  orchestrator, the connectors and the display math are still checked by hand
+  against a live device.
 - **The installer has run once.** It needed four corrections during that run.
 - **`logrotate` covers `service.log` only.** The module logs rotate themselves
   (`RotatingFileHandler`, 5 MB × 2).

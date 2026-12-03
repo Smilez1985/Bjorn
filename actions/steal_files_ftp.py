@@ -8,6 +8,7 @@ import time
 from threading import Timer
 from ftplib import FTP
 from shared import SharedData
+from utils import ist_loot_pfad
 from logger import Logger
 
 # Configure the logger
@@ -62,9 +63,12 @@ class StealFilesFTP:
                     files.extend(self.find_files(ftp, os.path.join(dir_path, item)))
                     ftp.cwd('..')
                 except Exception:
+                    pfad = os.path.join(dir_path, item)
+                    if ist_loot_pfad(pfad):
+                        continue  # frueher gestohlene Beute, nicht erneut
                     if any(item.endswith(ext) for ext in self.shared_data.steal_file_extensions) or \
                        any(file_name in item for file_name in self.shared_data.steal_file_names):
-                        files.append(os.path.join(dir_path, item))
+                        files.append(pfad)
             logger.info(f"Found {len(files)} matching files in {dir_path} on FTP")
         except Exception as e:
             logger.error(f"Error accessing path {dir_path} on FTP: {e}")

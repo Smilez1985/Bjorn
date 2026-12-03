@@ -8,6 +8,7 @@ try:
 except ModuleNotFoundError:  # Python 3.13 hat telnetlib entfernt (PEP 594)
     import telnetlib_compat as telnetlib
 import logging
+from utils import ist_loot_pfad
 import time
 from threading import Timer
 from shared import SharedData
@@ -69,6 +70,8 @@ class StealFilesTelnet:
                 if self.shared_data.orchestrator_should_exit:
                     logger.info("File search interrupted due to orchestrator exit.")
                     return []
+                if ist_loot_pfad(file.strip()):
+                    continue  # frueher gestohlene Beute, nicht erneut
                 if any(file.endswith(ext) for ext in self.shared_data.steal_file_extensions) or \
                    any(file_name in file for file_name in self.shared_data.steal_file_names):
                     matching_files.append(file.strip())

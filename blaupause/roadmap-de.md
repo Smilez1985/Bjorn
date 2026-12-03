@@ -41,10 +41,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Oberfläche soll es zeigen. Das Einspielen bleibt ein ausdrücklicher
       Schritt.
 
-- [ ] **Selbstschutz für alle Steal-Aktionen**
-      Die Rekursionssperre gibt es nur für SSH. SMB, FTP, RDP und Telnet
-      treffen weiterhin jede Datei, deren Name in `steal_file_names` steht.
-
 - [ ] **Taktung und Ratenbegrenzung**
       Bjorn hämmert: 40 Threads, keine Pause, kein Zurückweichen. Gegen echte
       Hardware heißt das Kontosperren. Eine einstellbare Pause je Host und
@@ -75,9 +71,9 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Offene Enden, benannt
 
-- **Keine Tests für die Aktionen.** Orchestrator, Verbinder und Anzeige-Rechnung
-  haben keine automatische Prüfung; jede Kontrolle bisher war Handarbeit gegen
-  ein laufendes Gerät.
+- **Die meisten Aktionen haben keine Tests.** Ein Filter (Selbstschutz) ist
+  abgedeckt; Orchestrator, Verbinder und Anzeige-Rechnung werden weiterhin von
+  Hand gegen ein laufendes Gerät geprüft.
 - **Der Installer ist einmal gelaufen.** Er brauchte während dieses Laufs vier
   Korrekturen.
 - **`logrotate` deckt nur `service.log` ab.** Die Modullogs rotieren selbst

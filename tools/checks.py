@@ -158,7 +158,12 @@ def stufe_actionlint():
     return befehl, None, lambda: installiere_binary("actionlint", url)
 
 
+def stufe_tests():
+    """Die eigenen Tests (tests/test_*.py, ohne Rahmen)."""
+    return ["python3", "tools/run-tests.py"], None, lambda: (True, "kein Werkzeug nötig")
+
 STUFEN = {
+    "tests": stufe_tests,
     "ty": stufe_ty,
     "ruff": stufe_ruff,
     "shellcheck": stufe_shellcheck,

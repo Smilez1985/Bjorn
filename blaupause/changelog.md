@@ -69,6 +69,13 @@ Untagged until it has run on real hardware.
 - A truncated version ("4") is no longer compared as if it were 4.0.0: it is
   unknown, not "confirmed", when the range boundary falls inside 4.x.
 
+- Every steal action refuses files inside a `data_stolen` folder, not just SSH.
+  SMB, FTP, RDP and Telnet matched any configured file name and would copy
+  Bjorn's own loot again - one level deeper on every run.
+- The first automated test: `tests/test_selbstschutz.py` runs the real filters
+  against a real directory tree and a stubbed SMB connection. A fifth check stage
+  (`tests`) runs it locally and in CI; without the guard it turns red, verified.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,

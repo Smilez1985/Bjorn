@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import logging
+from utils import ist_loot_pfad
 import time
 from threading import Timer
 from shared import SharedData
@@ -81,9 +82,12 @@ class StealFilesRDP:
             files = []
             for root, dirs, filenames in os.walk(dir_path):
                 for file in filenames:
+                    pfad = os.path.join(root, file)
+                    if ist_loot_pfad(pfad):
+                        continue  # frueher gestohlene Beute, nicht erneut
                     if any(file.endswith(ext) for ext in self.shared_data.steal_file_extensions) or \
                        any(file_name in file for file_name in self.shared_data.steal_file_names):
-                        files.append(os.path.join(root, file))
+                        files.append(pfad)
             logger.info(f"Found {len(files)} matching files in {dir_path}")
             return files
         except Exception as e:

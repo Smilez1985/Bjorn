@@ -71,6 +71,14 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
 - Eine gekürzte Version („4") wird nicht mehr wie 4.0.0 verglichen: liegt die
   Grenze des Bereichs in 4.x, heißt es „ungeprüft" statt „bestätigt".
 
+- Jede Stehl-Aktion überspringt Dateien in einem `data_stolen`-Ordner, nicht nur
+  SSH. SMB, FTP, RDP und Telnet nahmen jeden passenden Dateinamen und hätten
+  Bjorns eigene Beute erneut kopiert — bei jedem Lauf eine Ebene tiefer.
+- Der erste automatische Test: `tests/test_selbstschutz.py` fährt die echten
+  Filter gegen einen echten Dateibaum und eine nachgebaute SMB-Verbindung. Eine
+  fünfte Prüfstufe (`tests`) lässt ihn lokal und in der CI laufen; ohne den
+  Schutz wird er rot — Gegenprobe gemacht.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,
