@@ -262,6 +262,35 @@ Via API it is conceivable as an *explanation* layer - turning a finding into a
 sentence a non-technical user understands - never as the authority on severity
 or on the fix. That stays with the table and the version comparison.
 
+### Optional: a model as a second voice, never as the judge
+
+The rule table decides. A model may add a sentence a non-technical user
+understands - nothing else. Text from a model is marked as such in the
+interface, because it cannot be verified.
+
+**Two ways to talk, plus one that rides along:**
+
+| Style | Endpoint | Covers |
+|---|---|---|
+| `openai` | `POST {base}/chat/completions` | OpenAI, DeepSeek, OpenRouter, Groq, LM Studio and any Ollama in the network (`/v1`) |
+| `anthropic` | `POST {base}/v1/messages` | Anthropic and compatible gateways |
+
+Ollama needs no third path: it speaks the OpenAI schema at `/v1`. That is the
+same choice the Chimera project made, and it keeps one code path fewer.
+
+**Guard rails, not preferences:**
+
+- Off by default. Enabled per device, with a model name and a key the user
+  supplies.
+- The key comes from an environment variable; it is never written into the
+  config that the web interface serves, never logged, never stored in the
+  history database.
+- Only called when there are findings, at most once per host and run.
+- A failure (timeout, 401, quota) is silent: the tip falls back to the rule
+  table. The scan never waits for a model.
+- The model may not change the tier or the action. It may not invent steps.
+  Its output is labelled "Erklärung (KI)" wherever it appears.
+
 ## 10. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.

@@ -42,6 +42,15 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Je Host: Stufe, CVE, Score und die Handlung — nicht nur eine Zahl.
       Nächster Schritt: `/history` um die Empfehlung erweitern und darstellen.
 
+- [ ] **Optionales AI-Fenster: zwei Endpunkte, kein dritter**
+      `advice.json` entscheidet; ein Modell darf einen erklärenden Satz
+      ergänzen. Zwei Codewege decken alles ab: OpenAI-kompatibel
+      (`/chat/completions`) für OpenAI, DeepSeek, OpenRouter, LM Studio und jedes
+      Ollama im Netz, sowie Anthropic-kompatibel (`/v1/messages`).
+      Nächster Schritt: ein `advisor.py` mit `recommend()` aus der Tabelle und
+      `explain()` über das Modell, standardmäßig aus, Schlüssel aus der
+      Umgebung.
+
 ## Später
 
 - [ ] **Update-Prüfung im Betriebsrepo**

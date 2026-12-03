@@ -37,6 +37,14 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Per host: tier, CVE, score and the action, not just a number.
       Next step: extend `/history` by the advice lookup and render it.
 
+- [ ] **Optional AI layer: two endpoints, no third**
+      `advice.json` decides; a model may add one explainable sentence. Two code
+      paths cover everything: OpenAI-compatible (`/chat/completions`) for OpenAI,
+      DeepSeek, OpenRouter, LM Studio and any Ollama in the network, and
+      Anthropic-compatible (`/v1/messages`).
+      Next step: an `advisor.py` with `recommend()` from the table and
+      `explain()` through the model, off by default, key from the environment.
+
 ## Later
 
 - [ ] **Update check in the operations repo**

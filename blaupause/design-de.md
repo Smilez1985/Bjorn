@@ -275,6 +275,35 @@ Tokens pro Sekunde. Ein Modell gehört nicht auf dieses Gerät.
 Satz übersetzen, den ein technischer Laie versteht —, nie als Instanz für
 Schwere oder Abhilfe. Das bleibt bei Tabelle und Versionsvergleich.
 
+### Optional: ein Modell als zweite Stimme, nie als Richter
+
+Die Regeltabelle entscheidet. Ein Modell darf einen Satz ergänzen, den ein
+technischer Laie versteht — nichts weiter. Text aus einem Modell wird in der
+Oberfläche als solcher gekennzeichnet, weil er nicht prüfbar ist.
+
+**Zwei Wege zu reden, plus einer, der mitläuft:**
+
+| Stil | Endpunkt | Deckt ab |
+|---|---|---|
+| `openai` | `POST {base}/chat/completions` | OpenAI, DeepSeek, OpenRouter, Groq, LM Studio und jedes Ollama im Netz (`/v1`) |
+| `anthropic` | `POST {base}/v1/messages` | Anthropic und kompatible Gateways |
+
+Ollama braucht keinen dritten Weg: Es spricht das OpenAI-Schema unter `/v1`.
+Dieselbe Wahl hat das Projekt Chimera getroffen, und es ist ein Codeweg weniger.
+
+**Leitplanken, keine Geschmacksfragen:**
+
+- Standardmäßig aus. Je Gerät einschaltbar, mit Modellname und einem Schlüssel,
+  den der Nutzer liefert.
+- Der Schlüssel kommt aus einer Umgebungsvariable; er wird nie in die
+  Konfiguration geschrieben, die die Web-Oberfläche ausliefert, nie
+  protokolliert, nie in der Verlaufsdatenbank abgelegt.
+- Nur aufgerufen, wenn Befunde vorliegen, höchstens einmal je Host und Lauf.
+- Ein Fehler (Timeout, 401, Kontingent) ist still: der Tipp fällt auf die
+  Regeltabelle zurück. Der Scan wartet nie auf ein Modell.
+- Das Modell darf Stufe und Handlung nicht ändern und keine Schritte erfinden.
+  Seine Ausgabe heißt überall „Erklärung (KI)".
+
 ## 10. Was hier bewusst nicht gelöst wird
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
   ist Installationssache.
