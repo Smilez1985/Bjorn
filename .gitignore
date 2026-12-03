@@ -135,3 +135,6 @@ $RECYCLE.BIN/
 
 /scripts/
 */certs/
+
+# Laufzeitzustand: Zwischenspeicher der NVD-Abfragen und Verlaufsdatenbank
+data/state/

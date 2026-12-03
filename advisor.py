@@ -37,6 +37,9 @@ CACHE = os.path.join(HIER, "data", "state", "cve_meta.json")
 NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId="
 # NVD erlaubt ohne Schlüssel 5 Anfragen je 30 Sekunden.
 NVD_ABSTAND = 6.5
+# So viele Befunde je Host werden beurteilt und angezeigt - mehr sieht
+# niemand an, und jede Beurteilung kostet eine NVD-Anfrage.
+ANZAHL_JE_PRODUKT = 5
 
 
 @dataclass
@@ -247,7 +250,7 @@ def beurteile(datei, katalog, cache=None, netz=True):
 
     aktueller_dienst = ""
     aktuelles_produkt = None
-    gesehen = {}
+    roh = {}
 
     for zeile in zeilen:
         diensttreffer = re.match(r"^(\d+)/tcp\s+open\s+\S+\s*(.*)$", zeile)
@@ -262,22 +265,24 @@ def beurteile(datei, katalog, cache=None, netz=True):
             continue
         wertung = re.search(r"\t(\d+(?:\.\d+)?)\t", zeile)
         cve = treffer.group(0)
-        grad, grund = stufe(cve, aktuelles_produkt, aktueller_dienst, katalog, cache, netz)
+        schluessel = (cve, aktuelles_produkt)
+        score = float(wertung.group(1)) if wertung else 0.0
+        if schluessel not in roh or score > roh[schluessel][0]:
+            roh[schluessel] = (score, aktueller_dienst)
+
+    # Erst filtern, dann urteilen: eine NVD-Anfrage kostet 6,5 s (Ratenbegrenzung),
+    # und gezeigt werden ohnehin nur die schwersten je Produkt.
+    kandidaten = sorted(roh.items(), key=lambda paar: -paar[1][0])[:ANZAHL_JE_PRODUKT * 4]
+    gesehen = {}
+    for (cve, produkt), (score, dienst) in kandidaten:
+        grad, grund = stufe(cve, produkt, dienst, katalog, cache, netz)
         if grad == "verworfen":
             continue
-        befund = Befund(
-            cve=cve,
-            score=float(wertung.group(1)) if wertung else None,
-            produkt=aktuelles_produkt,
-            dienst=aktueller_dienst,
-            stufe=grad,
-            grund=grund,
-        )
-        schluessel = (cve, aktuelles_produkt)
-        if schluessel not in gesehen or befund.wert() > gesehen[schluessel].wert():
-            gesehen[schluessel] = befund
+        befund = Befund(cve=cve, score=score or None, produkt=produkt,
+                        dienst=dienst, stufe=grad, grund=grund)
+        gesehen[(cve, produkt)] = befund
 
-    return sorted(gesehen.values(), key=lambda b: -b.wert())
+    return sorted(gesehen.values(), key=lambda b: -b.wert())[:ANZAHL_JE_PRODUKT]
 
 
 def haupt():
