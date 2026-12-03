@@ -166,7 +166,9 @@ def stufe_tests():
     """
     def vorbereiten():
         fehlend = []
-        for paket in ("rich", "pysmb"):
+        # rich: logger.py; Pillow: shared.py; pysmb: actions/steal_files_smb.py.
+        # pandas braucht es nicht mehr, seit utils.py den Scanner per Namen laedt.
+        for paket in ("rich", "pysmb", "pillow"):
             ok, meldung = installiere_pip(paket)
             if not ok:
                 fehlend.append(meldung)
