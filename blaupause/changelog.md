@@ -111,6 +111,10 @@ Untagged until it has run on real hardware.
   once per CVE and cached, and a version outside the range is dropped. On the
   Pi-hole two of three findings vanished that way after the FTL update.
 
+- The NVD is asked once per **product**, not once per CVE: one request returns
+  every CVE of that product with its version ranges (dnsmasq: 39 CVEs in 40 kB).
+  The index is kept for a week, so a second scan needs no network at all.
+
 ### Changed
 
 - The web interface asks for a user name and password.

@@ -4,50 +4,75 @@
     "products": "Schlüssel = Produktkennung; match = Zeichenketten im nmap-Dienstnamen (klein geschrieben); action = die Handlung; source = woher die Aussage stammt",
     "gates": "CVE -> Vorbedingung. Erfüllt das Gerät sie nicht, ist der Befund 'bedingt', nicht 'bestätigt'."
   },
-
   "products": {
     "samba": {
-      "match": ["samba", "smbd", "netbios-ssn"],
+      "match": [
+        "samba",
+        "smbd",
+        "netbios-ssn"
+      ],
       "action": "SMBv1 abschalten (min protocol = SMB2), smbd auf mindestens 4.6.12 heben",
-      "source": "SambaCry (CVE-2017-7494) betrifft < 4.6.12"
+      "source": "SambaCry (CVE-2017-7494) betrifft < 4.6.12",
+      "cpe": "cpe:2.3:a:samba:samba"
     },
     "openssh": {
-      "match": ["openssh"],
+      "match": [
+        "openssh"
+      ],
       "action": "OpenSSH auf die aktuelle Fassung der Distribution heben; Passwort-Anmeldung prüfen",
-      "source": "jede Distributionsfassung nennt ihre Fixstände in den Sicherheitshinweisen"
+      "source": "jede Distributionsfassung nennt ihre Fixstände in den Sicherheitshinweisen",
+      "cpe": "cpe:2.3:a:openbsd:openssh"
     },
     "dropbear": {
-      "match": ["dropbear"],
+      "match": [
+        "dropbear"
+      ],
       "action": "Dropbear aktualisieren oder auf OpenSSH umstellen",
-      "source": "Dropbear meldet seine Fassung im Banner, ein Vergleich ist damit möglich"
+      "source": "Dropbear meldet seine Fassung im Banner, ein Vergleich ist damit möglich",
+      "cpe": "cpe:2.3:a:dropbear_ssh_project:dropbear_ssh"
     },
     "dnsmasq_pihole": {
-      "match": ["dnsmasq", "pi-hole"],
+      "match": [
+        "dnsmasq",
+        "pi-hole"
+      ],
       "action": "Pi-hole FTL auf den aktuellen Stand heben (enthält das eingebettete dnsmasq)",
-      "source": "FTL 6.9 hebt dnsmasq von 2.93+30 auf 2.93+42"
+      "source": "FTL 6.9 hebt dnsmasq von 2.93+30 auf 2.93+42",
+      "cpe": "cpe:2.3:a:thekelleys:dnsmasq"
     },
     "apache": {
-      "match": ["apache httpd"],
+      "match": [
+        "apache httpd"
+      ],
       "action": "Apache auf den Distributionsstand heben; unnötige Module abschalten",
-      "source": ""
+      "source": "",
+      "cpe": "cpe:2.3:a:apache:http_server"
     },
     "fritzbox": {
-      "match": ["fritz!box"],
+      "match": [
+        "fritz!box"
+      ],
       "action": "FRITZ!Box-Firmware aktualisieren; Fernwartung und UPnP prüfen",
       "source": "AVM veröffentlicht Fixstände je Firmware-Zweig"
     },
     "printer_embedded": {
-      "match": ["debut embedded", "brother", "hp printer"],
+      "match": [
+        "debut embedded",
+        "brother",
+        "hp printer"
+      ],
       "action": "Drucker-Firmware aktualisieren; Web-Administration nur im LAN, Standardpasswort ändern",
       "source": "eingebettete Drucker-Webserver sind selten aktualisierbar - Netzsegmentierung ist die wirksamere Maßnahme"
     },
     "caddy": {
-      "match": ["caddy"],
+      "match": [
+        "caddy"
+      ],
       "action": "Caddy auf die aktuelle Fassung heben",
-      "source": ""
+      "source": "",
+      "cpe": "cpe:2.3:a:caddyserver:caddy"
     }
   },
-
   "gates": {
     "CVE-2026-6507": {
       "needs": "die Option --dhcp-split-relay",
@@ -66,10 +91,11 @@
       "note": "ohne Minor-Version im Fingerabdruck nicht entscheidbar"
     }
   },
-
   "fremdprodukt": {
     "_comment": "CVEs, die auf dem erkannten Produkt grundsätzlich nicht auftreten können. Wer hier steht, wird verworfen, nicht eingeordnet.",
-    "windows_only": ["CVE-2020-1472"],
+    "windows_only": [
+      "CVE-2020-1472"
+    ],
     "linux_only": []
   }
 }

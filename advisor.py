@@ -35,6 +35,9 @@ KATALOG = os.path.join(HIER, "advice.json")
 CACHE = os.path.join(HIER, "data", "state", "cve_meta.json")
 
 NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId="
+# Ein Index JE PRODUKT statt je CVE: eine Anfrage liefert alle CVEs eines
+# Produkts samt Versionsbereichen (dnsmasq: 39 CVEs in 40 kB).
+NVD_PRODUKT_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?virtualMatchString="
 # NVD erlaubt ohne Schlüssel 5 Anfragen je 30 Sekunden.
 NVD_ABSTAND = 6.5
 # So viele Befunde je Host werden beurteilt und angezeigt - mehr sieht
@@ -84,6 +87,71 @@ def _cpe_zu_produkt(criteria):
     if len(teile) < 5:
         return None, None
     return teile[2], teile[4]
+
+
+def hole_produkt(cpe, cache):
+    """Alle CVEs eines Produkts samt Versionsbereichen holen (ein Aufruf).
+
+    Rückgabe: {cve: [bereich, ...]} und ein Zeitstempel. Der Index wird eine
+    Woche benutzt; danach neu, damit neue CVEs ankommen.
+    """
+    schluessel = f"produkt::{cpe}"
+    eintrag = cache.get(schluessel)
+    if eintrag and time.time() - eintrag.get("geholt_ts", 0) < 7 * 24 * 3600:
+        return eintrag.get("cves", {})
+
+    daten = {"cves": {}, "geholt_ts": time.time(), "geholt": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    versuch = 0
+    while versuch < 3:
+        try:
+            with urllib.request.urlopen(NVD_PRODUKT_URL + cpe + "&resultsPerPage=2000", timeout=60) as antwort:
+                roh = json.loads(antwort.read().decode())
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 429) and versuch < 2:
+                versuch += 1
+                time.sleep(10 * versuch)
+                continue
+            daten["fehler"] = f"HTTP {exc.code}"
+            roh = None
+            break
+        except Exception as exc:
+            daten["fehler"] = str(exc)[:120]
+            roh = None
+            break
+    else:
+        roh = None
+
+    if roh:
+        for eintrag_cve in roh.get("vulnerabilities", []):
+            cve_daten = eintrag_cve.get("cve", {})
+            kennung = cve_daten.get("id")
+            if not kennung:
+                continue
+            bereiche = []
+            for conf in cve_daten.get("configurations", []):
+                for node in conf.get("nodes", []):
+                    for treffer in node.get("cpeMatch", []):
+                        if not treffer.get("vulnerable", True):
+                            continue
+                        # Produkt je Bereich mitschreiben: dieselbe CVE nennt oft
+                        # auch Fremdprodukte (redhat:enterprise_linux) ohne Grenzen.
+                        # Ohne diese Angabe gilt ein solcher Bereich fuer alles.
+                        _teil, _produkt = _cpe_zu_produkt(treffer.get("criteria", ""))
+                        bereiche.append({
+                            "produkt": _produkt,
+                            "start": treffer.get("versionStartIncluding") or treffer.get("versionStartExcluding"),
+                            "start_inkl": bool(treffer.get("versionStartIncluding")),
+                            "ende": treffer.get("versionEndIncluding") or treffer.get("versionEndExcluding"),
+                            "ende_inkl": bool(treffer.get("versionEndIncluding")),
+                        })
+            if bereiche:
+                daten["cves"][kennung] = bereiche
+        daten["anzahl"] = roh.get("totalResults")
+
+    cache[schluessel] = daten
+    _cache_speichern(cache)
+    return daten["cves"]
 
 
 def hole_nvd(cve, cache):
@@ -212,13 +280,21 @@ def stufe(cve, produkt, dienst, katalog, cache=None, netz=True):
 
     version = version_aus_dienst(dienst)
     if netz and cache is not None:
-        meta = hole_nvd(cve, cache)
-        if meta.get("produkte"):
-            bereiche = meta["produkte"]
+        # Zuerst der Produkt-Index: eine Anfrage deckt alle CVEs dieses Produkts
+        # ab. Nur wenn dort nichts steht, wird einzeln nachgefragt.
+        bereiche = []
+        cpe = (katalog.get("products", {}).get(produkt or "") or {}).get("cpe")
+        if cpe:
+            bereiche = hole_produkt(cpe, cache).get(cve) or []
+        if not bereiche:
+            bereiche = hole_nvd(cve, cache).get("produkte") or []
+        if bereiche:
             if version:
                 # Nur Bereiche, deren Produkt zum erkannten Dienst passt.
+                # Bereiche aus dem Produkt-Index tragen kein 'produkt' - dort
+                # ist das Produkt schon durch die Abfrage festgelegt.
                 passend = [b for b in bereiche
-                           if produkt and b["produkt"] and b["produkt"].lower() in (produkt or "").lower()]
+                           if produkt and (b.get("produkt") or "").lower() in (produkt or "").lower()]
                 for bereich in (passend or bereiche):
                     ergebnis = version_im_bereich(version, bereich)
                     if ergebnis is True:

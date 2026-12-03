@@ -120,6 +120,10 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   außerhalb, fällt der Befund weg. Beim Pi-hole verschwanden so zwei von drei
   Befunden nach dem FTL-Update.
 
+- Die NVD wird einmal je **Produkt** gefragt statt je CVE: eine Anfrage liefert
+  alle CVEs dieses Produkts samt Versionsbereichen (dnsmasq: 39 CVEs in 40 kB).
+  Der Index bleibt eine Woche liegen, ein zweiter Scan braucht kein Netz.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.
