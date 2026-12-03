@@ -140,6 +140,10 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
 - Der Webserver behält Port 8000 über Neustarts. Ohne allow_reuse_address blieb
   der alte Socket in TIME_WAIT und die Oberfläche wich still auf 8001 aus.
 
+- Ein abgeschlossener Schwachstellen-Lauf stößt den NVD-Abgleich selbst an
+  (eine Anfrage je Produkt, im Hintergrund, eine Woche haltbar) — „ungeprüft"
+  verschwindet damit ohne Zutun.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

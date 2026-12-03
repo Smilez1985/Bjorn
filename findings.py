@@ -172,6 +172,19 @@ def abgleichen(verzeichnis=None):
     return True
 
 
+def nach_scan():
+    """Nach einem Schwachstellen-Lauf die fehlenden Bereiche nachladen.
+
+    Der Anlass ist der Scan, nicht der Seitenaufruf: was gerade gefunden wurde,
+    soll gleich eingeordnet sein. Laeuft im Hintergrund, der Produkt-Index gilt
+    eine Woche - ein zweiter Lauf fragt in der Regel gar nichts.
+    """
+    gestartet = abgleichen()
+    if gestartet:
+        print("findings: NVD-Abgleich nach dem Scan gestartet", flush=True)
+    return gestartet
+
+
 def _mit_netz(verzeichnis):
     katalog = None
     try:

@@ -22,10 +22,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Next step: start with the products this network actually has (Samba,
       OpenSSH, Dropbear, Pi-hole FTL, printers, FRITZ!Box).
 
-- [ ] **Let the web interface ask for the NVD comparison by itself**
-      The page offers a button today; the scan could refresh the product index
-      once after a run, so "ungeprüft" disappears without anyone clicking.
-
 - [ ] **Optional AI layer: two endpoints, no third**
       `advice.json` decides; a model may add one explainable sentence. Two code
       paths cover everything: OpenAI-compatible (`/chat/completions`) for OpenAI,

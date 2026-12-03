@@ -25,10 +25,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Nächster Schritt: mit den Produkten anfangen, die in diesem Netz wirklich
       stehen (Samba, OpenSSH, Dropbear, Pi-hole FTL, Drucker, FRITZ!Box).
 
-- [ ] **Die Web-Oberfläche holt den NVD-Abgleich von selbst**
-      Heute gibt es dafür einen Knopf; nach einem Scan könnte der Produkt-Index
-      einmal nachgeladen werden, damit „ungeprüft" ohne Zutun verschwindet.
-
 - [ ] **Optionales AI-Fenster: zwei Endpunkte, kein dritter**
       `advice.json` entscheidet; ein Modell darf einen erklärenden Satz
       ergänzen. Zwei Codewege decken alles ab: OpenAI-kompatibel

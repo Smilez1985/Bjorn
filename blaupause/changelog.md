@@ -129,6 +129,10 @@ Untagged until it has run on real hardware.
 - The web server keeps port 8000 across restarts. Without allow_reuse_address the
   old socket sat in TIME_WAIT and the interface silently moved to 8001.
 
+- A finished vulnerability scan triggers the NVD comparison by itself (one
+  request per product, background, a week cached), so "unchecked" disappears
+  without anyone clicking.
+
 ### Changed
 
 - The web interface asks for a user name and password.

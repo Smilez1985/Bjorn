@@ -265,6 +265,7 @@ class Orchestrator:
             return
         try:
             logger.info("Starting vulnerability scans...")
+            etwas_gescannt = False
             for row in current_data:
                 if row["Alive"] != '1':
                     continue
@@ -276,8 +277,19 @@ class Orchestrator:
                     result = self.nmap_vuln_scanner.execute(ip, row, "NmapVulnScanner")
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     row["NmapVulnScanner"] = ('success_' if result == 'success' else 'failed_') + timestamp
+                    if result == 'success':
+                        etwas_gescannt = True
                     self.shared_data.write_data(current_data)
             self.last_vuln_scan_time = current_time
+            if etwas_gescannt:
+                # Was gerade gefunden wurde, soll gleich eingeordnet sein - der
+                # Abgleich laeuft im Hintergrund und kostet nur beim ersten Mal
+                # Netz (eine Anfrage je Produkt, eine Woche haltbar).
+                try:
+                    from findings import nach_scan
+                    nach_scan()
+                except Exception as exc:
+                    logger.error(f"Befunde: Abgleich nach dem Scan nicht gestartet: {exc}")
         except Exception as e:
             logger.error(f"Error during vulnerability scan: {e}")
 
