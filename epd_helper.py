@@ -5,7 +5,12 @@ import logging
 
 from PIL import Image
 
-logger = logging.getLogger(__name__)
+# Bjorns Logger statt des Standard-Loggers: nur der schreibt in data/logs.
+try:
+    from logger import Logger
+    logger = Logger(name="epd_helper.py", level=logging.INFO)
+except Exception:  # Logger darf das Panel nie verhindern
+    logger = logging.getLogger(__name__)
 
 class EPDHelper:
     def __init__(self, epd_type):
@@ -23,6 +28,7 @@ class EPDHelper:
             epd_module_name = f'resources.waveshare_epd.{self.epd_type}'
             epd_module = importlib.import_module(epd_module_name)
             self._module = epd_module
+            self._backend_protokollieren()
             return epd_module.EPD()
         except ImportError as e:
             logger.error(f"EPD module {self.epd_type} not found: {e}")
@@ -30,6 +36,23 @@ class EPDHelper:
         except Exception as e:
             logger.error(f"Error loading EPD module {self.epd_type}: {e}")
             raise
+
+    def _backend_protokollieren(self):
+        """Welche Hardware-Anbindung hat der Treiber gewaehlt?
+
+        epdconfig.py entscheidet das beim Import per `grep Raspberry
+        /proc/cpuinfo` und faellt sonst still auf JetsonNano zurueck - dann
+        bleiben die Pins falsch und das Panel schwarz, ohne jede Meldung.
+        """
+        try:
+            config = importlib.import_module("resources.waveshare_epd.epdconfig")
+            backend = getattr(config, "implementation", None)
+            if backend is not None:
+                logger.info(f"EPD-Anbindung: {type(backend).__name__}")
+            else:
+                logger.warning("EPD-Anbindung: epdconfig hat keine implementation gesetzt")
+        except Exception as exc:
+            logger.warning(f"EPD-Anbindung nicht feststellbar: {exc}")
 
     def init_full_update(self):
         try:

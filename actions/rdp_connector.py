@@ -137,7 +137,12 @@ class RDPConnector:
         self.load_scan_file()  # Reload the scan file to get the latest IPs and ports
 
         total_tasks = len(self.users) * len(self.passwords)
-        
+
+        # Vor der Schleife: die Warteschlange braucht beide Werte, vorher
+        # standen sie erst weiter unten und jeder Lauf starb mit NameError.
+        mac_address = self.scan.loc[self.scan['IPs'] == adresse_ip, 'MAC Address'].values[0]
+        hostname = self.scan.loc[self.scan['IPs'] == adresse_ip, 'Hostnames'].values[0]
+
         for user in self.users:
             for password in self.passwords:
                 if self.shared_data.orchestrator_should_exit:
@@ -151,8 +156,6 @@ class RDPConnector:
         with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("[progress.percentage]{task.percentage:>3.0f}%")) as progress:
             task_id = progress.add_task("[cyan]Bruteforcing RDP...", total=total_tasks)
 
-            mac_address = self.scan.loc[self.scan['IPs'] == adresse_ip, 'MAC Address'].values[0]
-            hostname = self.scan.loc[self.scan['IPs'] == adresse_ip, 'Hostnames'].values[0]
 
             for _ in range(40):  # Adjust the number of threads based on the RPi Zero's capabilities
                 t = threading.Thread(target=self.worker, args=(progress, task_id, success_flag))

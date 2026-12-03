@@ -1,0 +1,5 @@
+[tool.ty]
+src = { exclude = ["resources/waveshare_epd"] }
+
+[tool.ty.rules]
+missing-attribute = "ignore"
