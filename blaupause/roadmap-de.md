@@ -18,13 +18,12 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
-- [ ] **Befunde einordnen statt zählen**
-      Heute sehen ein Datenbank-Treffer und eine echte, erreichbare Lücke gleich
-      aus. Drei Stufen nach Design Abschnitt 9: ungeprüft (nur Familie im
-      Fingerabdruck), bedingt (bekannte Option nötig), bestätigt (exakte Version
-      im betroffenen Bereich).
-      Nächster Schritt: die Stufe aus der Versionszeichenkette ableiten, die nmap
-      meldet.
+- [ ] **Betroffene Bereiche je CVE, damit „bestätigt" möglich wird**
+      `advisor.py` vergibt nur „ungeprüft" und „bedingt", weil der betroffene
+      Versionsbereich fehlt — ohne ihn wäre jedes „bestätigt" geraten. Die NVD
+      führt die Bereiche je CPE.
+      Nächster Schritt: einmal je CVE abrufen, im Verlaufsgedächtnis zwischenspeichern,
+      gegen die von nmap gemeldete Version vergleichen.
 
 - [ ] **Empfehlungskatalog (`advice.json`)**
       Produkt und — wo nötig — CVE bilden auf eine konkrete Handlung ab.

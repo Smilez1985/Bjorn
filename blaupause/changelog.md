@@ -103,6 +103,10 @@ Untagged until it has run on real hardware.
   port that closes are changes too. Vanished hosts are marked, not deleted, and
   the page shows them as "not seen again".
 
+- Findings are classified instead of counted: `advisor.py` and `advice.json`
+  sort a database hit into unverified or conditional, name the requirement and
+  the action. A Windows-only CVE on a Linux service is dropped instead of shown.
+
 ### Changed
 
 - The web interface asks for a user name and password.

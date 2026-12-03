@@ -110,6 +110,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Hosts werden markiert statt gelöscht, und die Seite zeigt sie als „nicht mehr
   gesehen".
 
+- Befunde werden eingeordnet statt gezählt: `advisor.py` und `advice.json`
+  sortieren einen Datenbank-Treffer als ungeprüft oder bedingt ein, nennen die
+  Voraussetzung und die Handlung. Eine Windows-Lücke auf einem Linux-Dienst wird
+  verworfen statt angezeigt.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.
