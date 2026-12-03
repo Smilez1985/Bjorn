@@ -79,7 +79,8 @@ class WebUtils:
                 reader = csv.DictReader(file)
                 data = [row for row in reader if row['Alive'] == '1']
 
-            actions = reader.fieldnames[5:]  # Actions are all fields after 'Ports'
+            # fieldnames ist None bei leerer Datei -> vorher TypeError
+            actions = (reader.fieldnames or [])[5:]  # Actions are all fields after 'Ports'
             response_data = {
                 'ips': [row['IPs'] for row in data],
                 'ports': {row['IPs']: row['Ports'].split(';') for row in data},
@@ -110,6 +111,8 @@ class WebUtils:
             # Charger les actions si ce n'est pas déjà fait
             self.load_actions()
 
+            if not self.actions:
+                raise Exception("Keine Aktionen geladen")
             action_instance = next((action for action in self.actions if action.action_name == action_class), None)
             if action_instance is None:
                 raise Exception(f"Action class {action_class} not found")

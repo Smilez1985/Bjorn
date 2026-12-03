@@ -688,7 +688,9 @@ class SharedData:
         if os.path.exists(self.netkbfile):
             with open(self.netkbfile, 'r') as file:
                 reader = csv.DictReader(file)
-                existing_headers = reader.fieldnames
+                # fieldnames ist None, wenn die Datei leer ist (z.B. nach
+                # clear_files) - dann kracht 'header not in existing_headers'.
+                existing_headers = list(reader.fieldnames or [])
                 existing_data = list(reader)
         else:
             existing_headers = []

@@ -436,13 +436,17 @@ class Display:
 
 def handle_exit_display(signum, frame, display_thread):
     """Handle the exit signal and close the display."""
-    global should_exit
+    # Kein 'global should_exit': den Namen gibt es im Modul nicht.
     shared_data.display_should_exit = True
     logger.info("Exit signal received. Waiting for the main loop to finish...")
     try:
-        if main_loop and main_loop.epd:
-            main_loop.epd.init(main_loop.epd.sleep)
-            main_loop.epd.Dev_exit()
+        # Display hat kein .epd, sondern .epd_helper.epd - vorher lief der
+        # Aufraeumweg immer in einen AttributeError und wurde still verschluckt.
+        if main_loop and getattr(main_loop, "epd_helper", None):
+            try:
+                main_loop.epd_helper.epd.sleep()
+            except Exception as exc:
+                logger.error(f"EPD konnte nicht schlafen gelegt werden: {exc}")
     except Exception as e:
         logger.error(f"Error while closing the display: {e}")
     display_thread.join()
