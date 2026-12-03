@@ -167,6 +167,22 @@ class History:
             logger.error(f"Schwachstellen fuer {ip}: {exc}")
         return ergebnis
 
+    def _alive_pflegen(self, gesehen, jetzt):
+        """alive-Marke und last_seen nachziehen - auch ohne neuen Lauf.
+
+        Das Schreiben eines Laufs ist an eine geaenderte Netzsicht gebunden.
+        Wer verschwunden ist, muss aber auch dann markiert werden, wenn sich
+        sonst nichts bewegt hat: ein Host, der nicht mehr antwortet, ist die
+        Aenderung.
+        """
+        cur = self.conn.cursor()
+        for mac, ip in cur.execute("SELECT mac, ip FROM hosts").fetchall():
+            if ip in gesehen:
+                cur.execute("UPDATE hosts SET alive=1, last_seen=? WHERE mac=? AND ip=?", (jetzt, mac, ip))
+            else:
+                cur.execute("UPDATE hosts SET alive=0 WHERE mac=? AND ip=? AND alive<>0", (mac, ip))
+        self.conn.commit()
+
     # -- Ein Durchlauf --------------------------------------------------
     def record(self, rows):
         """Einen Durchlauf fortschreiben, wenn sich etwas geaendert hat.
@@ -181,6 +197,7 @@ class History:
         letzte = self.conn.execute(
             "SELECT id FROM runs WHERE finished IS NOT NULL ORDER BY id DESC LIMIT 1"
         ).fetchone()
+        gesehen_vorab = {r["IPs"] for r in lebend}
         if letzte:
             alt = tuple(sorted(
                 (ip, port) for ip, port in self.conn.execute(
@@ -190,6 +207,7 @@ class History:
             ))
             alt_norm = tuple(sorted((ip, (ports or "").replace(",", ";")) for ip, ports in alt))
             if alt_norm == signatur:
+                self._alive_pflegen(gesehen_vorab, jetzt)
                 return None
 
         neu = {"hosts": [], "ports": [], "vulns": [], "creds": [],
@@ -244,11 +262,10 @@ class History:
 
         # Wer war beim letzten Mal lebendig und ist jetzt weg? Nicht loeschen,
         # nur markieren - die Frage "wann war er weg" ist der Zweck des Speichers.
-        for mac, ip in cur.execute("SELECT mac, ip FROM hosts WHERE alive=1").fetchall():
-            if ip in gesehen:
-                continue
-            cur.execute("UPDATE hosts SET alive=0 WHERE mac=? AND ip=?", (mac, ip))
-            neu["gone_hosts"].append(ip)
+        for (ip,) in cur.execute("SELECT ip FROM hosts WHERE alive=1").fetchall():
+            if ip not in gesehen:
+                neu["gone_hosts"].append(ip)
+        self._alive_pflegen(gesehen, jetzt)
 
         zombies_dir = self.shared_data.zombiesdir
         if os.path.isdir(zombies_dir):
