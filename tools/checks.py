@@ -159,8 +159,20 @@ def stufe_actionlint():
 
 
 def stufe_tests():
-    """Die eigenen Tests (tests/test_*.py, ohne Rahmen)."""
-    return ["python3", "tools/run-tests.py"], None, lambda: (True, "kein Werkzeug nötig")
+    """Die eigenen Tests (tests/test_*.py, ohne Rahmen).
+
+    Die Tests rufen die echten Funktionen der Aktionen auf, also müssen deren
+    Laufzeit-Abhängigkeiten da sein: rich (Protokollierung) und pysmb (SMB).
+    """
+    def vorbereiten():
+        fehlend = []
+        for paket in ("rich", "pysmb"):
+            ok, meldung = installiere_pip(paket)
+            if not ok:
+                fehlend.append(meldung)
+        return (not fehlend), ("Abhängigkeiten vorhanden" if not fehlend else "; ".join(fehlend))
+
+    return ["python3", "tools/run-tests.py"], None, vorbereiten
 
 STUFEN = {
     "tests": stufe_tests,
