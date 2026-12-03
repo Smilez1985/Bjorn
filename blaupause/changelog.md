@@ -115,6 +115,12 @@ Untagged until it has run on real hardware.
   every CVE of that product with its version ranges (dnsmasq: 39 CVEs in 40 kB).
   The index is kept for a week, so a second scan needs no network at all.
 
+- The speech bubble carries the top recommendation instead of a film quote when
+  findings are open, and a new tip bypasses the redraw throttle once - a message
+  is not cosmetic. Verified on the panel: "SMBv1 aus, smbd 4.6.12+".
+- The web server keeps port 8000 across restarts. Without allow_reuse_address the
+  old socket sat in TIME_WAIT and the interface silently moved to 8001.
+
 ### Changed
 
 - The web interface asks for a user name and password.

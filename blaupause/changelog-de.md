@@ -124,6 +124,13 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   alle CVEs dieses Produkts samt Versionsbereichen (dnsmasq: 39 CVEs in 40 kB).
   Der Index bleibt eine Woche liegen, ein zweiter Scan braucht kein Netz.
 
+- Die Sprechblase trägt den obersten Kurztipp statt eines Filmzitats, wenn
+  Befunde offen sind; ein neuer Tipp umgeht den Mindestabstand zwischen Bildern
+  einmal — eine Meldung ist keine Kosmetik. Auf dem Panel geprüft:
+  „SMBv1 aus, smbd 4.6.12+".
+- Der Webserver behält Port 8000 über Neustarts. Ohne allow_reuse_address blieb
+  der alte Socket in TIME_WAIT und die Oberfläche wich still auf 8001 aus.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

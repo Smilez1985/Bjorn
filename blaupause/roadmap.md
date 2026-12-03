@@ -22,11 +22,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Next step: start with the products this network actually has (Samba,
       OpenSSH, Dropbear, Pi-hole FTL, printers, FRITZ!Box).
 
-- [ ] **Tip in the display bubble**
-      The bubble already renders a wrapped sentence; when findings are open it
-      should carry the top recommendation instead of a film quote.
-      Next step: hand the advice to `bjornsay` once per frame.
-
 - [ ] **Findings with advice in the web interface**
       Per host: tier, CVE, score and the action, not just a number.
       Next step: extend `/history` by the advice lookup and render it.

@@ -25,11 +25,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Nächster Schritt: mit den Produkten anfangen, die in diesem Netz wirklich
       stehen (Samba, OpenSSH, Dropbear, Pi-hole FTL, Drucker, FRITZ!Box).
 
-- [ ] **Kurztipp in der Sprechblase**
-      Die Blase rendert bereits einen umbrochenen Satz; liegen Befunde vor, soll
-      sie den obersten Kurztipp tragen statt eines Filmzitats.
-      Nächster Schritt: die Empfehlung je Bild an `bjornsay` geben.
-
 - [ ] **Befunde mit Empfehlung in der Web-Oberfläche**
       Je Host: Stufe, CVE, Score und die Handlung — nicht nur eine Zahl.
       Nächster Schritt: `/history` um die Empfehlung erweitern und darstellen.

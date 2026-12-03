@@ -13,7 +13,8 @@
       ],
       "action": "SMBv1 abschalten (min protocol = SMB2), smbd auf mindestens 4.6.12 heben",
       "source": "SambaCry (CVE-2017-7494) betrifft < 4.6.12",
-      "cpe": "cpe:2.3:a:samba:samba"
+      "cpe": "cpe:2.3:a:samba:samba",
+      "short": "SMBv1 aus, smbd 4.6.12+"
     },
     "openssh": {
       "match": [
@@ -21,7 +22,8 @@
       ],
       "action": "OpenSSH auf die aktuelle Fassung der Distribution heben; Passwort-Anmeldung prüfen",
       "source": "jede Distributionsfassung nennt ihre Fixstände in den Sicherheitshinweisen",
-      "cpe": "cpe:2.3:a:openbsd:openssh"
+      "cpe": "cpe:2.3:a:openbsd:openssh",
+      "short": "OpenSSH aktualisieren"
     },
     "dropbear": {
       "match": [
@@ -29,7 +31,8 @@
       ],
       "action": "Dropbear aktualisieren oder auf OpenSSH umstellen",
       "source": "Dropbear meldet seine Fassung im Banner, ein Vergleich ist damit möglich",
-      "cpe": "cpe:2.3:a:dropbear_ssh_project:dropbear_ssh"
+      "cpe": "cpe:2.3:a:dropbear_ssh_project:dropbear_ssh",
+      "short": "Dropbear aktualisieren"
     },
     "dnsmasq_pihole": {
       "match": [
@@ -38,7 +41,8 @@
       ],
       "action": "Pi-hole FTL auf den aktuellen Stand heben (enthält das eingebettete dnsmasq)",
       "source": "FTL 6.9 hebt dnsmasq von 2.93+30 auf 2.93+42",
-      "cpe": "cpe:2.3:a:thekelleys:dnsmasq"
+      "cpe": "cpe:2.3:a:thekelleys:dnsmasq",
+      "short": "Pi-hole FTL aktualisieren"
     },
     "apache": {
       "match": [
@@ -46,14 +50,16 @@
       ],
       "action": "Apache auf den Distributionsstand heben; unnötige Module abschalten",
       "source": "",
-      "cpe": "cpe:2.3:a:apache:http_server"
+      "cpe": "cpe:2.3:a:apache:http_server",
+      "short": "Apache aktualisieren"
     },
     "fritzbox": {
       "match": [
         "fritz!box"
       ],
       "action": "FRITZ!Box-Firmware aktualisieren; Fernwartung und UPnP prüfen",
-      "source": "AVM veröffentlicht Fixstände je Firmware-Zweig"
+      "source": "AVM veröffentlicht Fixstände je Firmware-Zweig",
+      "short": "FRITZ!OS aktualisieren"
     },
     "printer_embedded": {
       "match": [
@@ -62,7 +68,8 @@
         "hp printer"
       ],
       "action": "Drucker-Firmware aktualisieren; Web-Administration nur im LAN, Standardpasswort ändern",
-      "source": "eingebettete Drucker-Webserver sind selten aktualisierbar - Netzsegmentierung ist die wirksamere Maßnahme"
+      "source": "eingebettete Drucker-Webserver sind selten aktualisierbar - Netzsegmentierung ist die wirksamere Maßnahme",
+      "short": "Drucker-FW, nur LAN"
     },
     "caddy": {
       "match": [
@@ -70,7 +77,8 @@
       ],
       "action": "Caddy auf die aktuelle Fassung heben",
       "source": "",
-      "cpe": "cpe:2.3:a:caddyserver:caddy"
+      "cpe": "cpe:2.3:a:caddyserver:caddy",
+      "short": "Caddy aktualisieren"
     }
   },
   "gates": {

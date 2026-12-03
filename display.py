@@ -22,7 +22,11 @@ import logging
 import random
 import sys
 from PIL import Image, ImageDraw
-from init_shared import shared_data  
+from init_shared import shared_data
+try:
+    import tips as tipps
+except Exception:  # ein fehlender Tipp darf die Anzeige nie verhindern
+    tipps = None  
 from comment import Commentaireia
 from logger import Logger
 import subprocess  
@@ -50,6 +54,7 @@ class Display:
             minutes = 10.0
         # 1 Minute bis 1 Tag; kleiner waere Flackern, groesser waere Stillstand.
         self.min_redraw_interval = max(60.0, min(86400.0, minutes * 60.0))
+        self.last_tipp = None      # ein neuer Tipp darf die Bremse umgehen
         self.screen_reversed = self.shared_data.screen_reversed
         self.web_screen_reversed = self.shared_data.web_screen_reversed
 
@@ -316,6 +321,24 @@ class Display:
         while not self.shared_data.display_should_exit:
             try:
                 self.display_comment(self.shared_data.bjornorch_status)
+                # Liegen Befunde vor, sagt die Blase, was zu tun ist - statt
+                # eines Filmzitats. Der Tipp rechnet im Hintergrund und ohne
+                # Netz; hier wird nur abgeholt, was schon fertig ist.
+                if tipps is not None:
+                    try:
+                        kurz = tipps.hole()
+                        if kurz:
+                            self.shared_data.bjornsay = kurz
+                            if kurz != self.last_tipp:
+                                # Ein neuer Kurztipp ist eine Meldung, keine
+                                # Bildkosmetik: er darf den Mindestabstand
+                                # zwischen zwei Bildern überspringen.
+                                self.last_tipp = kurz
+                                self.last_redraw = 0.0
+                    except Exception as exc:
+                        logger.error(f"Tipp nicht abrufbar: {exc}")
+                else:
+                    logger.warning("Tipp-Modul nicht geladen")
                 # Ein 3-Farb-Panel kennt kein Partial-Update: jeder Aufruf ist
                 # ein Voll-Refresh (Sekunden, Flackern, Verschleiss). Also nur
                 # zeichnen, wenn das Bild wirklich anders aussieht.

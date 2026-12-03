@@ -216,6 +216,16 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
+class ReusableTCPServer(socketserver.TCPServer):
+    """TCPServer, der einen gerade freigegebenen Port sofort wieder nimmt.
+
+    Ohne allow_reuse_address bleibt der alte Socket nach einem Neustart in
+    TIME_WAIT, der Server weicht auf 8001 aus - und die Oberflaeche ist unter
+    der gewohnten Adresse nicht mehr erreichbar.
+    """
+    allow_reuse_address = True
+
+
 class WebThread(threading.Thread):
     """
     Thread to run the web server serving the EPD display interface.
@@ -237,7 +247,7 @@ class WebThread(threading.Thread):
                 if cfg.get("web_auth_enabled", True) and not (cfg.get("web_auth_password") or ""):
                     logger.error("web_auth_enabled is set but web_auth_password is empty - "
                                  "the web interface refuses every request until a password is set.")
-                with socketserver.TCPServer(("", self.port), self.handler_class) as httpd:
+                with ReusableTCPServer(("", self.port), self.handler_class) as httpd:
                     self.httpd = httpd
                     logger.info(f"Serving at port {self.port}")
                     while not self.shared_data.webapp_should_exit:
