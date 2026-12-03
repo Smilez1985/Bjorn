@@ -18,6 +18,30 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
+- [ ] **Befunde einordnen statt zählen**
+      Heute sehen ein Datenbank-Treffer und eine echte, erreichbare Lücke gleich
+      aus. Drei Stufen nach Design Abschnitt 9: ungeprüft (nur Familie im
+      Fingerabdruck), bedingt (bekannte Option nötig), bestätigt (exakte Version
+      im betroffenen Bereich).
+      Nächster Schritt: die Stufe aus der Versionszeichenkette ableiten, die nmap
+      meldet.
+
+- [ ] **Empfehlungskatalog (`advice.json`)**
+      Produkt und — wo nötig — CVE bilden auf eine konkrete Handlung ab.
+      Deterministisch, offline, im Diff prüfbar, und sie kann keinen Schritt
+      erfinden.
+      Nächster Schritt: mit den Produkten anfangen, die in diesem Netz wirklich
+      stehen (Samba, OpenSSH, Dropbear, Pi-hole FTL, Drucker, FRITZ!Box).
+
+- [ ] **Kurztipp in der Sprechblase**
+      Die Blase rendert bereits einen umbrochenen Satz; liegen Befunde vor, soll
+      sie den obersten Kurztipp tragen statt eines Filmzitats.
+      Nächster Schritt: die Empfehlung je Bild an `bjornsay` geben.
+
+- [ ] **Befunde mit Empfehlung in der Web-Oberfläche**
+      Je Host: Stufe, CVE, Score und die Handlung — nicht nur eine Zahl.
+      Nächster Schritt: `/history` um die Empfehlung erweitern und darstellen.
+
 ## Später
 
 - [ ] **Update-Prüfung im Betriebsrepo**

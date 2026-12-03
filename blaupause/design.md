@@ -220,7 +220,49 @@ change instead of a statement about the file.
 The database grows by one row set per run. Runs older than the last N (default
 500) are pruned, and the Markdown snapshot is rewritten, never appended.
 
-## 9. Deliberately not solved here
+## 9. Findings and recommendations
+
+The number on the display is not a threat indicator. It counts rows that a
+vulnerability database matched against a version fingerprint. On this device
+that produced "Zerologon" (a Windows Netlogon flaw) on a Linux Samba server,
+because the fingerprint only said `Samba smbd 4`.
+
+### Three tiers, and only the last one is red
+
+| Tier | When | Meaning |
+|---|---|---|
+| **unverified** | the fingerprint carries no exact version (`Samba smbd 4`) | a family match, not a finding |
+| **conditional** | the CVE needs a known option (DNSSEC, DHCP split relay, SMBv1) and we know the setting | only reachable if that option is on |
+| **confirmed** | exact version, inside the affected range | worth acting on |
+
+The tool must say which tier it is talking about. A red number that mixes all
+three teaches the user to ignore red.
+
+### Recommendations come from a table, not from a model
+
+`advice.json` maps product and, where needed, CVE to a concrete action:
+"Samba: switch SMBv1 off, update smbd", "Pi-hole FTL ≥ 6.9", "Dropbear ≥ 2025.89".
+Deterministic, offline, reviewable in a diff, and it cannot invent a step that
+does not exist. A language model that hallucinates a remediation is worse than
+no advice at all.
+
+### Where it shows up
+
+- **Web interface:** per host the finding with its tier and the action.
+- **Display:** when there are open findings, the speech bubble shows the top
+  recommendation instead of a film quote - one line, wrapped, one per frame.
+
+### Why there is no local AI
+
+Measured on the device: 462 MB RAM, 65 MB free, four cores. A 0.5B model at
+4-bit needs more than the free memory and would answer at single-digit tokens
+per second. A model does not belong on the device.
+
+Via API it is conceivable as an *explanation* layer - turning a finding into a
+sentence a non-technical user understands - never as the authority on severity
+or on the fix. That stays with the table and the version comparison.
+
+## 10. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.
 - **Update check and Tailscale.** Separate operations repository, so they do
@@ -228,7 +270,7 @@ The database grows by one row set per run. Runs older than the last N (default
 - **Network namespaces or rate limits.** Bjorn hammers; a real deployment
   needs pacing, but that is a product decision, not a hardware adaptation.
 
-## 10. Working rules
+## 11. Working rules
 - **Design first.** Changing something described here means changing this
   document first.
 - **Blueprint:** `design.md` (what and why), `roadmap.md` (what is next),

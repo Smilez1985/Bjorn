@@ -233,13 +233,55 @@ Die Datenbank wächst je Lauf um einen Satz Zeilen. Läufe älter als die letzte
 N (Vorgabe 500) werden entfernt, die Markdown-Ausgabe wird neu geschrieben,
 nie angehängt.
 
-## 9. Was hier bewusst nicht gelöst wird
+## 9. Befunde und Empfehlungen
+
+Die Zahl auf dem Display ist kein Bedrohungsanzeiger. Sie zählt Zeilen, die eine
+Schwachstellen-Datenbank gegen einen Versions-Fingerabdruck abgeglichen hat.
+Auf diesem Gerät kam dabei „Zerologon" (eine Windows-Netlogon-Lücke) auf einem
+Linux-Samba-Server heraus, weil der Fingerabdruck nur `Samba smbd 4` sagte.
+
+### Drei Stufen, und nur die letzte ist rot
+
+| Stufe | Wann | Bedeutung |
+|---|---|---|
+| **ungeprüft** | der Fingerabdruck trägt keine exakte Version (`Samba smbd 4`) | ein Familien-Treffer, kein Befund |
+| **bedingt** | die CVE braucht eine bekannte Option (DNSSEC, DHCP-Split-Relay, SMBv1) und wir kennen die Einstellung | nur erreichbar, wenn sie an ist |
+| **bestätigt** | exakte Version, innerhalb des betroffenen Bereichs | hier lohnt Handeln |
+
+Das Werkzeug muss sagen, von welcher Stufe es redet. Eine rote Zahl, die alle
+drei mischt, erzieht den Nutzer dazu, Rot zu ignorieren.
+
+### Empfehlungen kommen aus einer Tabelle, nicht aus einem Modell
+
+`advice.json` bildet Produkt und — wo nötig — CVE auf eine konkrete Handlung ab:
+„Samba: SMBv1 abschalten, smbd aktualisieren", „Pi-hole FTL ≥ 6.9",
+„Dropbear ≥ 2025.89". Deterministisch, offline, im Diff prüfbar, und sie kann
+keinen Schritt erfinden, den es nicht gibt. Ein Sprachmodell, das eine Abhilfe
+halluziniert, ist schlimmer als gar keine Empfehlung.
+
+### Wo es erscheint
+
+- **Web-Oberfläche:** je Host der Befund mit Stufe und Handlung.
+- **Display:** liegen offene Befunde vor, zeigt die Sprechblase den obersten
+  Kurztipp statt eines Filmzitats — eine Zeile, umbrochen, einer je Bild.
+
+### Warum keine AI auf dem Gerät
+
+Auf dem Gerät gemessen: 462 MB RAM, 65 MB frei, vier Kerne. Ein 0,5B-Modell in
+4-bit braucht mehr als der freie Speicher und antwortet mit einstelligen
+Tokens pro Sekunde. Ein Modell gehört nicht auf dieses Gerät.
+
+Über eine API ist es als **Erklärungsschicht** denkbar — einen Befund in einen
+Satz übersetzen, den ein technischer Laie versteht —, nie als Instanz für
+Schwere oder Abhilfe. Das bleibt bei Tabelle und Versionsvergleich.
+
+## 10. Was hier bewusst nicht gelöst wird
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
   ist Installationssache.
 - **Update-Prüfung und Tailscale.** Eigenes Betriebsrepo, damit sie den
   Upstream-Merge nicht blockieren.
 
-## 10. Arbeitsregeln
+## 11. Arbeitsregeln
 - **Design zuerst.** Wer etwas ändert, das hier beschrieben ist, ändert zuerst
   dieses Dokument.
 - **Blaupause:** `design.md` (was und warum), `roadmap.md` (was als Nächstes),

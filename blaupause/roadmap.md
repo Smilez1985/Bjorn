@@ -16,6 +16,27 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
+- [ ] **Classify findings instead of counting them**
+      Today a database hit and a real, reachable vulnerability look the same. Three
+      tiers per design section 9: unverified (family-only fingerprint), conditional
+      (needs a known option), confirmed (exact version inside the affected range).
+      Next step: derive the tier from the version string nmap reports.
+
+- [ ] **A recommendation catalogue (`advice.json`)**
+      Product and, where needed, CVE map to a concrete action. Deterministic,
+      offline, reviewable in a diff - and it cannot invent a step.
+      Next step: start with the products this network actually has (Samba,
+      OpenSSH, Dropbear, Pi-hole FTL, printers, FRITZ!Box).
+
+- [ ] **Tip in the display bubble**
+      The bubble already renders a wrapped sentence; when findings are open it
+      should carry the top recommendation instead of a film quote.
+      Next step: hand the advice to `bjornsay` once per frame.
+
+- [ ] **Findings with advice in the web interface**
+      Per host: tier, CVE, score and the action, not just a number.
+      Next step: extend `/history` by the advice lookup and render it.
+
 ## Later
 
 - [ ] **Update check in the operations repo**
