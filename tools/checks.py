@@ -67,10 +67,66 @@ def installiere_binary(name, url):
 
 
 # -- Die Stufen --------------------------------------------------------
+# Paketname -> Modulname. Beides ist NICHT dasselbe: pillow heisst als Modul
+# PIL, pysmb heisst smb, python-nmap heisst nmap. Wer hier den Paketnamen zum
+# Importieren nimmt, haelt installierte Pakete faelschlich fuer fehlend.
+ABHAENGIGKEITEN = [
+    ("pillow", "PIL"),
+    ("numpy", "numpy"),
+    ("pandas", "pandas"),
+    ("rich", "rich"),
+    ("paramiko", "paramiko"),
+    ("requests", "requests"),
+    ("sqlalchemy", "sqlalchemy"),
+    ("pymysql", "pymysql"),
+    ("pysmb", "smb"),
+]
+
+
+def _import_geht(modul):
+    rc, _ = lauf([PY, "-c", f"import {modul}"], timeout=60)
+    return rc == 0
+
+
+def sicherstellen_abhaengigkeiten():
+    """Pakete nachziehen, damit ty ihre Typen sieht.
+
+    Nur Wheels, nie Quellbau: ein Übersetzungslauf würde die Stufe minutenlang
+    blockieren und wäre auf dem Runner eine andere Umgebung als hier. Was nicht
+    als Wheel kommt, bleibt unaufgelöst — dafür steht import-not-found in
+    pyproject.toml auf ignore.
+    """
+    fehlend, nachgezogen = [], []
+    for paket, modul in ABHAENGIGKEITEN:
+        if _import_geht(modul):
+            continue
+        rc, aus = lauf([PY, "-m", "pip", "install", "-q", "--only-binary=:all:",
+                        "--disable-pip-version-check", paket], timeout=600)
+        if rc != 0:
+            fehlend.append(paket)
+            continue
+        if _import_geht(modul):
+            nachgezogen.append(paket)
+        else:
+            fehlend.append(paket)
+
+    if not nachgezogen and not fehlend:
+        return True, "Abhängigkeiten vorhanden"
+    if fehlend:
+        return True, f"nachgezogen: {', '.join(nachgezogen) or '—'}; ohne Wheel: {', '.join(fehlend)}"
+    return True, "nachgezogen"
+
+
 def stufe_ty():
     """Typprüfung (astral). Konfiguration in pyproject.toml, Altlast in der Baseline."""
+    def vorbereiten():
+        ok, meldung = sicherstellen_abhaengigkeiten()
+        if meldung not in ("Abhängigkeiten vorhanden", "nachinstalliert"):
+            print(f"[ty] {meldung}")
+        ok2, meldung2 = installiere_pip("ty", "1.1.0")
+        return ok2, meldung2
     befehl = ["ty", "check", ".", "--baseline", "ty-baseline.json"]
-    return befehl, "1.1.0", lambda: installiere_pip("ty", "1.1.0")
+    return befehl, "1.1.0", vorbereiten, sicherstellen_abhaengigkeiten
 
 
 def stufe_ruff():
@@ -112,8 +168,20 @@ STUFEN = {
 
 def ausfuehren(name):
     """Eine Stufe laufen lassen; fehlt das Werkzeug, installieren und wiederholen."""
-    befehl, version, installieren = STUFEN[name]()
+    eintrag = STUFEN[name]()
+    befehl, version, installieren = eintrag[0], eintrag[1], eintrag[2]
+    vorbereiten = eintrag[3] if len(eintrag) > 3 else None
     start = time.time()
+
+    # Vorbereitung laeuft IMMER, nicht nur wenn ein Werkzeug fehlt: fehlende
+    # Abhaengigkeiten sind kein fehlendes Werkzeug und wurden sonst uebersehen.
+    if vorbereiten and INSTALL:
+        ok, meldung = vorbereiten()
+        if meldung not in ("Abhängigkeiten vorhanden", "nachinstalliert"):
+            print(f"[{name}] {meldung}", flush=True)
+        if not ok:
+            return name, False, f"Vorbereitung fehlgeschlagen: {meldung}", time.time() - start
+
     rc, aus = lauf(befehl)
 
     if rc == 127 and INSTALL:
