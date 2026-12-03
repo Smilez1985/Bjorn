@@ -62,6 +62,15 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
 Erste Fassung, die auf dem Pi Zero 2 W mit 3-Farb-Panel lauffähig ist.
 Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
 
+- Eine Befunde-Seite (`/findings.html`) zeigt je Host Stufe, CVE, Score und die
+  Handlung und bietet einen Knopf, um die NVD-Bereiche nachzuladen - kein
+  heimlicher Netzverkehr beim Seitenaufbau.
+- Produkt und Version stammen jetzt aus der CPE-Zeile, wenn der Dienstname
+  lügt: „Werkzeug httpd 3.1.8 (Python 3.13.5)" wird als CPython 3.13.5 beurteilt,
+  nicht als 3.1.
+- Eine gekürzte Version („4") wird nicht mehr wie 4.0.0 verglichen: liegt die
+  Grenze des Bereichs in 4.x, heißt es „ungeprüft" statt „bestätigt".
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

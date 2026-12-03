@@ -54,6 +54,7 @@ class Befund:
     dienst: str
     stufe: str
     grund: str
+    version: str | None = None
 
     def wert(self) -> float:
         return self.score or 0.0
@@ -224,6 +225,32 @@ def version_im_bereich(version, bereich):
     if not v:
         return None
     start, ende = bereich.get("start"), bereich.get("ende")
+
+    # Eine gekuerzte Version ist ein Bereich, kein Punkt: "4" steht fuer 4.0 bis
+    # 4.x. Liegt der Rand der Luecke mitten darin (z. B. < 4.4.0), ist nichts
+    # entschieden - dann None statt einer Behauptung. Vorher galt "4" als
+    # kleiner denn 4.4.0, und ein Samba 4.6.12 wurde als bestaetigt gemeldet.
+    if len(v) == 1:
+        unten = v
+        oben = (v[0] + 1,)
+        if ende:
+            rand = _version_tupel(ende)
+            if rand:
+                if oben <= rand:
+                    return True
+                if unten >= rand:
+                    return False
+                return None
+        if start:
+            rand = _version_tupel(start)
+            if rand:
+                if unten >= rand:
+                    return True
+                if oben <= rand:
+                    return False
+                return None
+        return None
+
     if start:
         s = _version_tupel(start)
         if s and (v < s if bereich.get("start_inkl") else v <= s):
@@ -268,7 +295,19 @@ def empfehlung(produkt, katalog):
 
 
 # ------------------------------------------------------------- Stufen --
-def stufe(cve, produkt, dienst, katalog, cache=None, netz=True):
+def _aus_cache(cve, produkt, katalog, cache):
+    """Bereiche aus dem Zwischenspeicher lesen, ohne Netz."""
+    cpe = (katalog.get("products", {}).get(produkt or "") or {}).get("cpe")
+    if cpe:
+        eintrag = cache.get(f"produkt::{cpe}") or {}
+        bereiche = (eintrag.get("cves") or {}).get(cve)
+        if bereiche:
+            return bereiche
+    eintrag = cache.get(cve) or {}
+    return eintrag.get("produkte") or []
+
+
+def stufe(cve, produkt, dienst, katalog, cache=None, netz=True, version=None):
     """(Stufe, Begründung) für einen Befund.
 
     Reihenfolge ist Absicht: was gar nicht auftreten kann, fliegt zuerst raus.
@@ -278,16 +317,20 @@ def stufe(cve, produkt, dienst, katalog, cache=None, netz=True):
     if cve in fremd.get("windows_only", []) and produkt not in ("fritzbox",):
         return ("verworfen", "Windows-Lücke auf einem Nicht-Windows-Dienst")
 
-    version = version_aus_dienst(dienst)
-    if netz and cache is not None:
-        # Zuerst der Produkt-Index: eine Anfrage deckt alle CVEs dieses Produkts
-        # ab. Nur wenn dort nichts steht, wird einzeln nachgefragt.
-        bereiche = []
-        cpe = (katalog.get("products", {}).get(produkt or "") or {}).get("cpe")
-        if cpe:
-            bereiche = hole_produkt(cpe, cache).get(cve) or []
-        if not bereiche:
-            bereiche = hole_nvd(cve, cache).get("produkte") or []
+    # Die Version aus der CPE-Zeile schlaegt den Dienstnamen: "Werkzeug httpd
+    # 3.1.8 (Python 3.13.5)" heisst fuer CPython 3.13.5, nicht 3.1.8.
+    if version is None:
+        version = version_aus_dienst(dienst)
+    if cache is not None:
+        # Zuerst aus dem Zwischenspeicher - der gilt eine Woche und kostet kein
+        # Netz. Erst wenn dort nichts steht UND Netz erlaubt ist, wird gefragt.
+        bereiche = _aus_cache(cve, produkt, katalog, cache)
+        if not bereiche and netz:
+            cpe = (katalog.get("products", {}).get(produkt or "") or {}).get("cpe")
+            if cpe:
+                bereiche = hole_produkt(cpe, cache).get(cve) or []
+            if not bereiche:
+                bereiche = hole_nvd(cve, cache).get("produkte") or []
         if bereiche:
             if version:
                 # Nur Bereiche, deren Produkt zum erkannten Dienst passt.
@@ -311,7 +354,33 @@ def stufe(cve, produkt, dienst, katalog, cache=None, netz=True):
 
     if not version:
         return ("ungeprüft", "Fingerabdruck nennt keine exakte Version")
+    if version is not None and len(_version_tupel(version) or ()) == 1:
+        return ("ungeprüft", f"Version {version} ist gekürzt - Bereich nicht entscheidbar")
     return ("ungeprüft", "betroffener Bereich nicht ermittelbar")
+
+
+CPE_ZEILE = re.compile(r"cpe:/[aoh]:([^:\s]+):([^:\s]+)(?::([^:\s]+))?")
+
+
+def produkt_aus_cpe(kennung, katalog):
+    """Produkt und Version aus einer CPE-Kennung der Scanausgabe bestimmen.
+
+    Der Dienstname luegt bei eingebetteten Bibliotheken: "Werkzeug httpd 3.1.8
+    (Python 3.13.5)" liefert CVEs, die zu CPython gehoeren. Die CPE-Zeile der
+    Ausgabe nennt den wahren Hersteller und das wahre Produkt.
+    """
+    treffer = CPE_ZEILE.search(kennung)
+    if not treffer:
+        return (None, None)
+    ziel = f"{treffer.group(1)}:{treffer.group(2)}".lower()
+    version = treffer.group(3)
+    if version in ("*", "-", ""):
+        version = None
+    for schluessel, eintrag in (katalog.get("products") or {}).items():
+        teile = (eintrag.get("cpe") or "").lower().split(":")
+        if len(teile) >= 5 and f"{teile[3]}:{teile[4]}" == ziel:
+            return (schluessel, version)
+    return (None, None)
 
 
 def beurteile(datei, katalog, cache=None, netz=True):
@@ -326,6 +395,7 @@ def beurteile(datei, katalog, cache=None, netz=True):
 
     aktueller_dienst = ""
     aktuelles_produkt = None
+    aktuelle_version = None
     roh = {}
 
     for zeile in zeilen:
@@ -333,6 +403,14 @@ def beurteile(datei, katalog, cache=None, netz=True):
         if diensttreffer:
             aktueller_dienst = diensttreffer.group(2).strip()
             aktuelles_produkt = produkt_aus_dienst(aktueller_dienst, katalog)
+            aktuelle_version = None
+            continue
+        if "cpe:/" in zeile:
+            # Die CPE-Zeile gilt fuer die folgenden CVEs, bis die naechste kommt.
+            aus_cpe, cpe_version = produkt_aus_cpe(zeile, katalog)
+            if aus_cpe:
+                aktuelles_produkt = aus_cpe
+                aktuelle_version = cpe_version
             continue
         if "CVE-" not in zeile:
             continue
@@ -344,18 +422,18 @@ def beurteile(datei, katalog, cache=None, netz=True):
         schluessel = (cve, aktuelles_produkt)
         score = float(wertung.group(1)) if wertung else 0.0
         if schluessel not in roh or score > roh[schluessel][0]:
-            roh[schluessel] = (score, aktueller_dienst)
+            roh[schluessel] = (score, aktueller_dienst, aktuelle_version)
 
     # Erst filtern, dann urteilen: eine NVD-Anfrage kostet 6,5 s (Ratenbegrenzung),
     # und gezeigt werden ohnehin nur die schwersten je Produkt.
     kandidaten = sorted(roh.items(), key=lambda paar: -paar[1][0])[:ANZAHL_JE_PRODUKT * 4]
     gesehen = {}
-    for (cve, produkt), (score, dienst) in kandidaten:
-        grad, grund = stufe(cve, produkt, dienst, katalog, cache, netz)
+    for (cve, produkt), (score, dienst, version) in kandidaten:
+        grad, grund = stufe(cve, produkt, dienst, katalog, cache, netz, version)
         if grad == "verworfen":
             continue
         befund = Befund(cve=cve, score=score or None, produkt=produkt,
-                        dienst=dienst, stufe=grad, grund=grund)
+                        dienst=dienst, stufe=grad, grund=grund, version=version)
         gesehen[(cve, produkt)] = befund
 
     return sorted(gesehen.values(), key=lambda b: -b.wert())[:ANZAHL_JE_PRODUKT]

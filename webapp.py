@@ -126,6 +126,12 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'network.html'), 'text/html')
         elif self.path == '/netkb.html':
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'netkb.html'), 'text/html')
+        elif self.path == '/findings.html':
+            self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'findings.html'), 'text/html')
+        elif self.path == '/findings/refresh':
+            self.web_utils.serve_findings_refresh(self)
+        elif self.path == '/findings':
+            self.web_utils.serve_findings(self)
         elif self.path == '/history.html':
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'history.html'), 'text/html')
         elif self.path == '/bjorn.html':

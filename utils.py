@@ -147,6 +147,44 @@ class WebUtils:
             handler.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode('utf-8'))
 
 
+    def serve_findings(self, handler):
+        """Eingeordnete Befunde als JSON - dieselbe Auswertung wie die Blase.
+
+        Rein lokal: advisor laeuft mit netz=False, damit ein Seitenaufruf nie auf
+        die NVD wartet. Die Berechnung selbst startet im Hintergrund; beim ersten
+        Aufruf kommt der letzte Stand von der Platte.
+        """
+        try:
+            import findings
+            daten = findings.hole()
+            antwort = json.dumps(daten, ensure_ascii=False).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(antwort)))
+            handler.end_headers()
+            handler.wfile.write(antwort)
+        except Exception as exc:
+            self.logger.error(f"Befunde nicht abrufbar: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
+    def serve_findings_refresh(self, handler):
+        """Versionsbereiche von der NVD nachladen - ausdruecklich angestossen."""
+        try:
+            import findings
+            gestartet = findings.abgleichen()
+            antwort = json.dumps({"gestartet": gestartet}).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json")
+            handler.send_header("Content-Length", str(len(antwort)))
+            handler.end_headers()
+            handler.wfile.write(antwort)
+        except Exception as exc:
+            self.logger.error(f"Abgleich nicht gestartet: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
     def serve_history(self, handler):
         """Verlauf als JSON: was Bjorn ueber die Zeit gesehen hat."""
         try:

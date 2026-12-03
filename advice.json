@@ -79,6 +79,16 @@
       "source": "",
       "cpe": "cpe:2.3:a:caddyserver:caddy",
       "short": "Caddy aktualisieren"
+    },
+    "python": {
+      "cpe": "cpe:2.3:a:python:python",
+      "match": [
+        "python \\d",
+        "werkzeug.*\\(python"
+      ],
+      "action": "CPython auf die aktuelle 3.13.x-Fassung heben (App-Server neu starten)",
+      "short": "CPython aktualisieren",
+      "source": "https://www.python.org/downloads/"
     }
   },
   "gates": {

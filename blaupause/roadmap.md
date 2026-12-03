@@ -22,9 +22,9 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Next step: start with the products this network actually has (Samba,
       OpenSSH, Dropbear, Pi-hole FTL, printers, FRITZ!Box).
 
-- [ ] **Findings with advice in the web interface**
-      Per host: tier, CVE, score and the action, not just a number.
-      Next step: extend `/history` by the advice lookup and render it.
+- [ ] **Let the web interface ask for the NVD comparison by itself**
+      The page offers a button today; the scan could refresh the product index
+      once after a run, so "ungeprüft" disappears without anyone clicking.
 
 - [ ] **Optional AI layer: two endpoints, no third**
       `advice.json` decides; a model may add one explainable sentence. Two code

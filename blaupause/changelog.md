@@ -61,6 +61,14 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
 First version that runs on the Pi Zero 2 W with a three-colour panel.
 Untagged until it has run on real hardware.
 
+- A findings page (`/findings.html`) shows every host with tier, CVE, score and
+  the action, and offers one button to pull the NVD ranges - no hidden network
+  traffic on page load.
+- Product and version now come from the CPE line when the banner lies: "Werkzeug
+  httpd 3.1.8 (Python 3.13.5)" is judged as CPython 3.13.5, not as 3.1.
+- A truncated version ("4") is no longer compared as if it were 4.0.0: it is
+  unknown, not "confirmed", when the range boundary falls inside 4.x.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
