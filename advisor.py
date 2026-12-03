@@ -1,34 +1,42 @@
 """advisor.py - Befunde einordnen und eine Handlung dazu nennen.
 
-Der Zähler auf der Anzeige zählt bisher Datenbank-Treffer. Hier wird daraus eine
-Aussage: welches Produkt, wie scharf ist die Version, welche Vorbedingung müsste
-erfüllt sein — und was tut man dagegen.
+Der Zähler auf der Anzeige zählt Datenbank-Treffer. Hier wird daraus eine
+Aussage: welches Produkt, wie scharf ist die Version, liegt die Version im
+betroffenen Bereich — und was tut man dagegen.
 
-Drei Stufen (Design Abschnitt 9):
-    ungeprüft  - der Fingerabdruck trägt keine exakte Version, oder die
-                 betroffene Version ist unbekannt
+Stufen (Design Abschnitt 9):
+    verworfen  - kann auf diesem Dienst nicht auftreten, oder die Version liegt
+                 nachweislich außerhalb des betroffenen Bereichs
+    ungeprüft  - der Fingerabdruck trägt keine exakte Version; ein Vergleich ist
+                 nicht möglich
     bedingt    - die CVE braucht eine benannte Vorbedingung
-    bestätigt  - exakte Version innerhalb des betroffenen Bereichs
+    bestätigt  - exakte Version, innerhalb des betroffenen Bereichs laut NVD
 
-"bestätigt" vergibt dieses Modul heute NICHT: dafür braucht es die betroffenen
-Versionsbereiche je CVE (NVD), und die liegen hier noch nicht vor. Ein Befund,
-der "bestätigt" behauptet, ohne den Bereich geprüft zu haben, wäre genau die
-Panikmache, die wir abstellen wollen.
+Der betroffene Bereich kommt aus der NVD und wird je CVE einmal geholt und
+zwischengespeichert (data/state/cve_meta.json). Ohne Netz bleibt es bei
+"ungeprüft" — es wird nichts angenommen.
 
-Aufruf zum Prüfen:
-    python3 advisor.py <vuln_scan.txt> [weitere...]
+Aufruf:
+    python3 advisor.py <vuln_scan.txt> [weitere...]     # mit NVD-Abruf
+    python3 advisor.py --offline <datei>                # ohne Netz
 """
 
 import json
 import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 KATALOG = os.path.join(HIER, "advice.json")
+CACHE = os.path.join(HIER, "data", "state", "cve_meta.json")
 
-STUFEN = ("ungeprüft", "bedingt", "bestätigt")
+NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId="
+# NVD erlaubt ohne Schlüssel 5 Anfragen je 30 Sekunden.
+NVD_ABSTAND = 6.5
 
 
 @dataclass
@@ -50,6 +58,127 @@ def lade_katalog(pfad=KATALOG):
         return json.load(fh)
 
 
+# ---------------------------------------------------------------- NVD --
+def _cache_laden():
+    try:
+        with open(CACHE, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _cache_speichern(daten):
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    temp = CACHE + ".tmp"
+    with open(temp, "w", encoding="utf-8") as fh:
+        json.dump(daten, fh, ensure_ascii=False, indent=1)
+    os.replace(temp, CACHE)
+
+
+def _cpe_zu_produkt(criteria):
+    """cpe:2.3:a:thekelleys:dnsmasq:*:... -> ('a', 'dnsmasq')"""
+    teile = criteria.split(":")
+    if len(teile) < 5:
+        return None, None
+    return teile[2], teile[4]
+
+
+def hole_nvd(cve, cache):
+    """Betroffene Bereiche einer CVE holen, mit Zwischenspeicher.
+
+    Gibt {"produkte": [...], "fehler": ...} zurück. Ein Fehler ist kein Abbruch:
+    dann bleibt der Befund "ungeprüft".
+    """
+    if cve in cache:
+        return cache[cve]
+
+    letzte = cache.get("_zuletzt_geholt")
+    if isinstance(letzte, (int, float)):
+        warte = NVD_ABSTAND - (time.time() - letzte)
+        if warte > 0:
+            time.sleep(warte)
+
+    daten = {"produkte": [], "geholt": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    roh = None
+    for versuch in range(3):
+        try:
+            with urllib.request.urlopen(NVD_URL + cve, timeout=30) as antwort:
+                roh = json.loads(antwort.read().decode())
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 429) and versuch < 2:
+                time.sleep(10 * (versuch + 1))
+                continue
+            daten["fehler"] = f"HTTP {exc.code}"
+            break
+        except Exception as exc:
+            daten["fehler"] = str(exc)[:120]
+            break
+
+    if roh:
+        for eintrag in roh.get("vulnerabilities", []):
+            for conf in eintrag.get("cve", {}).get("configurations", []):
+                for node in conf.get("nodes", []):
+                    for treffer in node.get("cpeMatch", []):
+                        if not treffer.get("vulnerable", True):
+                            continue
+                        teil, produkt = _cpe_zu_produkt(treffer.get("criteria", ""))
+                        if not produkt or produkt == "*":
+                            continue
+                        daten["produkte"].append({
+                            "teil": teil,
+                            "produkt": produkt,
+                            "start": treffer.get("versionStartIncluding") or treffer.get("versionStartExcluding"),
+                            "start_inkl": bool(treffer.get("versionStartIncluding")),
+                            "ende": treffer.get("versionEndIncluding") or treffer.get("versionEndExcluding"),
+                            "ende_inkl": bool(treffer.get("versionEndIncluding")),
+                        })
+
+    cache[cve] = daten
+    cache["_zuletzt_geholt"] = time.time()
+    _cache_speichern(cache)
+    return daten
+
+
+# ------------------------------------------------------------ Version --
+def _version_tupel(text):
+    """'2.93+42' -> (2, 93, 42); '10.0p2' -> (10, 0, 2); '2025.89' -> (2025, 89)."""
+    zahlen = re.findall(r"\d+", text or "")
+    return tuple(int(z) for z in zahlen[:4])
+
+
+def version_im_bereich(version, bereich):
+    """Liegt version im Bereich? None, wenn nicht entscheidbar."""
+    v = _version_tupel(version)
+    if not v:
+        return None
+    start, ende = bereich.get("start"), bereich.get("ende")
+    if start:
+        s = _version_tupel(start)
+        if s and (v < s if bereich.get("start_inkl") else v <= s):
+            return False
+    if ende:
+        e = _version_tupel(ende)
+        if e and (v > e if bereich.get("ende_inkl") else v >= e):
+            return False
+    return True
+
+
+def version_aus_dienst(dienst):
+    """Die erste vollständige Versionsangabe im Dienstnamen, sonst None."""
+    treffer = re.search(r"(\d+\.\d+(?:[a-z]?\d*)?(?:\+\d+)?)", dienst or "")
+    return treffer.group(1) if treffer else None
+
+
+def version_scharf(dienst):
+    """Trägt der Fingerabdruck eine exakte Version (x.y) oder nur eine Familie?"""
+    # "Samba smbd 4"        -> Familie
+    # "OpenSSH 10.0p2"      -> exakt
+    # "Dropbear sshd 2025.89" -> exakt
+    return version_aus_dienst(dienst) is not None
+
+
+# ------------------------------------------------------------ Katalog --
 def produkt_aus_dienst(dienst, katalog):
     """Welches Produkt steckt in dieser nmap-Dienstzeile?"""
     klein = (dienst or "").lower()
@@ -60,29 +189,6 @@ def produkt_aus_dienst(dienst, katalog):
     return None
 
 
-def version_scharf(dienst):
-    """Trägt der Fingerabdruck eine exakte Version (x.y) oder nur eine Familie?"""
-    # Samba smbd 4          -> Familie
-    # OpenSSH 10.0p2        -> exakt
-    # Dropbear sshd 2025.89 -> exakt
-    return bool(re.search(r"\d+\.\d+", dienst or ""))
-
-
-def stufe(cve, produkt, dienst, katalog):
-    """(Stufe, Begründung) für einen Befund."""
-    fremd = katalog.get("fremdprodukt", {})
-    if cve in fremd.get("windows_only", []) and produkt not in ("fritzbox",):
-        return ("verworfen", "Windows-Lücke auf einem Nicht-Windows-Dienst")
-
-    tor = katalog.get("gates", {}).get(cve)
-    if tor:
-        return ("bedingt", f"Voraussetzung: {tor['needs']}")
-
-    if not version_scharf(dienst):
-        return ("ungeprüft", "Fingerabdruck nennt keine exakte Version")
-    return ("ungeprüft", "Version bekannt, betroffener Bereich noch nicht geprüft")
-
-
 def empfehlung(produkt, katalog):
     eintrag = katalog.get("products", {}).get(produkt)
     if not eintrag:
@@ -90,12 +196,51 @@ def empfehlung(produkt, katalog):
     return {"action": eintrag.get("action"), "source": eintrag.get("source", "")}
 
 
-def beurteile(datei, katalog):
+# ------------------------------------------------------------- Stufen --
+def stufe(cve, produkt, dienst, katalog, cache=None, netz=True):
+    """(Stufe, Begründung) für einen Befund.
+
+    Reihenfolge ist Absicht: was gar nicht auftreten kann, fliegt zuerst raus.
+    Danach entscheidet die NVD, ob die erkannte Version betroffen ist.
+    """
+    fremd = katalog.get("fremdprodukt", {})
+    if cve in fremd.get("windows_only", []) and produkt not in ("fritzbox",):
+        return ("verworfen", "Windows-Lücke auf einem Nicht-Windows-Dienst")
+
+    version = version_aus_dienst(dienst)
+    if netz and cache is not None:
+        meta = hole_nvd(cve, cache)
+        if meta.get("produkte"):
+            bereiche = meta["produkte"]
+            if version:
+                # Nur Bereiche, deren Produkt zum erkannten Dienst passt.
+                passend = [b for b in bereiche
+                           if produkt and b["produkt"] and b["produkt"].lower() in (produkt or "").lower()]
+                for bereich in (passend or bereiche):
+                    ergebnis = version_im_bereich(version, bereich)
+                    if ergebnis is True:
+                        return ("bestätigt",
+                                f"Version {version} liegt im betroffenen Bereich"
+                                + (f" (< {bereich['ende']})" if bereich.get("ende") else ""))
+                    if ergebnis is False:
+                        return ("verworfen",
+                                f"Version {version} liegt außerhalb des betroffenen Bereichs")
+
+    tor = katalog.get("gates", {}).get(cve)
+    if tor:
+        return ("bedingt", f"Voraussetzung: {tor['needs']}")
+
+    if not version:
+        return ("ungeprüft", "Fingerabdruck nennt keine exakte Version")
+    return ("ungeprüft", "betroffener Bereich nicht ermittelbar")
+
+
+def beurteile(datei, katalog, cache=None, netz=True):
     """Eine vuln_scan.txt in Befunde mit Stufe und Handlung übersetzen.
 
     Die CVEs gehören zum PORT, unter dem nmap sie meldet, nicht zum ersten Dienst
-    der Datei. Vorher bekam ein Samba-Host die Empfehlung für seinen Apache auf
-    Port 80 - und der Pi-hole die für Dropbear statt für dnsmasq.
+    der Datei: vorher bekam ein Samba-Host die Empfehlung für seinen Apache auf
+    Port 80 und das Pi-hole die für Dropbear statt für dnsmasq.
     """
     with open(datei, encoding="utf-8", errors="replace") as fh:
         zeilen = fh.read().splitlines()
@@ -117,7 +262,7 @@ def beurteile(datei, katalog):
             continue
         wertung = re.search(r"\t(\d+(?:\.\d+)?)\t", zeile)
         cve = treffer.group(0)
-        grad, grund = stufe(cve, aktuelles_produkt, aktueller_dienst, katalog)
+        grad, grund = stufe(cve, aktuelles_produkt, aktueller_dienst, katalog, cache, netz)
         if grad == "verworfen":
             continue
         befund = Befund(
@@ -136,12 +281,16 @@ def beurteile(datei, katalog):
 
 
 def haupt():
-    if len(sys.argv) < 2:
+    dateien = [a for a in sys.argv[1:] if not a.startswith("--")]
+    netz = "--offline" not in sys.argv
+    if not dateien:
         print(__doc__)
         return 2
+
     katalog = lade_katalog()
-    for datei in sys.argv[1:]:
-        befunde = beurteile(datei, katalog)
+    cache = _cache_laden()
+    for datei in dateien:
+        befunde = beurteile(datei, katalog, cache, netz)
         print(f"\n=== {os.path.basename(datei)}")
         if not befunde:
             print("keine Befunde")
@@ -152,7 +301,7 @@ def haupt():
         for produkt, liste in nach_produkt.items():
             print(f"\n  Produkt: {produkt or 'unbekannt'}  ({liste[0].dienst})")
             for b in liste[:6]:
-                print(f"    {b.stufe:10} {b.cve:20} {b.score}  {b.grund}")
+                print(f"    {b.stufe:11} {b.cve:20} {b.score}  {b.grund}")
             rat = empfehlung(produkt, katalog)
             if rat:
                 print(f"    Handlung: {rat['action']}")

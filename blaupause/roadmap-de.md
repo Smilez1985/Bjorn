@@ -18,13 +18,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
-- [ ] **Betroffene Bereiche je CVE, damit „bestätigt" möglich wird**
-      `advisor.py` vergibt nur „ungeprüft" und „bedingt", weil der betroffene
-      Versionsbereich fehlt — ohne ihn wäre jedes „bestätigt" geraten. Die NVD
-      führt die Bereiche je CPE.
-      Nächster Schritt: einmal je CVE abrufen, im Verlaufsgedächtnis zwischenspeichern,
-      gegen die von nmap gemeldete Version vergleichen.
-
 - [ ] **Empfehlungskatalog (`advice.json`)**
       Produkt und — wo nötig — CVE bilden auf eine konkrete Handlung ab.
       Deterministisch, offline, im Diff prüfbar, und sie kann keinen Schritt

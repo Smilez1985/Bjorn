@@ -115,6 +115,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Voraussetzung und die Handlung. Eine Windows-Lücke auf einem Linux-Dienst wird
   verworfen statt angezeigt.
 
+- Befunde tragen ein Urteil aus der NVD: die betroffenen Versionsbereiche
+  werden je CVE einmal geholt und zwischengespeichert; liegt die Version
+  außerhalb, fällt der Befund weg. Beim Pi-hole verschwanden so zwei von drei
+  Befunden nach dem FTL-Update.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

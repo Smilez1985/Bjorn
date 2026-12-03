@@ -16,13 +16,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
-- [ ] **Affected ranges per CVE, so "confirmed" becomes possible**
-      `advisor.py` hands out "unverified" and "conditional" only, because the
-      version range a CVE affects is missing - without it every "confirmed" would
-      be a guess. NVD carries the ranges per CPE.
-      Next step: fetch once per CVE, cache in the history database, compare
-      against the version nmap reported.
-
 - [ ] **A recommendation catalogue (`advice.json`)**
       Product and, where needed, CVE map to a concrete action. Deterministic,
       offline, reviewable in a diff - and it cannot invent a step.

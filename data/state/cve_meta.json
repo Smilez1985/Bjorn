@@ -1,0 +1,2184 @@
+{
+ "CVE-2026-6507": {
+  "produkte": [],
+  "geholt": "2026-12-03T18:59:04"
+ },
+ "_zuletzt_geholt": 1796320916.1293716,
+ "CVE-2026-12725": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "openshift_container_platform",
+    "start": "4.0",
+    "start_inkl": true,
+    "ende": "4.22.1",
+    "ende_inkl": true
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "dnsmasq",
+    "start": null,
+    "start_inkl": false,
+    "ende": "2.93",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:11"
+ },
+ "CVE-2026-12969": {
+  "produkte": [
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "dnsmasq",
+    "start": null,
+    "start_inkl": false,
+    "ende": "2.93",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:18"
+ },
+ "CVE-2025-10230": {
+  "produkte": [],
+  "geholt": "2026-12-03T18:59:28"
+ },
+ "CVE-2017-7494": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "3.5.0",
+    "start_inkl": true,
+    "ende": "4.4.0",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.4.0",
+    "start_inkl": true,
+    "ende": "4.4.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.5.0",
+    "start_inkl": true,
+    "ende": "4.5.10",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.6.0",
+    "start_inkl": true,
+    "ende": "4.6.4",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:35"
+ },
+ "CVE-2015-0240": {
+  "produkte": [
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "suse_linux_enterprise_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "suse_linux_enterprise_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "suse_linux_enterprise_software_development_kit",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:43"
+ },
+ "CVE-2023-3961": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.17.12",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.18.0",
+    "start_inkl": true,
+    "ende": "4.18.8",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.19.0",
+    "start_inkl": true,
+    "ende": "4.19.1",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "storage",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:50"
+ },
+ "CVE-2022-45141": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.15.13",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.16.0",
+    "start_inkl": true,
+    "ende": "4.16.8",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T18:59:57"
+ },
+ "CVE-2017-14746": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.5.0",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.5.0",
+    "start_inkl": true,
+    "ende": "4.5.15",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.6.0",
+    "start_inkl": true,
+    "ende": "4.6.11",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.7.0",
+    "start_inkl": true,
+    "ende": "4.7.3",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_workstation",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_workstation",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:00:05"
+ },
+ "CVE-2021-44142": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.13.17",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.12",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.5",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "diskstation_manager",
+    "start": "6.2",
+    "start_inkl": true,
+    "ende": "6.2.4-25556.4",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "codeready_linux_builder",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "gluster_storage",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "virtualization_host",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_big_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_scientific_computing",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_resilient_storage",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_aus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_aus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_tus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_tus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_update_services_for_sap_solutions",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_update_services_for_sap_solutions",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_update_services_for_sap_solutions",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_workstation",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:00:17"
+ },
+ "CVE-2020-25719": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.13.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.10",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.2",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_ibm_z_systems_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_big_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_power_little_endian_eus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_for_scientific_computing",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_aus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_aus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_tus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_tus",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_update_services_for_sap_solutions",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server_update_services_for_sap_solutions",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_workstation",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:00:31"
+ },
+ "CVE-2022-42898": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "kerberos_5",
+    "start": "1.8",
+    "start_inkl": true,
+    "ende": "1.19.4",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "kerberos_5",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "kerberos_5",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "heimdal",
+    "start": null,
+    "start_inkl": false,
+    "ende": "7.7.1",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.15.12",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.16.0",
+    "start_inkl": true,
+    "ende": "4.16.7",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.17.0",
+    "start_inkl": true,
+    "ende": "4.17.3",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:00:41"
+ },
+ "CVE-2022-2031": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.14.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.9",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.16.0",
+    "start_inkl": true,
+    "ende": "4.16.4",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:00:53"
+ },
+ "CVE-2022-0336": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.13.17",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.12",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.4",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:06"
+ },
+ "CVE-2021-3738": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.13.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.10",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.2",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:14"
+ },
+ "CVE-2020-25722": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.13.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.10",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.2",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:26"
+ },
+ "CVE-2020-25718": {
+  "produkte": [
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.13.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.14.0",
+    "start_inkl": true,
+    "ende": "4.14.10",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.15.0",
+    "start_inkl": true,
+    "ende": "4.15.2",
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "fedora",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:38"
+ },
+ "CVE-2018-10858": {
+  "produkte": [
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": null,
+    "start_inkl": false,
+    "ende": "4.6.16",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.7.0",
+    "start_inkl": true,
+    "ende": "4.7.9",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.8.0",
+    "start_inkl": true,
+    "ende": "4.8.4",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "virtualization",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "virtualization_host",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_desktop",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_server",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "enterprise_linux_workstation",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:45"
+ },
+ "CVE-2018-1057": {
+  "produkte": [
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "ubuntu_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "o",
+    "produkt": "debian_linux",
+    "start": null,
+    "start_inkl": false,
+    "ende": null,
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.0.0",
+    "start_inkl": true,
+    "ende": "4.5.16",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.6.0",
+    "start_inkl": true,
+    "ende": "4.6.14",
+    "ende_inkl": false
+   },
+   {
+    "teil": "a",
+    "produkt": "samba",
+    "start": "4.7.0",
+    "start_inkl": true,
+    "ende": "4.7.6",
+    "ende_inkl": false
+   }
+  ],
+  "geholt": "2026-12-03T19:01:53"
+ }
+}

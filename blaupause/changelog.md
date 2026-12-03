@@ -107,6 +107,10 @@ Untagged until it has run on real hardware.
   sort a database hit into unverified or conditional, name the requirement and
   the action. A Windows-only CVE on a Linux service is dropped instead of shown.
 
+- Findings carry a verdict from the NVD: the affected version ranges are fetched
+  once per CVE and cached, and a version outside the range is dropped. On the
+  Pi-hole two of three findings vanished that way after the FTL update.
+
 ### Changed
 
 - The web interface asks for a user name and password.
