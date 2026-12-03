@@ -1,7 +1,6 @@
 #Test script to add more actions to  BJORN 
 
 import logging
-from shared import SharedData
 from logger import Logger
 
 # Configure the logger

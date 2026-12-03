@@ -3,7 +3,6 @@ import pandas as pd
 import pymysql
 import threading
 import logging
-import time
 from rich.console import Console
 from rich.progress import Progress, BarColumn, TextColumn, SpinnerColumn
 from queue import Queue

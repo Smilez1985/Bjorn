@@ -106,7 +106,7 @@ class SMBConnector:
                     logger.error(f"Error accessing share {share.name} on {adresse_ip} with user '{user}': {e}")
             conn.close()
             return accessible_shares
-        except Exception as e:
+        except Exception:
             return []
 
     def smbclient_l(self, adresse_ip, user, password):

@@ -290,7 +290,7 @@ class History:
         return neu if anzahl else None
 
     def prune(self):
-        cur = self.conn.execute(
+        self.conn.execute(
             "DELETE FROM host_ports WHERE run_id NOT IN (SELECT id FROM runs ORDER BY id DESC LIMIT ?)",
             (self.keep_runs,))
         self.conn.execute(

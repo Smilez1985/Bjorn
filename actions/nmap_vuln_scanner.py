@@ -7,7 +7,6 @@ import pandas as pd
 import subprocess
 import logging
 import re
-from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from rich.console import Console
 from rich.progress import Progress, BarColumn, TextColumn

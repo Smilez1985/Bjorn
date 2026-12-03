@@ -9,7 +9,6 @@ except ModuleNotFoundError:  # Python 3.13 hat telnetlib entfernt (PEP 594)
     import telnetlib_compat as telnetlib
 import logging
 import time
-from rich.console import Console
 from threading import Timer
 from shared import SharedData
 from logger import Logger

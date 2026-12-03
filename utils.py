@@ -3,13 +3,11 @@
 import json
 import subprocess
 import os
-import json
 import csv
 import zipfile
 import uuid
 from email import policy
 from email.parser import BytesParser
-import io
 import importlib
 import logging
 from datetime import datetime
@@ -352,25 +350,6 @@ class WebUtils:
         html += '</div>\n'
         return html
 
-    def list_files(self, directory):
-        files = []
-        for entry in os.scandir(directory):
-            if entry.is_dir():
-                files.append({
-                    "name": entry.name,
-                    "is_directory": True,
-                    "children": self.list_files(entry.path)
-                })
-            else:
-                files.append({
-                    "name": entry.name,
-                    "is_directory": False,
-                    "path": entry.path
-                })
-        return files
-
-
-
     def serve_file(self, handler, filename):
         try:
             with open(os.path.join(self.shared_data.webdir, filename), 'r', encoding='utf-8') as file:
@@ -504,7 +483,7 @@ class WebUtils:
             password = params['password']
 
             self.update_nmconnection(ssid, password)
-            command = f'sudo nmcli connection up "preconfigured"'
+            command = 'sudo nmcli connection up "preconfigured"'
             connect_result = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             stdout, stderr = connect_result.communicate()
             if connect_result.returncode != 0:

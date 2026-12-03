@@ -6,7 +6,6 @@ stripped instead of interpreted - Bjorn only logs in and runs shell commands,
 so answering the negotiation is not needed.
 """
 
-import re
 import socket
 import time
 

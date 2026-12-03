@@ -3,7 +3,6 @@ import pandas as pd
 import logging
 import time
 from sqlalchemy import create_engine
-from rich.console import Console
 from threading import Timer
 from shared import SharedData
 from logger import Logger

@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import threading
 import logging
-import time
 from rich.console import Console
 from rich.progress import Progress, BarColumn, TextColumn, SpinnerColumn
 from queue import Queue
@@ -110,7 +109,7 @@ class RDPConnector:
                 return True
             else:
                 return False
-        except subprocess.SubprocessError as e:
+        except subprocess.SubprocessError:
             return False
 
     def worker(self, progress, task_id, success_flag):

@@ -90,7 +90,7 @@ class FTPConnector:
             conn.quit()
             logger.info(f"Access to FTP successful on {adresse_ip} with user '{user}'")
             return True
-        except Exception as e:
+        except Exception:
             return False
 
     def worker(self, progress, task_id, success_flag):

@@ -305,7 +305,7 @@ class NetworkScanner:
                 con = s.connect((self.target, port))
                 self.open_ports[self.target].append(port)
                 con.close()
-            except:
+            except Exception:
                 pass
             finally:
                 s.close()  # Ensure the socket is closed
@@ -511,7 +511,7 @@ class NetworkScanner:
         """
         try:
             self.shared_data.bjornorch_status = "NetworkScanner"
-            self.logger.info(f"Starting Network Scanner")
+            self.logger.info("Starting Network Scanner")
             network = self.get_network()
             self.shared_data.bjornstatustext2 = str(network)
             portstart = self.shared_data.portstart

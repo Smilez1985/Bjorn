@@ -107,7 +107,7 @@ class TelnetConnector:
             # Check if the login was successful
             if response[0] == 2 or response[0] == 3:
                 return True
-        except Exception as e:
+        except Exception:
             pass
         return False
 

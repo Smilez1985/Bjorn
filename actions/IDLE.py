@@ -1,7 +1,6 @@
 #Test script to add more actions to  BJORN 
 
 from rich.console import Console
-from shared import SharedData
 
 b_class = "IDLE"   
 b_module = "idle_action" 
