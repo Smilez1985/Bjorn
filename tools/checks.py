@@ -172,7 +172,10 @@ def stufe_tests():
                 fehlend.append(meldung)
         return (not fehlend), ("Abhängigkeiten vorhanden" if not fehlend else "; ".join(fehlend))
 
-    return ["python3", "tools/run-tests.py"], None, vorbereiten
+    # Vier Felder: Befehl, Version (keine), Vorbereitung, Abhaengigkeiten.
+    # Mit drei Feldern wird die Vorbereitung nie aufgerufen - im Sandkasten
+    # unauffaellig, weil rich dort schon installiert ist.
+    return ["python3", "tools/run-tests.py"], None, vorbereiten, None
 
 STUFEN = {
     "tests": stufe_tests,
