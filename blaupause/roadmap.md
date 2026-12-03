@@ -16,11 +16,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
-- [ ] **Change detection on top of the store**
-      With the store in place, a run has to be compared to the previous one:
-      host new or gone, port opened or closed, CVE new, credential new.
-      Next step: one diff function per entity, called at the end of a run.
-
 ## Later
 
 - [ ] **Update check in the operations repo**

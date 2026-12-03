@@ -105,6 +105,11 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Sichtungspunkt, seit dem Lauf davor aufgegangene oder geschlossene Ports und
   die schwersten CVEs.
 
+- Änderungen werden in beide Richtungen gezählt: ein Host, der nicht mehr
+  antwortet, und ein Port, der zugeht, sind ebenfalls Änderungen. Verschwundene
+  Hosts werden markiert statt gelöscht, und die Seite zeigt sie als „nicht mehr
+  gesehen".
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

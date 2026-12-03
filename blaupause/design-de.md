@@ -204,6 +204,19 @@ Neustart vergisst, ist keins.
 | `creds` | Host, Dienst, Benutzer, Passwort, gefunden am |
 | `zombies` | Host, Benutzer, Marker, verbucht am |
 
+### Was als Änderung zählt
+
+Ein Lauf wird nur geschrieben, wenn sich etwas bewegt hat. „Bewegt" heißt in
+beide Richtungen: ein Host, der auftaucht, ein Port, der aufgeht, eine CVE oder
+ein Zugang, der neu ist — **und** ein Host, der nicht mehr antwortet, oder ein
+Port, der zugeht. Ein Zähler, der nur Zugänge zählt, liest sich als „ruhig",
+wenn etwas verschwunden ist, und das ist die interessantere Hälfte.
+
+Ein Host, der in einem Lauf nicht gesehen wurde, bekommt `alive = 0` und
+behält seinen `last_seen`; er wird nicht gelöscht. Löschen würde die Geschichte
+dieses Hosts ausradieren — und die Frage „wann war er weg" ist genau der Grund,
+warum es diesen Speicher gibt.
+
 ### Was die Web-Oberfläche zeigt
 
 Eine Seite „Verlauf": je Host erster und letzter Sichtungspunkt, offene Ports

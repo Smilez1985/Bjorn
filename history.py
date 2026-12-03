@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS hosts (
     hostname   TEXT,
     first_seen TEXT NOT NULL,
     last_seen  TEXT NOT NULL,
+    alive      INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (mac, ip)
 );
 CREATE TABLE IF NOT EXISTS host_ports (
@@ -84,7 +85,16 @@ class History:
         self.keep_runs = int(shared_data.config.get("history_keep_runs", 500) or 500)
         self._local = threading.local()
         self.conn  # legt Datei und Schema an
+        self._spalte_alive_nachziehen()
         logger.info(f"Gedaechtnis bereit: {self.db_path}")
+
+    def _spalte_alive_nachziehen(self):
+        """Bestehende Datenbanken kennen 'alive' noch nicht (Stand 01.12.)."""
+        spalten = {r[1] for r in self.conn.execute("PRAGMA table_info(hosts)")}
+        if "alive" not in spalten:
+            self.conn.execute("ALTER TABLE hosts ADD COLUMN alive INTEGER NOT NULL DEFAULT 1")
+            self.conn.commit()
+            logger.info("Spalte hosts.alive ergaenzt")
 
     @property
     def conn(self):
@@ -182,28 +192,34 @@ class History:
             if alt_norm == signatur:
                 return None
 
-        neu = {"hosts": [], "ports": [], "vulns": [], "creds": []}
+        neu = {"hosts": [], "ports": [], "vulns": [], "creds": [],
+               "gone_hosts": [], "gone_ports": []}
+        gesehen = set()
         cur = self.conn.cursor()
         cur.execute("INSERT INTO runs(started) VALUES (?)", (jetzt,))
         run_id = cur.lastrowid
 
         for row in lebend:
             ip = row["IPs"]
+            gesehen.add(ip)
             mac = row.get("MAC Address") or ""
             hostname = row.get("Hostnames") or ""
             ports = [p for p in (row.get("Ports") or "").split(";") if p]
 
             cur.execute("SELECT 1 FROM hosts WHERE mac=? AND ip=?", (mac, ip))
             if cur.fetchone() is None:
-                cur.execute("INSERT INTO hosts(mac, ip, hostname, first_seen, last_seen) VALUES (?,?,?,?,?)",
-                            (mac, ip, hostname, jetzt, jetzt))
+                cur.execute("INSERT INTO hosts(mac, ip, hostname, first_seen, last_seen, alive) "
+                            "VALUES (?,?,?,?,?,1)", (mac, ip, hostname, jetzt, jetzt))
                 neu["hosts"].append(f"{ip} {hostname}".strip())
             else:
-                cur.execute("UPDATE hosts SET last_seen=?, hostname=COALESCE(NULLIF(?,''),hostname) WHERE mac=? AND ip=?",
+                cur.execute("UPDATE hosts SET last_seen=?, alive=1, "
+                            "hostname=COALESCE(NULLIF(?,''),hostname) WHERE mac=? AND ip=?",
                             (jetzt, hostname, mac, ip))
 
             vorher = {p for (p,) in cur.execute(
                 "SELECT port FROM host_ports WHERE run_id=? AND ip=?", (letzte[0], ip)).fetchall()} if letzte else set()
+            for port in sorted(vorher - set(ports)):
+                neu["gone_ports"].append(f"{ip}:{port}")
             for port in ports:
                 cur.execute("INSERT OR IGNORE INTO host_ports(run_id, ip, port) VALUES (?,?,?)", (run_id, ip, port))
                 if letzte and port not in vorher:
@@ -225,6 +241,14 @@ class History:
                     cur.execute("INSERT INTO creds(ip, service, user, password, found_at) VALUES (?,?,?,?,?)",
                                 (ip, dienst, user, password, jetzt))
                     neu["creds"].append(f"{ip} {dienst} {user}")
+
+        # Wer war beim letzten Mal lebendig und ist jetzt weg? Nicht loeschen,
+        # nur markieren - die Frage "wann war er weg" ist der Zweck des Speichers.
+        for mac, ip in cur.execute("SELECT mac, ip FROM hosts WHERE alive=1").fetchall():
+            if ip in gesehen:
+                continue
+            cur.execute("UPDATE hosts SET alive=0 WHERE mac=? AND ip=?", (mac, ip))
+            neu["gone_hosts"].append(ip)
 
         zombies_dir = self.shared_data.zombiesdir
         if os.path.isdir(zombies_dir):
@@ -269,7 +293,9 @@ class History:
                        f"{laeufe[3]} Hosts, {laeufe[4]} Ports, {laeufe[5]} Änderungen", ""]
         if neu:
             for schluessel, titel in (("hosts", "Neue Hosts"), ("ports", "Neu offene Ports"),
-                                      ("creds", "Neue Zugangsdaten"), ("vulns", "Neue Schwachstellen")):
+                                      ("creds", "Neue Zugangsdaten"), ("vulns", "Neue Schwachstellen"),
+                                      ("gone_hosts", "Verschwundene Hosts"),
+                                      ("gone_ports", "Geschlossene Ports")):
                 if neu.get(schluessel):
                     zeilen += [f"## {titel}", ""] + [f"- {x}" for x in neu[schluessel]] + [""]
 
@@ -315,9 +341,9 @@ class History:
                 "SELECT port FROM host_ports WHERE run_id=? AND ip=?", (run_id, ip)).fetchall()}
 
         hosts = []
-        for ip, hostname, mac, first, last in cur.execute(
-                "SELECT ip, COALESCE(hostname,''), COALESCE(mac,''), first_seen, last_seen "
-                "FROM hosts ORDER BY ip").fetchall():
+        for ip, hostname, mac, first, last, alive in cur.execute(
+                "SELECT ip, COALESCE(hostname,''), COALESCE(mac,''), first_seen, last_seen, alive "
+                "FROM hosts ORDER BY alive DESC, ip").fetchall():
             jetzt = ports_von(lauf[0] if lauf else None, ip)
             davor = ports_von(vorher_id, ip)
             cves = [{"cve": cve, "score": score} for cve, score in cur.execute(
@@ -328,7 +354,7 @@ class History:
             zombies = cur.execute("SELECT COUNT(*) FROM zombies WHERE ip=?", (ip,)).fetchone()[0]
             hosts.append({
                 "ip": ip, "hostname": hostname, "mac": mac,
-                "first_seen": first, "last_seen": last,
+                "first_seen": first, "last_seen": last, "alive": bool(alive),
                 "ports": sorted(jetzt, key=lambda x: int(x) if x.isdigit() else 0),
                 "new_ports": sorted(jetzt - davor, key=lambda x: int(x) if x.isdigit() else 0),
                 "gone_ports": sorted(davor - jetzt, key=lambda x: int(x) if x.isdigit() else 0),
@@ -342,6 +368,7 @@ class History:
             "summary": {
                 "hosts": len(hosts),
                 "ports": sum(len(h["ports"]) for h in hosts),
+                "gone": cur.execute("SELECT COUNT(*) FROM hosts WHERE alive=0").fetchone()[0],
                 "vulns": cur.execute("SELECT COUNT(*) FROM vulns").fetchone()[0],
                 "creds": cur.execute("SELECT COUNT(*) FROM creds").fetchone()[0],
                 "zombies": cur.execute("SELECT COUNT(*) FROM zombies").fetchone()[0],

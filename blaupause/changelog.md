@@ -99,6 +99,10 @@ Untagged until it has run on real hardware.
   ports, vulnerabilities and credentials, per host first and last sighting,
   ports opened or closed since the previous run, and the heaviest CVEs.
 
+- Changes are counted in both directions now: a host that stops answering and a
+  port that closes are changes too. Vanished hosts are marked, not deleted, and
+  the page shows them as "not seen again".
+
 ### Changed
 
 - The web interface asks for a user name and password.

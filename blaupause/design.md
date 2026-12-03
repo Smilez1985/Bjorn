@@ -194,6 +194,18 @@ forgets on reboot is not a memory.
 | `creds` | host, service, user, password, found at |
 | `zombies` | host, user, marker, recorded at |
 
+### What counts as a change
+
+A run is only written when something moved. "Moved" means both directions:
+a host that appears, a port that opens, a CVE or credential that is new - and a
+host that stops answering or a port that closes. A counter that only counts
+additions reads as "quiet" when something disappeared, which is the more
+interesting half.
+
+A host that was not seen in a run gets `alive = 0` and keeps its `last_seen`;
+it is not deleted. Deleting it would erase the history of that host, and the
+question "when did it vanish" is exactly what the store exists for.
+
 ### What the web interface shows
 
 A "history" page: for every host first/last sighting, open ports now against the

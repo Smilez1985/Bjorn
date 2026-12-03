@@ -26,6 +26,7 @@ function renderKopf(daten) {
     teile.push(chip(`${s.vulns || 0} Schwachstellen`));
     teile.push(chip(`${s.creds || 0} Zugangsdaten`));
     teile.push(chip(`${s.zombies || 0} Zombies`));
+    if (s.gone) teile.push(chip(`${s.gone} nicht mehr gesehen`, "leer"));
     if (!daten.previous_run) {
         teile.push(chip("erster Lauf — alles ist neu", "leer"));
     }
@@ -45,7 +46,8 @@ function renderHost(h) {
 
     const zeilen = [];
     zeilen.push(`<div class="verlauf-zeile"><span class="verlauf-ip">${esc(h.ip)}</span>` +
-                `<span class="verlauf-name">${esc(h.hostname || "")}</span></div>`);
+                `<span class="verlauf-name">${esc(h.hostname || "")}</span>` +
+                (h.alive === false ? ` <span class="port weg">nicht mehr gesehen</span>` : ``) + `</div>`);
     zeilen.push(`<div class="verlauf-zeile">zuletzt gesehen: ${esc((h.last_seen || "").replace("T", " "))}` +
                 ` · zuerst: ${esc((h.first_seen || "").replace("T", " "))}` +
                 (h.zombie ? ` · <strong>Zombie</strong>` : ``) + `</div>`);

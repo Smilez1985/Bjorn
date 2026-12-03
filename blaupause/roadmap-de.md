@@ -18,12 +18,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
-- [ ] **Änderungserkennung auf dem Gedächtnis**
-      Mit dem Speicher muss ein Lauf gegen den vorherigen gehalten werden: Host
-      neu oder weg, Port auf oder zu, CVE neu, Zugangsdaten neu.
-      Nächster Schritt: je Wesen eine Vergleichsfunktion, aufgerufen am Ende
-      eines Laufs.
-
 ## Später
 
 - [ ] **Update-Prüfung im Betriebsrepo**
