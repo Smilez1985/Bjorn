@@ -13,7 +13,6 @@ import logging
 from datetime import datetime
 from logger import Logger
 from urllib.parse import unquote
-from actions.nmap_vuln_scanner import NmapVulnScanner
 
 
 
@@ -64,8 +63,14 @@ class WebUtils:
         self.network_scanner = getattr(module, b_class)(self.shared_data)
 
     def load_nmap_vuln_scanner(self, module_name):
-        """Load the nmap vulnerability scanner"""
-        self.nmap_vuln_scanner = NmapVulnScanner(self.shared_data)
+        """Load the nmap vulnerability scanner
+
+        Wie die Nachbarfunktionen ueber importlib, nicht per Modulimport: der
+        feste Import zog pandas in jeden Aufrufer von utils - auch in Tests, die
+        nur einen Pfadfilter pruefen.
+        """
+        modul = importlib.import_module(f'actions.{module_name}')
+        self.nmap_vuln_scanner = getattr(modul, 'NmapVulnScanner')(self.shared_data)
 
     def load_action(self, module_name, action):
         """Load an action from the actions file"""
