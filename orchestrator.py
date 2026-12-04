@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from actions.nmap_vuln_scanner import NmapVulnScanner
 from history import History
 from init_shared import shared_data
+from parallel import HostPool
 from logger import Logger
 
 logger = Logger(name="orchestrator.py", level=logging.DEBUG)
@@ -47,6 +48,10 @@ class Orchestrator:
         actions_loaded = [action.__class__.__name__ for action in self.actions + self.standalone_actions]  # Get the names of the loaded actions
         logger.info(f"Actions loaded: {actions_loaded}")
         self.semaphore = threading.Semaphore(10)  # Limit the number of active threads to 10
+        # Mehrere Hosts gleichzeitig. Drei ist gemessen: vier belegen bereits
+        # einen ganzen Kern (GIL), sechs bringen nichts mehr (tools/messung_real.py).
+        self.host_pool = HostPool(self.shared_data.config.get("parallel_hosts", 3), logger)
+        self._schreibsperre = threading.Lock()  # eine Datei, ein Schreiber
 
     def load_actions(self):
         """Load all actions from the actions file"""
@@ -88,48 +93,73 @@ class Orchestrator:
         except AttributeError as e:
             logger.error(f"Module {module_name} is missing required attributes: {e}")
 
+    def neue_aktion(self, aktion):
+        """Eine eigene Instanz je Host.
+
+        Die Aktionsobjekte tragen Zustand: Warteschlange, Ergebnisliste, Zaehler
+        der Taktung. Zwei Hosts duerfen sich nie dasselbe Objekt teilen, sonst
+        arbeitet der eine in der Warteschlange des anderen.
+        """
+        import importlib
+        modul = importlib.import_module(aktion.__class__.__module__)
+        return getattr(modul, aktion.__class__.__name__)(self.shared_data)
+
+    def host_aktion(self, aktion, row, current_data):
+        """Eine Aktion (samt Kindaktionen) fuer einen Host ausfuehren."""
+        eigene = self.neue_aktion(aktion)
+        ip, ports = row["IPs"], row["Ports"].split(';')
+        if not self.execute_action(eigene, ip, ports, row, aktion.action_name, current_data):
+            return False
+
+        for kind in self.actions:
+            if kind.b_parent_action != aktion.action_name:
+                continue
+            if self.execute_action(self.neue_aktion(kind), ip, ports, row, kind.action_name, current_data):
+                self.shared_data.bjornorch_status = kind.action_name
+                break
+        self.shared_data.bjornorch_status = aktion.action_name
+        return True
+
     def process_alive_ips(self, current_data):
-        """Process all IPs with alive status set to 1"""
+        """Alle lebenden Hosts bearbeiten - bis zu `parallel_hosts` gleichzeitig.
+
+        Vorher lief Host fuer Host. Eine Sperre oder eine Taktpause auf einem Ziel
+        hielt damit den ganzen Lauf an; jetzt arbeiten zwei bis drei Hosts
+        nebeneinander, und ein wartendes Ziel blockiert die anderen nicht.
+
+        Was das nicht leistet: mehr Durchsatz als ein Kern hergibt. Gemessen
+        kostet ein Versuch 16 ms Rechenzeit, und wegen der GIL kommt ein Prozess
+        nicht ueber etwa 57 Versuche je Sekunde (tools/messung_real.py).
+        """
         any_action_executed = False
-        action_executed_status = None
 
         for action in self.actions:
+            if action.b_parent_action is not None:
+                continue
+            hosts = [row for row in current_data if row["Alive"] == '1']
+            if not hosts:
+                continue
+            ergebnisse = self.host_pool.ausfuehren(
+                hosts, lambda row: self.host_aktion(action, row, current_data))
+            if any(ergebnisse.values()):
+                any_action_executed = True
+                self.shared_data.bjornorch_status = action.action_name
+
+        for child_action in self.actions:
+            if not child_action.b_parent_action:
+                continue
             for row in current_data:
                 if row["Alive"] != '1':
                     continue
                 ip, ports = row["IPs"], row["Ports"].split(';')
-                action_key = action.action_name
-
-                if action.b_parent_action is None:
-                    with self.semaphore:
-                        if self.execute_action(action, ip, ports, row, action_key, current_data):
-                            action_executed_status = action_key
-                            any_action_executed = True
-                            self.shared_data.bjornorch_status = action_executed_status
-
-                            for child_action in self.actions:
-                                if child_action.b_parent_action == action_key:
-                                    with self.semaphore:
-                                        if self.execute_action(child_action, ip, ports, row, child_action.action_name, current_data):
-                                            action_executed_status = child_action.action_name
-                                            self.shared_data.bjornorch_status = action_executed_status
-                                            break
-                            break
-
-        for child_action in self.actions:
-            if child_action.b_parent_action:
-                action_key = child_action.action_name
-                for row in current_data:
-                    ip, ports = row["IPs"], row["Ports"].split(';')
-                    with self.semaphore:
-                        if self.execute_action(child_action, ip, ports, row, action_key, current_data):
-                            action_executed_status = child_action.action_name
-                            any_action_executed = True
-                            self.shared_data.bjornorch_status = action_executed_status
-                            break
+                with self.semaphore:
+                    if self.execute_action(self.neue_aktion(child_action), ip, ports, row,
+                                           child_action.action_name, current_data):
+                        any_action_executed = True
+                        self.shared_data.bjornorch_status = child_action.action_name
+                        break
 
         return any_action_executed
-
 
     def execute_action(self, action, ip, ports, row, action_key, current_data):
         """Execute an action on a target"""
@@ -178,13 +208,15 @@ class Orchestrator:
                 row[action_key] = f'success_{timestamp}'
             else:
                 row[action_key] = f'failed_{timestamp}'
-            self.shared_data.write_data(current_data)
+            with self._schreibsperre:
+                self.shared_data.write_data(current_data)
             return result == 'success'
         except Exception as e:
             logger.error(f"Action {action.action_name} failed: {e}")
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             row[action_key] = f'failed_{timestamp}'
-            self.shared_data.write_data(current_data)
+            with self._schreibsperre:
+                self.shared_data.write_data(current_data)
             return False
 
     def execute_standalone_action(self, action, current_data):
@@ -241,13 +273,15 @@ class Orchestrator:
             else:
                 row[action_key] = f'failed_{timestamp}'
                 logger.error(f"Standalone action {action.action_name} failed")
-            self.shared_data.write_data(current_data)
+            with self._schreibsperre:
+                self.shared_data.write_data(current_data)
             return result == 'success'
         except Exception as e:
             logger.error(f"Standalone action {action.action_name} failed: {e}")
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             row[action_key] = f'failed_{timestamp}'
-            self.shared_data.write_data(current_data)
+            with self._schreibsperre:
+                self.shared_data.write_data(current_data)
             return False
 
     def maybe_run_vulnerability_scan(self, current_data):

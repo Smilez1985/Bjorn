@@ -164,6 +164,15 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   (eine Anfrage je Produkt, im Hintergrund, eine Woche haltbar) — „ungeprüft"
   verschwindet damit ohne Zutun.
 
+- Zwei bis drei Hosts werden gleichzeitig bearbeitet (`parallel_hosts`, Vorgabe
+  3). Eine Sperre oder Taktpause auf einem Ziel hält den Lauf nicht mehr an.
+  Jeder Host-Job bekommt eine eigene Aktionsinstanz, weil die Aktionen
+  Warteschlange und Sperrzähler tragen; Dateischreiben läuft über eine Sperre.
+  Gemessene Obergrenze (tools/messung_real.py, echte SSH-Handshakes auf dem Pi):
+  ein Job 11,4 Versuche/s bei 19 % CPU, vier Jobs 56,8/s bei 94 %, sechs Jobs
+  52,9/s bei 92 %. Die Grenze ist die GIL, nicht die Kerne: ein Prozess kommt
+  nicht über etwa 57 Versuche/s, vier Jobs belegen also schon einen ganzen Kern.
+
 ### Geändert
 
 - Die Web-Oberfläche verlangt Benutzername und Passwort.

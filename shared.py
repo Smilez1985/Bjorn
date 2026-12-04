@@ -159,6 +159,10 @@ class SharedData:
             "takt_pause_ms": 250,
             "takt_sperre_nach": 20,
             "takt_sperre_sekunden": 300,
+            # Wie viele Hosts gleichzeitig bearbeitet werden. Drei ist gemessen
+            # (tools/messung_real.py): vier belegen bereits einen ganzen Kern,
+            # sechs bringen wegen der GIL nichts mehr.
+            "parallel_hosts": 3,
             "ref_width" :122 ,
             "ref_height" : 250,
             "epd_type": "epd2in13_V4",

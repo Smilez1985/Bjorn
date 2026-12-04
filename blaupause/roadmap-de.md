@@ -51,9 +51,8 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Bekannte Einschränkungen
 
-- **Eine Sperre hält den ganzen Lauf auf, nicht nur einen Host.** Alle Fäden
-  dieses Ziels warten die Pause ab; der Orchestrator geht derweil nicht zum
-  nächsten Host über.
+- **Eine Sperre lässt weiterhin alle Fäden dieses Ziels warten.** Andere Hosts
+  arbeiten jetzt weiter, das gesperrte Ziel steht bis zum Ablauf still.
 - **Die Uhr kommt aus dem Netz.** Der Zero 2 W hat keine RTC. Ohne NTP läuft das
   Gerät auf dem Datum, das es zuletzt gesehen hat.
 - **Ein Panel-Typ ist geprüft:** `epd2in13b_V4`. Andere Treiber behalten den

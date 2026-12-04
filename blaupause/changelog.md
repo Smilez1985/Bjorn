@@ -152,6 +152,15 @@ Untagged until it has run on real hardware.
   request per product, background, a week cached), so "unchecked" disappears
   without anyone clicking.
 
+- Two to three hosts are worked at the same time (`parallel_hosts`, default 3).
+  A lockout or pacing pause on one target no longer stops the whole run. Each
+  host job gets its own action instance, because the actions carry a queue and a
+  lockout counter; file writes go through one lock.
+  Measured ceiling (tools/messung_real.py, real SSH handshakes on the Pi): one
+  job 11.4 attempts/s at 19 % CPU, four jobs 56.8/s at 94 %, six jobs 52.9/s at
+  92 %. The limit is the GIL, not the cores: a single process does not get past
+  about 57 attempts/s, so four jobs already claim a full core and more do nothing.
+
 ### Changed
 
 - The web interface asks for a user name and password.

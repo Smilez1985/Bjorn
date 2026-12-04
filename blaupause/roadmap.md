@@ -51,9 +51,8 @@ full of `[x]` claims "nothing open" after a year and is wrong.
   in a home network, so the actions mostly report failure.
 - **The first run counts everything as new.** With no predecessor there is
   nothing to compare; the change count of run one is simply every finding.
-- **A lockout pauses the whole run, not just one host.** All threads of that
-  target sleep out the pause; the orchestrator does not move on to the next host
-  meanwhile.
+- **A lockout still sleeps all threads of that target.** Other hosts keep
+  working now, but the target itself is idle until the pause expires.
 - **The scanner only looks at ports it saw.** A service that opens later is
   missed until the next full scan.
 
