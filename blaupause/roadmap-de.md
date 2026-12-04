@@ -41,11 +41,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
       Oberfläche soll es zeigen. Das Einspielen bleibt ein ausdrücklicher
       Schritt.
 
-- [ ] **Taktung und Ratenbegrenzung**
-      Bjorn hämmert: 40 Threads, keine Pause, kein Zurückweichen. Gegen echte
-      Hardware heißt das Kontosperren. Eine einstellbare Pause je Host und
-      Dienst würde ihn in Netzen benutzbar machen, die kein Labor sind.
-
 - [ ] **Anmeldung aus der Web-Oberfläche ändern**
       Heute wird das Passwort auf dem Gerät gesetzt. Es sollte dort änderbar
       sein, wo es benutzt wird — ohne zweite Wahrheit über die Konfiguration.
@@ -56,6 +51,9 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Bekannte Einschränkungen
 
+- **Eine Sperre hält den ganzen Lauf auf, nicht nur einen Host.** Alle Fäden
+  dieses Ziels warten die Pause ab; der Orchestrator geht derweil nicht zum
+  nächsten Host über.
 - **Die Uhr kommt aus dem Netz.** Der Zero 2 W hat keine RTC. Ohne NTP läuft das
   Gerät auf dem Datum, das es zuletzt gesehen hat.
 - **Ein Panel-Typ ist geprüft:** `epd2in13b_V4`. Andere Treiber behalten den

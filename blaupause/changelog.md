@@ -76,6 +76,13 @@ Untagged until it has run on real hardware.
   against a real directory tree and a stubbed SMB connection. A fifth check stage
   (`tests`) runs it locally and in CI; without the guard it turns red, verified.
 
+- Login attempts are paced: four threads instead of forty, 250 ms between
+  attempts, and a 300 s pause after 20 rejected attempts - per target. Against
+  real hardware, forty threads with no delay is how accounts get locked.
+- Two tests guard it: `test_takt.py` checks the behaviour (pauses, lockout,
+  reset on success, bad values falling back to defaults), `test_takt_verdrahtung.py`
+  checks that no connector falls back to a fixed 40.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,

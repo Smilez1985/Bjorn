@@ -151,7 +151,14 @@ class SharedData:
             "min_cve_score": 4.0,
             "max_cves_per_host": 5,
             "failed_retry_delay": 600,
-            "success_retry_delay": 900, 
+            "success_retry_delay": 900,
+            # Taktung der Anmeldeversuche (siehe takt.py). Ohne Pause und mit
+            # 40 Faeden loest Bjorn Sperren aus; 4 Faeden und 250 ms sind der
+            # Kompromiss zwischen Tempo und Ruecksicht.
+            "takt_threads": 4,
+            "takt_pause_ms": 250,
+            "takt_sperre_nach": 20,
+            "takt_sperre_sekunden": 300,
             "ref_width" :122 ,
             "ref_height" : 250,
             "epd_type": "epd2in13_V4",

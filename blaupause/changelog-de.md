@@ -79,6 +79,13 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   fünfte Prüfstufe (`tests`) lässt ihn lokal und in der CI laufen; ohne den
   Schutz wird er rot — Gegenprobe gemacht.
 
+- Anmeldeversuche werden getaktet: vier Fäden statt vierzig, 250 ms zwischen
+  zwei Versuchen und 300 s Pause nach 20 Fehlschlägen — je Ziel. Gegen echte
+  Hardware sind vierzig Fäden ohne Pause der Weg in die Kontosperre.
+- Zwei Tests sichern das ab: `test_takt.py` prüft das Verhalten (Pausen, Sperre,
+  Zurücksetzen bei Treffer, unbrauchbare Werte fallen auf die Vorgabe),
+  `test_takt_verdrahtung.py` prüft, dass kein Verbinder auf feste 40 zurückfällt.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

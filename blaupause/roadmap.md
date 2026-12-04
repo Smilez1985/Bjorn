@@ -30,10 +30,6 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       The device should report whether it is behind `upstream/main`, and the
       interface should show it. Applying an update stays an explicit step.
 
-- [ ] **Pacing and rate limits**
-      Bjorn hammers: 40 threads, no delay, no backoff. Against real hardware that
-      means lockouts. A configurable pause per host and service would make it
-      usable on networks that are not a lab.
 
 - [ ] **Change the login from the web interface**
       Today the password is set on the device. It should be settable where it is
@@ -55,6 +51,9 @@ full of `[x]` claims "nothing open" after a year and is wrong.
   in a home network, so the actions mostly report failure.
 - **The first run counts everything as new.** With no predecessor there is
   nothing to compare; the change count of run one is simply every finding.
+- **A lockout pauses the whole run, not just one host.** All threads of that
+  target sleep out the pause; the orchestrator does not move on to the next host
+  meanwhile.
 - **The scanner only looks at ports it saw.** A service that opens later is
   missed until the next full scan.
 
