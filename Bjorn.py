@@ -175,6 +175,17 @@ if __name__ == "__main__":
         signal.signal(signal.SIGINT, lambda sig, frame: handle_exit(sig, frame, display_thread, bjorn_thread, web_thread))
         signal.signal(signal.SIGTERM, lambda sig, frame: handle_exit(sig, frame, display_thread, bjorn_thread, web_thread))
 
+        # Der Hauptfaden muss warten, sonst laeuft er aus und Python beginnt mit
+        # dem Herunterfahren, waehrend die Fäden weiterlaufen. Folge (gemessen am
+        # 04.12.2026): concurrent.futures nimmt keine Arbeit mehr an, jeder
+        # Orchestrator-Durchlauf stirbt mit "cannot schedule new futures after
+        # interpreter shutdown", der Waechter startet ihn neu - im Protokoll 14
+        # bis 20 solcher Neustarts je Tag, ohne dass eine Aktion lief.
+        while bjorn_thread.is_alive():
+            bjorn_thread.join(timeout=5)
+        logger.info("Bjorn thread beendet - Programm endet.")
+
+
     except Exception as e:
         logger.error(f"An exception occurred during thread start: {e}")
         handle_exit_display(signal.SIGINT, None)

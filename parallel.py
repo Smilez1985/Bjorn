@@ -39,7 +39,11 @@ class HostPool:
                 self.hoechstgleich = self.laeuft
 
     def ausfuehren(self, hosts, aufgabe):
-        """Führt die Aufgabe je Host aus. Rückgabe: {host: Ergebnis}."""
+        """Führt die Aufgabe je Host aus. Rückgabe: {host: Ergebnis}.
+
+        `hosts` muss hashbar sein - eine IP, ein Name, ein Tupel. Eine
+        Zeilenkopie (dict) taugt nicht als Schluessel und fliegt hier auf.
+        """
         ergebnisse = {}
         if not hosts:
             return ergebnisse
@@ -50,6 +54,24 @@ class HostPool:
                 ergebnisse[host] = self._geschuetzt(aufgabe, host)
             return ergebnisse
 
+        try:
+            return self._mit_pool(hosts, aufgabe, ergebnisse)
+        except RuntimeError as fehler:
+            # Kommt vor, wenn der Prozess schon im Herunterfahren ist
+            # ("cannot schedule new futures after interpreter shutdown").
+            # Dann lieber nacheinander weiterarbeiten, als den Lauf zu verlieren.
+            if self._logger:
+                self._logger.error(f"Pool nicht nutzbar ({fehler}) - nacheinander")
+            for host in hosts:
+                try:
+                    ergebnisse[host] = aufgabe(host)
+                except Exception as host_fehler:
+                    ergebnisse[host] = False
+                    if self._logger:
+                        self._logger.error(f"Host {host} abgebrochen: {host_fehler}")
+            return ergebnisse
+
+    def _mit_pool(self, hosts, aufgabe, ergebnisse):
         with ThreadPoolExecutor(max_workers=self.anzahl) as pool:
             zukuenfte = {}
             for host in hosts:

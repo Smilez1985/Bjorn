@@ -30,6 +30,16 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
   measured 101 % before, 7 % after on the Pi. The wait now polls the threads
   every 250 ms instead.
 
+- The orchestrator thread no longer dies and restarts every few minutes. The
+  main thread used to end right after starting the others; Python then began
+  shutting the interpreter down while the threads kept working, and
+  `concurrent.futures` refused every new job ("cannot schedule new futures after
+  interpreter shutdown"). The main thread now waits for the Bjorn thread.
+- With parallelism, each host job gets its own action instance (the actions carry
+  a queue and a lockout counter); the copy takes `action_name`, `port` and
+  `b_parent_action` from the loaded instance, because those come from the action
+  list, not from the class.
+
 ### Fixed
 
 - The installer works on Debian 13: dependencies are installed by name, because

@@ -30,6 +30,16 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
   Laufs bei 100 % — gemessen 101 % vorher, 7 % nachher auf dem Pi. Jetzt wird
   alle 250 ms nach den Fäden gesehen.
 
+- Der Orchestrator-Faden stirbt nicht mehr alle paar Minuten. Der Hauptfaden lief
+  direkt nach dem Start der anderen aus; Python begann dann mit dem Herunterfahren
+  des Interpreters, während die Fäden weiterarbeiteten, und `concurrent.futures`
+  nahm jede neue Arbeit ab („cannot schedule new futures after interpreter
+  shutdown"). Der Hauptfaden wartet jetzt auf den Bjorn-Faden.
+- Mit der Gleichzeitigkeit bekommt jeder Host-Job eine eigene Aktionsinstanz (die
+  Aktionen tragen Warteschlange und Sperrzähler); die Kopie übernimmt
+  `action_name`, `port` und `b_parent_action` von der geladenen Instanz, weil die
+  aus der Aktionsliste kommen und nicht aus der Klasse.
+
 ### Behoben
 
 - Der Installer läuft auf Debian 13: Abhängigkeiten werden nach Namen

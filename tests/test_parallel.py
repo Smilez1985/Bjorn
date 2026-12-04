@@ -90,9 +90,50 @@ def test_unsinn():
     return fehler
 
 
+def test_nur_hashbar():
+    print("Zeilen als Schluessel fliegen auf")
+    pool = HostPool(2)
+    try:
+        pool.ausfuehren([{"IPs": "1.2.3.4"}], lambda h: True)
+        ergebnis = False
+    except TypeError:
+        ergebnis = True
+    return pruefe(ergebnis, "dict als Host wird abgelehnt (und nicht still verschluckt)")
+
+
+def test_rueckfall():
+    print("Kaputter Pool: nacheinander statt Abbruch")
+    import parallel
+
+    class Kaputt:
+        def __init__(self, *_a, **_k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+        def submit(self, *_a, **_k):
+            raise RuntimeError("cannot schedule new futures after interpreter shutdown")
+
+    # setattr/getattr statt Zuweisung: die Typprüfung soll hier nicht meckern,
+    # der Austausch ist Absicht.
+    alt = getattr(parallel, "ThreadPoolExecutor")
+    setattr(parallel, "ThreadPoolExecutor", Kaputt)
+    try:
+        pool = parallel.HostPool(3)
+        ergebnisse = pool.ausfuehren(["a", "b"], lambda h: True)
+    finally:
+        setattr(parallel, "ThreadPoolExecutor", alt)
+    return pruefe(ergebnisse == {"a": True, "b": True},
+                  "der Lauf geht weiter, statt zu sterben")
+
+
 def haupt():
     fehler = (test_grenze() + test_sequenziell() + test_fehler() +
-              test_leer() + test_unsinn())
+              test_leer() + test_unsinn() + test_nur_hashbar() + test_rueckfall())
     print(f"\nBefunde: {fehler}")
     return 1 if fehler else 0
 

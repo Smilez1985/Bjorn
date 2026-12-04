@@ -102,7 +102,13 @@ class Orchestrator:
         """
         import importlib
         modul = importlib.import_module(aktion.__class__.__module__)
-        return getattr(modul, aktion.__class__.__name__)(self.shared_data)
+        neu = getattr(modul, aktion.__class__.__name__)(self.shared_data)
+        # Diese drei setzt load_action aus der Aktionsliste - sie stehen NICHT in
+        # der Klasse. Ohne sie fehlt der Kopie b_parent_action (AttributeError).
+        neu.action_name = aktion.action_name
+        neu.port = aktion.port
+        neu.b_parent_action = aktion.b_parent_action
+        return neu
 
     def host_aktion(self, aktion, row, current_data):
         """Eine Aktion (samt Kindaktionen) fuer einen Host ausfuehren."""
@@ -136,11 +142,13 @@ class Orchestrator:
         for action in self.actions:
             if action.b_parent_action is not None:
                 continue
-            hosts = [row for row in current_data if row["Alive"] == '1']
-            if not hosts:
+            # Der Pool braucht hashbare Schluessel. Zeilen sind dicts - also
+            # ueber die IP gehen und die Zeile in der Aufgabe nachschlagen.
+            zeilen = {row["IPs"]: row for row in current_data if row["Alive"] == '1'}
+            if not zeilen:
                 continue
             ergebnisse = self.host_pool.ausfuehren(
-                hosts, lambda row: self.host_aktion(action, row, current_data))
+                list(zeilen), lambda ip: self.host_aktion(action, zeilen[ip], current_data))
             if any(ergebnisse.values()):
                 any_action_executed = True
                 self.shared_data.bjornorch_status = action.action_name
