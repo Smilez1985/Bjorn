@@ -172,9 +172,33 @@ def test_leere_liste():
     return pruefe(ergebnis is False and not v.aufrufe, "nichts getan, nichts kaputt")
 
 
+def test_angriffswaffe_aus():
+    print("Angriffswerkzeug ist ohne Freigabe aus")
+    liste = [
+        {"b_class": "NetworkScanner", "b_module": "scanning"},
+        {"b_class": "NmapVulnScanner", "b_module": "nmap_vuln_scanner"},
+        {"b_class": "SMBBruteforce", "b_module": "smb_connector"},
+        {"b_class": "StealFilesSMB", "b_module": "steal_files_smb"},
+        {"b_class": "ZombifySSH", "b_module": "zombify_ssh"},
+    ]
+    erlaubt, uebersprungen = orch.filtere_aktionen(liste, angriff_erlaubt=False)
+    namen = [e["b_class"] for e in erlaubt]
+
+    fehler = 0
+    fehler += pruefe(namen == ["NetworkScanner", "NmapVulnScanner"],
+                     f"nur Scannen bleibt: {namen}")
+    fehler += pruefe(sorted(uebersprungen) == ["SMBBruteforce", "StealFilesSMB", "ZombifySSH"],
+                     f"drei uebersprungen: {sorted(uebersprungen)}")
+
+    erlaubt, uebersprungen = orch.filtere_aktionen(liste, angriff_erlaubt=True)
+    fehler += pruefe(len(erlaubt) == 5 and not uebersprungen,
+                     "mit Freigabe laeuft alles")
+    return fehler
+
+
 def haupt():
     fehler = (test_neue_aktion() + test_host_aktion_mit_kind() + test_parallel() +
-              test_fehler_eines_hosts() + test_leere_liste())
+              test_fehler_eines_hosts() + test_leere_liste() + test_angriffswaffe_aus())
     print(f"\nBefunde: {fehler}")
     return 1 if fehler else 0
 

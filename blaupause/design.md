@@ -3,6 +3,27 @@
 What this project is, why it is built this way and where its limits are.
 Evidence and measurements belong in commit messages, not here.
 
+## 0. What this fork is - and what it is not
+
+Upstream Bjorn is an **offensive** security tool. This fork is the administrative
+counterpart: a vulnerability and secops scanner for **the network of its owner**.
+
+**Decision (04.12.2026):** the two cannot be mixed in one default. A tool that
+guesses passwords while calling itself a scanner is an attack tool with a friendly
+README. So the inherited attack actions are switched off by default:
+
+- `attack_actions_enabled: false` drops thirteen of eighteen actions before they are
+  loaded: the six brute forces (SMB, FTP, Telnet, SQL, SSH, RDP), the five steal
+  actions and `ZombifySSH`.
+- Removing them from the list happens at load time, not by deleting code: whoever
+  wants them can switch them on, and the log names what was skipped and why.
+- What runs: inventory, service and version detection, vulnerability scan,
+  classification of findings, recommendation per product.
+
+Everything else in this document is written from that stance. If a future change
+would make the default again "attack first, report second", it contradicts this
+section, and the section wins.
+
 ## 1. Relationship to upstream
 A fork of [infinition/Bjorn](https://github.com/infinition/Bjorn), base
 `42f1dc3`, version 1.0.0 alpha 2. Deliberately thin.

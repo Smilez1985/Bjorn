@@ -196,7 +196,11 @@ class WebUtils:
         try:
             import ollama
 
-            hosts = ollama.host_liste(getattr(self.shared_data, "netkbfile", ""), hoechstens=16)
+            # Das ganze /24 testen, nicht nur die NetKB: ein Dienst auf einem
+            # Host, den der letzte Scan nicht sah, fehlte sonst still.
+            hosts = ollama.netz_aus(getattr(self.shared_data, "netkbfile", ""))
+            if not hosts:
+                hosts = ollama.host_liste(getattr(self.shared_data, "netkbfile", ""), 254)
             konfiguration = getattr(self.shared_data, "config", {}) or {}
             daten = ollama.aktualisieren(hosts, konfiguration, timeout=1.5)
             ziel = os.path.join(self.shared_data.currentdir, "data", "state", "ollama.json")

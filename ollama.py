@@ -166,18 +166,59 @@ def waehlen(angeboten, katalog_daten=None, hoechstens_b=12.0, unbekannte_erlaube
     return modell, begruendung, geprueft
 
 
-def finden(hosts, port=STANDARD_PORT, timeout=2, hoechstens=8):
+def netz_aus(netkb_datei):
+    """Das /24 aus der NetKB ableiten - oder die gesehenen Hosts, wenn es nicht geht."""
+    hosts = host_liste(netkb_datei, 999)
+    if not hosts:
+        return []
+    try:
+        erstes = hosts[0].split(".")
+        return [f"{'.'.join(erstes[:3])}.{i}" for i in range(1, 255)]
+    except Exception:
+        return hosts
+
+
+def offene_ports(ips, port=STANDARD_PORT, timeout=0.8, arbeitnehmer=64):
+    """Kurzer TCP-Test je Adresse. Rückgabe: Adressen, die antworten.
+
+    Der Test ist Absicht: ein GET auf /api/tags mit langem Zeitlimit je Adresse
+    würde bei 254 Adressen Minuten dauern. Ein Verbindungsversuch mit 0,8 s
+    beantwortet dieselbe Frage in Sekunden.
+    """
+    import socket
+    from concurrent.futures import ThreadPoolExecutor
+
+    def probe(adresse):
+        verbindung = socket.socket()
+        verbindung.settimeout(timeout)
+        try:
+            verbindung.connect((adresse, port))
+            return adresse
+        except Exception:
+            return None
+        finally:
+            verbindung.close()
+
+    with ThreadPoolExecutor(max_workers=arbeitnehmer) as pool:
+        return [a for a in pool.map(probe, ips) if a]
+
+
+def finden(hosts, port=STANDARD_PORT, timeout=2, hoechstens=8, hoechstens_b=32.0):
     """Ollama-Server unter den Hosts suchen. Rückgabe: Liste brauchbarer Funde.
 
     Short und ohne Anmeldung: ein GET auf /api/tags. Kein Banner-Grab, kein
     Modell-Aufruf, keine Änderung am fremden Dienst.
     """
     treffer = []
-    for host in list(hosts)[:hoechstens]:
+    # Alle pruefen, erst die Antwortenden ausfragen. Der Deckel gilt fuer die
+    # Funde, nicht fuer den Pruefbereich - vorher wurden nur die ersten acht
+    # Adressen getestet und .100 fiel still heraus.
+    antwortende = offene_ports(hosts, port)
+    for host in antwortende[:hoechstens]:
         modelle, fehler = modelle_holen(host, port, timeout)
         if fehler or not modelle:
             continue
-        gewaehlt, begruendung, _geprueft = waehlen(modelle)
+        gewaehlt, begruendung, _geprueft = waehlen(modelle, hoechstens_b=hoechstens_b)
         treffer.append({
             "host": host,
             "port": port,
@@ -209,11 +250,21 @@ def host_liste(netkb_datei, hoechstens=32):
     return hosts
 
 
-def aktualisieren(zustaende, konfiguration=None, hoechstens_b=12.0, timeout=2):
-    """Suchen, wählen, Ergebnis ablegen. Rückgabe: der abgelegte Stand."""
+def aktualisieren(zustaende, konfiguration=None, hoechstens_b=None, timeout=2):
+    """Suchen, wählen, Ergebnis ablegen. Rückgabe: der abgelegte Stand.
+
+    Die Größengrenze kommt aus der Konfiguration (`ai_ollama_hoechstens_b`): Sie
+    begrenzt die Antwortzeit, nicht unsere Rechenlast - das Modell läuft auf dem
+    fremden Server.
+    """
     konfiguration = konfiguration or {}
     port = int(konfiguration.get("ai_ollama_port", STANDARD_PORT) or STANDARD_PORT)
-    funde = finden(zustaende, port, timeout)
+    if hoechstens_b is None:
+        try:
+            hoechstens_b = float(konfiguration.get("ai_ollama_hoechstens_b", 32) or 32)
+        except (TypeError, ValueError):
+            hoechstens_b = 32.0
+    funde = finden(zustaende, port, timeout, hoechstens_b=hoechstens_b)
 
     brauchbar = [f for f in funde if f.get("auswahl")]
     daten = {

@@ -1,4 +1,28 @@
-# <img src="https://github.com/user-attachments/assets/c5eb4cc1-0c3d-497d-9422-1614651a84ab" alt="thumbnail_IMG_0546" width="33"> Bjorn
+# <img src="https://github.com/user-attachments/assets/c5eb4cc1-0c3d-497d-9422-1614651a84ab" alt="thumbnail_IMG_0546" width="33"> Bjorn — a private vulnerability scanner for your own network
+
+> ## This fork is not an attack tool.
+>
+> Upstream Bjorn was built as an **offensive** security tool: it guesses
+> passwords, copies files off machines and leaves "zombies" behind. We forked it
+> to turn it into the opposite — a **private vulnerability and secops scanner for
+> your own network**. It finds what is weak, explains what it means, and tells the
+> owner what to do about it. It does not exploit anything.
+>
+> **The difference is in the code, not only in this text:**
+>
+> - Brute force, file theft and zombification — thirteen of eighteen inherited
+>   actions — are **off by default** (`attack_actions_enabled: false`). Turning
+>   them on is a deliberate edit, and the log says so at every start.
+> - What runs instead: host inventory, service and version detection, the
+>   vulnerability scan, classification of every finding (confirmed / conditional /
+>   unchecked) and a concrete recommendation per product.
+> - Every recommendation comes from a reviewable table (`advice.json`), never from
+>   a model. An optional model may add one explanatory sentence; it cannot change
+>   a tier or an action.
+> - Findings stay local: own database, own web interface with login, no cloud.
+>
+> The goal is to make the network of its owner measurable and repairable — not to
+> break into someone else's.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)
 ![Status](https://img.shields.io/badge/Status-Development-blue.svg)
@@ -12,7 +36,7 @@
   <img src="https://github.com/user-attachments/assets/1b490f07-f28e-4418-8d41-14f1492890c6" alt="bjorn_epd-removebg-preview" width="150">
 </p>
 
-Bjorn is a « Tamagotchi like » sophisticated, autonomous network scanning, vulnerability assessment, and offensive security tool designed to run on a Raspberry Pi equipped with a 2.13-inch e-Paper HAT. This document provides a detailed explanation of the project.
+Bjorn is an autonomous network scanner with a vulnerability assessment, designed to run on a Raspberry Pi with a 2.13-inch e-Paper HAT. In its upstream form it was an offensive security tool; this fork is the administrative counterpart — see the box above.
 
 
 ## 📚 Table of Contents
@@ -38,7 +62,9 @@ The e-Paper HAT display and web interface make it easy to monitor and interact w
 
 - **Network Scanning**: Identifies live hosts and open ports on the network.
 - **Vulnerability Assessment**: Performs vulnerability scans using Nmap and other tools.
-- **System Attacks**: Conducts brute-force attacks on various services (FTP, SSH, SMB, RDP, Telnet, SQL).
+- **System Attacks** *(inherited, off by default)*: brute force against FTP, SSH, SMB, RDP,
+  Telnet and SQL. Part of the original attack tool. Disabled unless
+  `attack_actions_enabled` is set; this fork runs as a scanner.
 - **File Stealing**: Extracts data from vulnerable services.
 - **User Interface**: Real-time display on the e-Paper HAT and web interface for monitoring and interaction.
 
@@ -140,7 +166,8 @@ Bjorn works tirelessly, expanding its network knowledge base and growing stronge
 No constant monitoring needed - just deploy and let Bjorn do what it does best: hunt for vulnerabilities.
 
 🔧 Expand Bjorn's Arsenal!
-Bjorn is designed to be a community-driven weapon forge. Create and share your own attack modules!
+In upstream Bjorn this section is a call to write attack modules. In this fork a module is
+something that **finds and explains**, not something that breaks in.
 
 ⚠️ **For educational and authorized testing purposes only** ⚠️
 

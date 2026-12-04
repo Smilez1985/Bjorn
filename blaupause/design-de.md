@@ -3,6 +3,29 @@
 Was dieses Projekt ist, warum es so gebaut ist und wo seine Grenzen liegen.
 Belege und Messungen stehen in den Commit-Nachrichten, nicht hier.
 
+## 0. Was dieser Fork ist — und was nicht
+
+Das Original Bjorn ist ein **Angriffswerkzeug**. Dieser Fork ist das
+administrative Gegenstück: ein Schwachstellen- und Secops-Scanner für **das Netz
+seines Besitzers**.
+
+**Entscheidung (04.12.2026):** beides lässt sich nicht in einem Standard mischen.
+Ein Werkzeug, das Passwörter rät und sich Scanner nennt, ist ein
+Angriffswerkzeug mit freundlichem README. Deshalb sind die geerbten
+Angriffsaktionen standardmäßig aus:
+
+- `attack_actions_enabled: false` entfernt dreizehn von achtzehn Aktionen, bevor sie
+  geladen werden: die sechs Bruteforces (SMB, FTP, Telnet, SQL, SSH, RDP), die
+  fünf Stehl-Aktionen und `ZombifySSH`.
+- Entfernt wird beim Laden, nicht durch Löschen von Code: Wer sie will, schaltet
+  sie ein — und das Protokoll nennt, was übersprungen wurde und warum.
+- Was läuft: Inventar, Dienst- und Versionserkennung, Schwachstellen-Scan,
+  Einordnung der Befunde, Empfehlung je Produkt.
+
+Alles Weitere in diesem Dokument ist aus dieser Haltung geschrieben. Änderte eine
+spätere Entscheidung den Standard wieder auf „erst angreifen, dann berichten",
+widerspräche sie diesem Abschnitt — und der Abschnitt gewinnt.
+
 ## 1. Verhältnis zu Upstream
 Dies ist ein Fork von [infinition/Bjorn](https://github.com/infinition/Bjorn),
 Basis `42f1dc3`, Fassung 1.0.0 alpha 2. Der Fork ist absichtlich dünn.

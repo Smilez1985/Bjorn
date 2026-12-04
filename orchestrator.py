@@ -28,6 +28,35 @@ from logger import Logger
 
 logger = Logger(name="orchestrator.py", level=logging.DEBUG)
 
+# Aktionen aus dem Angriffswerkzeug des Originals. Dieses Projekt ist ein
+# Admin-Werkzeug: es findet Schwachstellen im EIGENEN Netz und meldet sie. Passwort
+# raten, Dateien stehlen und Rechner zu Zombies machen laufen deshalb nur, wenn
+# jemand sie ausdruecklich einschaltet (attack_actions_enabled).
+ANGRIFFS_AKTIONEN = {
+    "SMBBruteforce", "FTPBruteforce", "TelnetBruteforce", "SQLBruteforce",
+    "SSHBruteforce", "RDPBruteforce",
+    "StealFilesSMB", "StealFilesFTP", "StealFilesTelnet", "StealFilesSSH",
+    "StealFilesRDP", "StealDataSQL",
+    "ZombifySSH",
+}
+
+
+def filtere_aktionen(eintraege, angriff_erlaubt=False):
+    """(erlaubte, uebersprungene) aus der Aktionsliste.
+
+    Reine Funktion, damit die Entscheidung pruefbar ist, ohne einen Orchestrator
+    zu bauen: Was Angriff ist, steht in ANGRIFFS_AKTIONEN, und ohne Freigabe
+    fliegt es raus - nicht still, sondern gezaehlt.
+    """
+    erlaubt, uebersprungen = [], []
+    for eintrag in eintraege or []:
+        name = (eintrag or {}).get("b_class") or ""
+        if name in ANGRIFFS_AKTIONEN and not angriff_erlaubt:
+            uebersprungen.append(name)
+        else:
+            erlaubt.append(eintrag)
+    return erlaubt, uebersprungen
+
 class Orchestrator:
     def __init__(self):
         """Initialise the orchestrator"""
@@ -57,6 +86,14 @@ class Orchestrator:
         self.actions_dir = self.shared_data.actions_dir
         with open(self.shared_data.actions_file, 'r') as file:
             actions_config = json.load(file)
+        angriff_erlaubt = bool(self.shared_data.config.get("attack_actions_enabled", False))
+        actions_config, uebersprungen = filtere_aktionen(actions_config, angriff_erlaubt)
+        if uebersprungen:
+            logger.info(
+                f"Angriffswerkzeug aus: {len(uebersprungen)} Aktionen uebersprungen "
+                f"({', '.join(sorted(set(uebersprungen)))}). "
+                "Einschalten nur mit attack_actions_enabled = true.")
+
         for action in actions_config:
             module_name = action["b_module"]
             if module_name == 'scanning':

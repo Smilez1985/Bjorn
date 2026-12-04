@@ -176,9 +176,12 @@ class SharedData:
             "update_check_hours": 6,
             # Ollama im Netz: gefunden wird immer gemeldet; eingetragen wird es
             # nur, wenn nicht schon eine Basis von Hand gesetzt ist.
+            # Dieses Projekt ist ein Admin-Werkzeug. Bruteforce, Stehlen und
+            # Zombifizieren sind aus dem Original geerbt und standardmaessig AUS.
+            "attack_actions_enabled": False,
             "ai_ollama_auto": True,
             "ai_ollama_port": 11434,
-            "ai_ollama_hoechstens_b": 12,
+            "ai_ollama_hoechstens_b": 32,
             "ref_width" :122 ,
             "ref_height" : 250,
             "epd_type": "epd2in13_V4",
