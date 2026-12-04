@@ -367,6 +367,25 @@ existing zombie markers (instead of planting them), version inside a published
 range (instead of firing an exploit). The list lives in `report.py` and is
 printed in the report, so the difference is visible to whoever reads it.
 
+## 9b. Checks that look without touching
+
+The scanner never logs in, never fires an exploit, never writes. Every check is a
+handshake, a header or a negotiation - things a browser does on every visit.
+
+| Check | Measures | Does not conclude |
+|---|---|---|
+| TLS | negotiated version and cipher, certificate expiry, self-signed, SAN | that the service is safe because it speaks TLS 1.3 |
+| HTTP | status, `Server`, security headers, whether a password field is served | that a login page is *weak* - only that one exists |
+| SMB | signing required, SMB1 accepted, guest login allowed | that shares hold secrets |
+| DNS | recursion from a stranger, DNSSEC validation | that a resolver is trustworthy |
+
+Rules that follow from this:
+- A missing header is a finding, not a vulnerability: it is written as *advice*,
+  with a lower weight than a confirmed CVE.
+- A check that needs credentials belongs in the attack tool, and that is off.
+- Every check names what it did **not** examine, so an empty result cannot be read
+  as "clean".
+
 ## 10. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.

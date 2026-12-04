@@ -21,8 +21,21 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 - [ ] **Bewerten, was nmap nur auflistet**
       Zwölf Hosts antworten auf :80, fünf auf :443, zwei auf :445, vier auf :53 —
       und keiner wird bewertet. Der Scanner kennt Versionen, keine Einstellungen.
-      Bevor ein Bericht lesenswert ist, müssen Web-Oberflächen, TLS, SMB-Signierung
-      und DNS-Rekursion gemessen werden (nicht-invasiv, nur Handshake und Header).
+      Reihenfolge nach dem, was in diesem Netz tatsächlich steht:
+      1. **Web und TLS** (12 + 5 Hosts): ausgehandeltes Protokoll, Zertifikat
+         (Ablauf, selbstsigniert, SAN), Sicherheits-Header, ob eine Verwaltungs-
+         oberfläche ohne Anmeldung antwortet. Größer als alles andere zusammen.
+      2. **SMB** (2 Hosts): Signierung Pflicht?, SMB1 erlaubt?, Gastzugriff. Seit
+         Windows 11 24H2 ist „nicht signierend" ein Befund, kein Graubereich — und
+         NTLM-Relay ist der realistische Angriff im Heimnetz.
+      3. **DNS** (4 Resolver): offene Rekursion, DNSSEC-Validierung, Rebinding.
+         Wer DNS besitzt, besitzt das Netz — ohne eine einzige CVE.
+      4. **Erkennung jenseits von nmap**: mDNS/SSDP (Matter 5540, Home Assistant,
+         MQTT, Ollama 11434, Docker 2375) — Dienste, die nmap ohne Portliste nie sieht.
+      5. **SSH-Härtung** (5 Hosts): KEX-/MAC-Algorithmen und strict-kex, getrennt
+         von der Version. Terrapin und regreSSHion haben beides gezeigt.
+      Jede Prüfung bleibt nicht-invasiv: Handshake, Header, Aushandlung. Kein Login,
+      kein Exploit, kein Schreibzugriff.
 
 - [ ] **Ein gefundenes Ollama als Befund auf der Befunde-Seite**
       Die Suche läuft und meldet in eigenem JSON, aber ein offenes Ollama steht
