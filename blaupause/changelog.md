@@ -134,6 +134,17 @@ Untagged until it has run on real hardware.
   `ai_ollama_auto` is on - one sentence, at most 20 calls an hour, every call
   logged.
 
+- Report generator (`report.py`): joins the two sources that already existed -
+  `history.report()` (what is in the network, what changed) and `findings.hole()`
+  (tier and action) - into a directory with `bericht.md`, `befunde.json`,
+  `gegenpole.md` and `LIESMICH.md`, packed as tar.gz into `data/output/reports/`.
+  It says what was *not* checked: with brute force off, an empty credential list
+  means "not tested", not "none exist".
+- Prompt injection is handled in the format: every field carries its `herkunft`
+  (`geraet`, `katalog`, `nvd`, `urteil`, `scan`); device-supplied text (banner,
+  hostname, certificate) is stripped of control characters, cut to length and
+  marked as data, so a hostname cannot talk to the agent reading the report.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,

@@ -18,6 +18,12 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
+- [ ] **Bewerten, was nmap nur auflistet**
+      Zwölf Hosts antworten auf :80, fünf auf :443, zwei auf :445, vier auf :53 —
+      und keiner wird bewertet. Der Scanner kennt Versionen, keine Einstellungen.
+      Bevor ein Bericht lesenswert ist, müssen Web-Oberflächen, TLS, SMB-Signierung
+      und DNS-Rekursion gemessen werden (nicht-invasiv, nur Handshake und Header).
+
 - [ ] **Ein gefundenes Ollama als Befund auf der Befunde-Seite**
       Die Suche läuft und meldet in eigenem JSON, aber ein offenes Ollama steht
       noch nicht neben den anderen Befunden — dorthin gehört es.

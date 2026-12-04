@@ -128,6 +128,8 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'netkb.html'), 'text/html')
         elif self.path == '/findings.html':
             self.serve_file_gzipped(os.path.join(self.shared_data.webdir, 'findings.html'), 'text/html')
+        elif self.path == '/bericht':
+            self.web_utils.serve_bericht(self)
         elif self.path == '/ollama/suchen':
             self.web_utils.serve_ollama_suche(self)
         elif self.path == '/update':

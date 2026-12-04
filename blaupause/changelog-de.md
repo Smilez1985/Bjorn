@@ -139,6 +139,17 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Ein Fund wird gemeldet; benutzt wird er nur bei `ai_ollama_auto` — ein Satz,
   höchstens 20 Aufrufe je Stunde, jeder Aufruf protokolliert.
 
+- Berichtsgenerator (`report.py`): führt die beiden Quellen zusammen, die es
+  schon gab — `history.report()` (was im Netz steht, was sich geändert hat) und
+  `findings.hole()` (Stufe und Handlung) — in ein Verzeichnis mit `bericht.md`,
+  `befunde.json`, `gegenpole.md` und `LIESMICH.md`, gepackt als tar.gz in
+  `data/output/reports/`. Er sagt, was **nicht** geprüft wurde: bei ausgeschaltetem
+  Bruteforce heißt eine leere Zugangsdatenliste „nicht geprüft", nicht „keine".
+- Prompt Injection ist im Format behandelt: jedes Feld trägt seine `herkunft`
+  (`geraet`, `katalog`, `nvd`, `urteil`, `scan`); geräteseitiger Text (Banner,
+  Hostname, Zertifikat) wird von Steuerzeichen befreit, in der Länge begrenzt und
+  als Datum gekennzeichnet — ein Hostname kann den lesenden Agenten nicht ansprechen.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

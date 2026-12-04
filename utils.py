@@ -187,6 +187,48 @@ class WebUtils:
             handler.send_response(500)
             handler.end_headers()
 
+    def serve_bericht(self, handler):
+        """Einen Bericht erzeugen und als tar.gz ablegen. Nichts wird ausgefuehrt."""
+        try:
+            import report
+
+            import findings
+            from history import History
+
+            verlauf = {}
+            try:
+                if getattr(self, "_history", None) is None:
+                    self._history = History(self.shared_data)
+                verlauf = self._history.report()
+            except Exception as exc:
+                self.logger.error(f"Verlauf fuer den Bericht fehlt: {exc}")
+
+            konfiguration = getattr(self.shared_data, "config", {}) or {}
+            angriff_aus = not bool(konfiguration.get("attack_actions_enabled", False))
+            tar_pfad, groesse, bericht = report.erzeugen(
+                findings.hole(), verlauf, zielverzeichnis=self._berichtsordner(),
+                angriff_aus=angriff_aus)
+            antwort = {
+                "datei": tar_pfad,
+                "bytes": groesse,
+                "zaehlung": bericht["zaehlung"],
+                "namen": sorted({b["produkt"] for b in bericht["befunde"] if b["produkt"]}),
+            }
+            roh = json.dumps(antwort, ensure_ascii=False).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(roh)))
+            handler.end_headers()
+            handler.wfile.write(roh)
+        except Exception as exc:
+            self.logger.error(f"Bericht nicht erzeugt: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
+    def _berichtsordner(self):
+        return os.path.join(self.shared_data.currentdir, "data", "output", "reports")
+
     def serve_ollama_suche(self, handler):
         """Im Netz nach einem Ollama suchen und ein passendes Modell waehlen.
 

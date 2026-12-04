@@ -51,6 +51,7 @@ class CveZeile:
     stufe: str
     grund: str
     version: str | None = None
+    port: int | None = None
 
 
 @dataclass
@@ -76,7 +77,8 @@ class Gruppe:
             "quelle": self.quelle,
             "schwerste": self.schwerste,
             "cves": [{"cve": c.cve, "score": c.score, "stufe": c.stufe,
-                      "grund": c.grund, "version": c.version} for c in sorted(
+                      "grund": c.grund, "version": c.version,
+                      "port": c.port} for c in sorted(
                           self.cves, key=lambda c: -(c.score or 0.0))],
         }
 
@@ -106,7 +108,8 @@ def sammeln(verzeichnis=None, katalog=None, netz=False, cache=None):
                 gruppen[schluessel] = gruppe
             gruppe.cves.append(CveZeile(cve=befund.cve, score=befund.score,
                                         stufe=befund.stufe, grund=befund.grund,
-                                        version=befund.version))
+                                        version=befund.version,
+                                        port=getattr(befund, "port", None)))
 
     geordnet = sorted(gruppen.values(), key=lambda g: (-g.schwerste, g.ip))
     # Die Stufen tragen Umlaute; die Zaehlung fuehrt ASCII-Schluessel fuer das

@@ -318,6 +318,55 @@ same choice the Chimera project made, and it keeps one code path fewer.
 - The model may not change the tier or the action. It may not invent steps.
   Its output is labelled "Erklärung (KI)" wherever it appears.
 
+## 9a. The report
+
+The device measures; the report is what leaves the device. It exists for one
+reader who is in a hurry: whoever has to close the holes, human or agent.
+
+### Two sources, and they say different things
+
+| Source | Answers | Does not answer |
+|---|---|---|
+| `history.report()` | what exists in the network, which ports are open, what appeared or disappeared since the last run | whether anything is *dangerous* |
+| `findings.hole()` | which product at which version sits in which published range, with tier and action | which port it sits on (until it carries one) |
+
+The report joins them per host. Neither source alone is a report: a port list
+without classification is noise, a CVE list without a host is unactionable.
+
+### What the report must not claim
+
+- **An exploit was run.** Nothing was executed. "Would work" means: the detected
+  version lies inside the published range. The tier says how sure that is.
+- **There are no weak passwords.** Brute force is off by default, so an empty
+  credential list means *not tested*, not *none exist*. The report states which
+  attack actions were disabled at the time of measurement.
+- **The network is clean.** Only ports that answered were examined, at one point
+  in time.
+
+### Shape
+
+A directory, packed as `tar.gz` into `data/output/reports/`:
+
+```
+bericht.md     the report for a human, readable top to bottom
+befunde.json   the same, machine-readable, format number in the file
+gegenpole.md   per attack capability the defensive counterpart that was measured
+LIESMICH.md    what is in the package and how to read the JSON
+```
+
+`befunde.json` is the contract with an agent: format number, timestamp, counts,
+one entry per finding (`host`, `port`, `produkt`, `dienst`, `version`, `cve`,
+`note`, `stufe`, `grund`, `handlung`, `quelle`), and the counter-poles.
+
+### Counter-poles
+
+To every capability of the upstream attack tool belongs a question this device
+answers *without* performing the attack: password login enabled and reachable
+(instead of guessing passwords), open shares (instead of copying files),
+existing zombie markers (instead of planting them), version inside a published
+range (instead of firing an exploit). The list lives in `report.py` and is
+printed in the report, so the difference is visible to whoever reads it.
+
 ## 10. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.
   That is an install concern.

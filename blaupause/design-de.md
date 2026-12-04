@@ -334,6 +334,57 @@ Dieselbe Wahl hat das Projekt Chimera getroffen, und es ist ein Codeweg weniger.
 - Das Modell darf Stufe und Handlung nicht ändern und keine Schritte erfinden.
   Seine Ausgabe heißt überall „Erklärung (KI)".
 
+## 9a. Der Bericht
+
+Das Gerät misst; der Bericht ist das, was das Gerät verlässt. Er existiert für
+einen Leser in Eile: wer die Löcher stopfen muss — Mensch oder Agent.
+
+### Zwei Quellen, und sie sagen Verschiedenes
+
+| Quelle | Beantwortet | Beantwortet nicht |
+|---|---|---|
+| `history.report()` | was im Netz steht, welche Ports offen sind, was seit dem letzten Lauf kam oder ging | ob etwas *gefährlich* ist |
+| `findings.hole()` | welches Produkt in welcher Version in welchem veröffentlichten Bereich liegt, mit Stufe und Handlung | auf welchem Port es sitzt (bis der Befund einen trägt) |
+
+Der Bericht führt beide je Host zusammen. Keine Quelle allein ist ein Bericht:
+eine Portliste ohne Einordnung ist Rauschen, eine CVE-Liste ohne Host ist nicht
+handelbar.
+
+### Was der Bericht nicht behaupten darf
+
+- **Ein Exploit sei gelaufen.** Nichts wurde ausgeführt. „Würde funktionieren"
+  heißt: die erkannte Version liegt im veröffentlichten Bereich. Wie sicher das
+  ist, sagt die Stufe.
+- **Es gebe keine schwachen Passwörter.** Bruteforce ist standardmäßig aus, eine
+  leere Zugangsdatenliste heißt also *nicht geprüft*, nicht *keine vorhanden*.
+  Der Bericht nennt, welche Angriffsaktionen zum Messzeitpunkt aus waren.
+- **Das Netz sei sauber.** Nur antwortende Ports wurden angesehen, zu einem
+  Zeitpunkt.
+
+### Aufbau
+
+Ein Verzeichnis, gepackt als `tar.gz` in `data/output/reports/`:
+
+```
+bericht.md     der Bericht für Menschen, von oben lesbar
+befunde.json   dasselbe maschinenlesbar, mit Formatnummer in der Datei
+gegenpole.md   je Angriffsfähigkeit die defensive Entsprechung, die gemessen wurde
+LIESMICH.md    was im Paket ist und wie man das JSON liest
+```
+
+`befunde.json` ist der Vertrag mit einem Agenten: Formatnummer, Zeitstempel,
+Zahlen, je Befund (`host`, `port`, `produkt`, `dienst`, `version`, `cve`, `note`,
+`stufe`, `grund`, `handlung`, `quelle`) und die Gegenpole.
+
+### Gegenpole
+
+Zu jeder Fähigkeit des ursprünglichen Angriffswerkzeugs gehört eine Frage, die
+dieses Gerät *ohne* den Angriff beantwortet: Passwort-Anmeldung offen und
+erreichbar (statt Passwörter zu raten), offene Freigaben (statt Dateien zu
+kopieren), vorhandene Zombie-Marker (statt welche zu setzen), Version im
+veröffentlichten Bereich (statt einen Exploit abzufeuern). Die Liste steht in
+`report.py` und wird im Bericht mitgedruckt, damit der Unterschied sichtbar ist.
+
 ## 10. Was hier bewusst nicht gelöst wird
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das
   ist Installationssache.

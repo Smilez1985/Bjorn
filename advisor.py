@@ -55,6 +55,7 @@ class Befund:
     stufe: str
     grund: str
     version: str | None = None
+    port: int | None = None
 
     def wert(self) -> float:
         return self.score or 0.0
@@ -394,6 +395,7 @@ def beurteile(datei, katalog, cache=None, netz=True):
         zeilen = fh.read().splitlines()
 
     aktueller_dienst = ""
+    aktueller_port = None
     aktuelles_produkt = None
     aktuelle_version = None
     roh = {}
@@ -401,6 +403,7 @@ def beurteile(datei, katalog, cache=None, netz=True):
     for zeile in zeilen:
         diensttreffer = re.match(r"^(\d+)/tcp\s+open\s+\S+\s*(.*)$", zeile)
         if diensttreffer:
+            aktueller_port = int(diensttreffer.group(1))
             aktueller_dienst = diensttreffer.group(2).strip()
             aktuelles_produkt = produkt_aus_dienst(aktueller_dienst, katalog)
             aktuelle_version = None
@@ -422,18 +425,19 @@ def beurteile(datei, katalog, cache=None, netz=True):
         schluessel = (cve, aktuelles_produkt)
         score = float(wertung.group(1)) if wertung else 0.0
         if schluessel not in roh or score > roh[schluessel][0]:
-            roh[schluessel] = (score, aktueller_dienst, aktuelle_version)
+            roh[schluessel] = (score, aktueller_dienst, aktuelle_version, aktueller_port)
 
     # Erst filtern, dann urteilen: eine NVD-Anfrage kostet 6,5 s (Ratenbegrenzung),
     # und gezeigt werden ohnehin nur die schwersten je Produkt.
     kandidaten = sorted(roh.items(), key=lambda paar: -paar[1][0])[:ANZAHL_JE_PRODUKT * 4]
     gesehen = {}
-    for (cve, produkt), (score, dienst, version) in kandidaten:
+    for (cve, produkt), (score, dienst, version, port) in kandidaten:
         grad, grund = stufe(cve, produkt, dienst, katalog, cache, netz, version)
         if grad == "verworfen":
             continue
         befund = Befund(cve=cve, score=score or None, produkt=produkt,
-                        dienst=dienst, stufe=grad, grund=grund, version=version)
+                        dienst=dienst, stufe=grad, grund=grund, version=version,
+                        port=port)
         gesehen[(cve, produkt)] = befund
 
     return sorted(gesehen.values(), key=lambda b: -b.wert())[:ANZAHL_JE_PRODUKT]

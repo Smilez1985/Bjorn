@@ -16,6 +16,12 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
+- [ ] **Assess what nmap only lists**
+      Twelve hosts answer on :80, five on :443, two on :445, four on :53 - and none
+      of them is assessed. The scanner knows versions, not configurations. Before
+      any report is worth reading, the web surfaces, TLS settings, SMB signing and
+      DNS recursion have to be measured (non-invasively, handshake and headers only).
+
 - [ ] **A found Ollama as a finding on the findings page**
       Discovery works and reports in its own JSON, but an open Ollama is not yet
       listed next to the other findings - it belongs there, it is a finding like
