@@ -15,8 +15,14 @@ README. So the inherited attack actions are switched off by default:
 - `attack_actions_enabled: false` drops thirteen of eighteen actions before they are
   loaded: the six brute forces (SMB, FTP, Telnet, SQL, SSH, RDP), the five steal
   actions and `ZombifySSH`.
-- Removing them from the list happens at load time, not by deleting code: whoever
-  wants them can switch them on, and the log names what was skipped and why.
+- The attack code **stays in the tree** (decision 04.12.2026): deleting it would
+  throw away working machinery and the way back. It is gated at load time instead —
+  whoever wants it sets one switch, and the log names what was skipped and why.
+- Turning it on is announced: a warning at start lists the thirteen actions and
+  says that the device is no longer a pure scanner.
+- The switch reads `false`, `"false"`, `"nein"` and `0` as off; only `true`, `"ja"`,
+  `"on"` and `1` count as on. A hand-written config should not be able to arm the
+  tool by accident.
 - What runs: inventory, service and version detection, vulnerability scan,
   classification of findings, recommendation per product.
 

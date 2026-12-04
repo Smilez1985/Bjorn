@@ -41,6 +41,23 @@ ANGRIFFS_AKTIONEN = {
 }
 
 
+def angriff_erlaubt(konfiguration):
+    """Der Schalter. Fehlt er, ist er aus - und ein Text wie "false" ist auch aus.
+
+    Eine handgeschriebene Konfiguration enthaelt schnell `"false"` als Zeichenkette;
+    die waere in Python wahr und wuerde das Angriffswerkzeug einschalten. Erlaubt
+    ist nur, was eindeutig zustimmt.
+    """
+    wert = (konfiguration or {}).get("attack_actions_enabled", False)
+    if isinstance(wert, bool):
+        return wert
+    if isinstance(wert, (int, float)):
+        return wert == 1
+    if isinstance(wert, str):
+        return wert.strip().lower() in ("true", "ja", "yes", "on", "1")
+    return False
+
+
 def filtere_aktionen(eintraege, angriff_erlaubt=False):
     """(erlaubte, uebersprungene) aus der Aktionsliste.
 
@@ -86,13 +103,21 @@ class Orchestrator:
         self.actions_dir = self.shared_data.actions_dir
         with open(self.shared_data.actions_file, 'r') as file:
             actions_config = json.load(file)
-        angriff_erlaubt = bool(self.shared_data.config.get("attack_actions_enabled", False))
-        actions_config, uebersprungen = filtere_aktionen(actions_config, angriff_erlaubt)
+        gemischt = angriff_erlaubt(self.shared_data.config)
+        actions_config, uebersprungen = filtere_aktionen(actions_config, gemischt)
         if uebersprungen:
             logger.info(
                 f"Angriffswerkzeug aus: {len(uebersprungen)} Aktionen uebersprungen "
                 f"({', '.join(sorted(set(uebersprungen)))}). "
                 "Einschalten nur mit attack_actions_enabled = true.")
+        elif gemischt:
+            # Wer den Schalter umlegt, soll es beim naechsten Start im Protokoll
+            # sehen - und nicht glauben, hier laufe noch ein Scanner.
+            logger.warning(
+                f"ANGRIFFSMODUS: attack_actions_enabled ist an. "
+                f"{len(ANGRIFFS_AKTIONEN)} geerbte Aktionen duerfen laufen "
+                f"({', '.join(sorted(ANGRIFFS_AKTIONEN))}). "
+                "Dieses Geraet ist damit kein reiner Scanner mehr.")
 
         for action in actions_config:
             module_name = action["b_module"]

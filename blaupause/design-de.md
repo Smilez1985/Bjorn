@@ -17,8 +17,15 @@ Angriffsaktionen standardmäßig aus:
 - `attack_actions_enabled: false` entfernt dreizehn von achtzehn Aktionen, bevor sie
   geladen werden: die sechs Bruteforces (SMB, FTP, Telnet, SQL, SSH, RDP), die
   fünf Stehl-Aktionen und `ZombifySSH`.
-- Entfernt wird beim Laden, nicht durch Löschen von Code: Wer sie will, schaltet
-  sie ein — und das Protokoll nennt, was übersprungen wurde und warum.
+- Der Angriffscode **bleibt im Baum** (Entscheidung 04.12.2026): ihn zu löschen
+  hieße, funktionierende Mechanik und den Weg zurück wegzuwerfen. Stattdessen wird
+  beim Laden gefiltert — wer ihn will, legt einen Schalter um, und das Protokoll
+  nennt, was übersprungen wurde und warum.
+- Das Einschalten wird angesagt: eine Warnung beim Start nennt die dreizehn
+  Aktionen und sagt, dass das Gerät kein reiner Scanner mehr ist.
+- Der Schalter liest `false`, `"false"`, `"nein"` und `0` als aus; nur `true`,
+  `"ja"`, `"on"` und `1` gelten als an. Eine handgeschriebene Konfiguration soll das
+  Werkzeug nicht versehentlich scharf machen können.
 - Was läuft: Inventar, Dienst- und Versionserkennung, Schwachstellen-Scan,
   Einordnung der Befunde, Empfehlung je Produkt.
 

@@ -193,12 +193,34 @@ def test_angriffswaffe_aus():
     erlaubt, uebersprungen = orch.filtere_aktionen(liste, angriff_erlaubt=True)
     fehler += pruefe(len(erlaubt) == 5 and not uebersprungen,
                      "mit Freigabe laeuft alles")
+
+    return fehler
+
+
+def test_schalter():
+    print("Der Schalter: fehlt er, ist er aus")
+    faelle = [
+        ({}, False, "leere Konfiguration"),
+        ({"attack_actions_enabled": False}, False, "ausdrueckliches false"),
+        ({"attack_actions_enabled": "false"}, False, "Text false"),
+        ({"attack_actions_enabled": "nein"}, False, "Text nein"),
+        ({"attack_actions_enabled": 0}, False, "0"),
+        ({"attack_actions_enabled": "vielleicht"}, False, "Unsinn"),
+        ({"attack_actions_enabled": True}, True, "ausdrueckliches true"),
+        ({"attack_actions_enabled": "true"}, True, "Text true"),
+        ({"attack_actions_enabled": "ja"}, True, "Text ja"),
+        ({"attack_actions_enabled": 1}, True, "1"),
+    ]
+    fehler = 0
+    for konfig, erwartet, name in faelle:
+        ist = orch.angriff_erlaubt(konfig)
+        fehler += pruefe(ist is erwartet, f"{name}: {ist}")
     return fehler
 
 
 def haupt():
     fehler = (test_neue_aktion() + test_host_aktion_mit_kind() + test_parallel() +
-              test_fehler_eines_hosts() + test_leere_liste() + test_angriffswaffe_aus())
+              test_fehler_eines_hosts() + test_leere_liste() + test_angriffswaffe_aus() + test_schalter())
     print(f"\nBefunde: {fehler}")
     return 1 if fehler else 0
 
