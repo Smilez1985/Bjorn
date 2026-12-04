@@ -16,6 +16,11 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
+- [ ] **A found Ollama as a finding on the findings page**
+      Discovery works and reports in its own JSON, but an open Ollama is not yet
+      listed next to the other findings - it belongs there, it is a finding like
+      any other.
+
 - [ ] **The AI layer against a real model**
       Built and tested against a local stand-in; the request shape, both dialects
       and the refusal to decide are covered. Missing: one run against a real

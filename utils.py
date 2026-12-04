@@ -187,6 +187,58 @@ class WebUtils:
             handler.send_response(500)
             handler.end_headers()
 
+    def serve_ollama_suche(self, handler):
+        """Im Netz nach einem Ollama suchen und ein passendes Modell waehlen.
+
+        Nur lesen: ein GET auf /api/tags je Host, kein Modellaufruf, keine
+        Aenderung am fremden Dienst. Ein Fund wird gemeldet, nicht verschwiegen.
+        """
+        try:
+            import ollama
+
+            hosts = ollama.host_liste(getattr(self.shared_data, "netkbfile", ""), hoechstens=16)
+            konfiguration = getattr(self.shared_data, "config", {}) or {}
+            daten = ollama.aktualisieren(hosts, konfiguration, timeout=1.5)
+            ziel = os.path.join(self.shared_data.currentdir, "data", "state", "ollama.json")
+            ollama.stand_schreiben(ziel, daten)
+            antwort = {
+                "geprueft": len(hosts),
+                "gefunden": len(daten.get("funde", [])),
+                "basis": daten.get("basis", ""),
+                "modell": daten.get("modell", ""),
+                "funde": daten.get("funde", []),
+            }
+            roh = json.dumps(antwort, ensure_ascii=False).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(roh)))
+            handler.end_headers()
+            handler.wfile.write(roh)
+        except Exception as exc:
+            self.logger.error(f"Ollama-Suche fehlgeschlagen: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
+    def serve_update(self, handler):
+        """Steht das Geraet hinter der Veroeffentlichung? Nur messen, nicht einspielen."""
+        try:
+            import updates
+            daten = updates.hole(self.shared_data.currentdir, self.shared_data.config)
+            antwort = dict(daten or {})
+            antwort["satz"] = updates.satz(daten)
+            roh = json.dumps(antwort, ensure_ascii=False).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(roh)))
+            handler.end_headers()
+            handler.wfile.write(roh)
+        except Exception as exc:
+            self.logger.error(f"Update-Stand nicht abrufbar: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
     def serve_erklaerung(self, handler):
         """Einen Satz vom Modell zu einem Befund - nur Erklaerung, keine Entscheidung.
 

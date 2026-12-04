@@ -83,6 +83,21 @@ function gruppeZeichnen(gruppe) {
     </div>`;
 }
 
+async function updateChip() {
+    // Der Stand des Geräts selbst: hinter der Veröffentlichung oder nicht.
+    try {
+        const antwort = await fetch('/update', {cache: 'no-store'});
+        const d = await antwort.json();
+        const chip = document.createElement('span');
+        chip.className = 'chip' + (d.zustand === 'hinter' || d.schmutz ? ' wichtig' : '');
+        chip.textContent = d.satz || 'Stand unbekannt';
+        chip.title = 'Nur gemessen. Einspielen bleibt Handarbeit.';
+        document.getElementById('befund-kopf').appendChild(chip);
+    } catch (fehler) {
+        // Kein Stand ist kein Grund, die Seite zu verweigern.
+    }
+}
+
 function listeZeichnen() {
     const filter = (document.getElementById('filter').value || '').toLowerCase();
     const sichtbar = alleGruppen.filter(g => {
@@ -191,4 +206,5 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('filter').addEventListener('input', listeZeichnen);
     document.getElementById('befund-liste').addEventListener('click', begruenden);
     laden();
+    updateChip();
 });

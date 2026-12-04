@@ -18,6 +18,10 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
+- [ ] **Ein gefundenes Ollama als Befund auf der Befunde-Seite**
+      Die Suche läuft und meldet in eigenem JSON, aber ein offenes Ollama steht
+      noch nicht neben den anderen Befunden — dorthin gehört es.
+
 - [ ] **Das AI-Fenster gegen ein echtes Modell**
       Gebaut und gegen einen lokalen Stellvertreter geprüft: Anfrageform, beide
       Dialekte und die Weigerung zu entscheiden sind gedeckt. Es fehlt ein Lauf

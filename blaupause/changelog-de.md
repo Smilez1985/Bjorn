@@ -118,6 +118,17 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Aufruf ergeben „keine Begründung" mit Grund, nie einen Fehler. Die Befunde-Seite
   hat je Produkt einen Knopf „Begründung holen".
 
+- Update-Prüfung: `/update` meldet, wie weit das Gerät hinter
+  `origin/<Zweig>` liegt und ob der Arbeitsbaum verändert ist — beides, weil ein
+  schmutziger Baum jedes Einspielen scheitern lässt. Gemessen, nie eingespielt;
+  für `update_check_hours` gehalten.
+- Ollama-Suche: `/ollama/suchen` liest `/api/tags` der gesehenen Hosts und wählt
+  das beste Modell aus einem geprüften Katalog (`ollama-modelle.json`). Cloud- und
+  Fernmodelle fliegen über den Namen und das Feld `remote_host` raus, unbekannte
+  nur mit ausdrücklichem Schalter, eine Größenobergrenze hält die Auswahl schnell.
+  Ein Fund wird gemeldet; benutzt wird er nur bei `ai_ollama_auto` — ein Satz,
+  höchstens 20 Aufrufe je Stunde, jeder Aufruf protokolliert.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

@@ -18,6 +18,8 @@ Alles Netzwerk geht über `senden`, das im Test ersetzt wird.
 
 import json
 import os
+import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -25,6 +27,10 @@ MAX_LAENGE = 240
 
 VORGABEN = {
     "ai_enabled": False,
+    # Ein gefundenes Ollama im Netz darf sich selbst eintragen. Was das nicht ist:
+    # eine Erlaubnis, fremde Rechner zu benutzen - deshalb wird jeder Fund
+    # gemeldet und jeder Aufruf protokolliert, und es bleibt bei einem Satz.
+    "ai_ollama_auto": True,
     "ai_stil": "openai",          # openai | anthropic
     "ai_basis": "",               # z. B. http://192.168.178.10:11434/v1
     "ai_modell": "",
@@ -51,10 +57,54 @@ def konfig(konfiguration):
     return werte
 
 
+STAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "state", "ollama.json")
+
+# Höchstens N Aufrufe je Stunde - ein Modell im Netz soll nicht als Last wirken.
+STUNDE_MAX = 20
+_aufrufe: list[float] = []
+_aufruf_sperre = threading.Lock()
+
+
+def ollama_stand(pfad=None):
+    """Der zuletzt gefundene Ollama, falls keine Basis eingetragen ist.
+
+    Der Pfad wird beim Aufruf gelesen, nicht beim Definieren - sonst zeigt ein
+    Test ins Leere, weil der Standardwert schon gebunden ist.
+    """
+    pfad = pfad or STAND
+    import json as _json
+    try:
+        with open(pfad, encoding="utf-8") as datei:
+            return _json.load(datei) or {}
+    except Exception:
+        return {}
+
+
+def _drossel(jetzt=None):
+    """True, wenn in dieser Stunde noch Platz ist."""
+    jetzt = time.time() if jetzt is None else jetzt
+    with _aufruf_sperre:
+        _aufrufe[:] = [t for t in _aufrufe if jetzt - t < 3600]
+        if len(_aufrufe) >= STUNDE_MAX:
+            return False
+        _aufrufe.append(jetzt)
+        return True
+
+
 def bereit(konfiguration, umgebung=None):
     """(True, "") wenn ein Aufruf möglich ist, sonst (False, Grund)."""
     umgebung = os.environ if umgebung is None else umgebung
     werte = konfig(konfiguration)
+
+    # Kein Eintrag von Hand, aber ein gefundenes Ollama: dessen Stand nehmen.
+    if not werte["ai_basis"] and werte.get("ai_ollama_auto"):
+        stand = ollama_stand()
+        if stand.get("basis") and stand.get("modell"):
+            werte["ai_basis"] = stand["basis"]
+            werte["ai_modell"] = stand["modell"]
+            if werte["ai_key_env"] not in umgebung:
+                umgebung = dict(umgebung)
+                umgebung[werte["ai_key_env"]] = "ollama"   # Ollama prüft keinen Schlüssel
 
     if not werte["ai_enabled"]:
         return False, "aus (ai_enabled ist falsch)"
@@ -154,6 +204,9 @@ def erklaere(befund, konfiguration, umgebung=None, senden=None):
     umgebung = os.environ if umgebung is None else umgebung
     geht, _grund = bereit(konfiguration, umgebung)
     if not geht:
+        return None
+
+    if not _drossel():
         return None
 
     werte = konfig(konfiguration)

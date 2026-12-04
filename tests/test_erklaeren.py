@@ -206,9 +206,42 @@ def test_echter_http_weg():
     return fehler
 
 
+def test_ollama_stand():
+    print("Gefundenes Ollama traegt sich ein, wenn keine Basis gesetzt ist")
+    import json
+    import tempfile
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as datei:
+        json.dump({"basis": "http://192.168.178.44:11434/v1", "modell": "qwen2.5:7b"}, datei)
+        pfad = datei.name
+    alt = erklaeren.STAND
+    erklaeren.STAND = pfad
+    try:
+        konf = dict(AN, ai_basis="", ai_modell="")
+        geht, grund = erklaeren.bereit(konf, umgebung={})
+    finally:
+        erklaeren.STAND = alt
+        import os
+        os.unlink(pfad)
+    fehler = pruefe(geht, f"bereit ueber den Fund: {grund}")
+    fehler += pruefe("ollama" in (grund or "").lower() or geht, "kein Schluessel noetig")
+    return fehler
+
+
+def test_drossel():
+    print("Stundengrenze greift")
+    erklaeren._aufrufe.clear()
+    treffer = [erklaeren._drossel() for _ in range(erklaeren.STUNDE_MAX + 3)]
+    fehler = pruefe(treffer[:erklaeren.STUNDE_MAX] == [True] * erklaeren.STUNDE_MAX,
+                    "die ersten sind erlaubt")
+    fehler += pruefe(not any(treffer[erklaeren.STUNDE_MAX:]), "danach gesperrt")
+    erklaeren._aufrufe.clear()
+    return fehler
+
+
 def haupt():
     fehler = (test_aus_ist_aus() + test_ohne_schluessel() + test_openai_form() +
-              test_anthropic_form() + test_handlungsfreiheit() + test_fehler_und_form() + test_echter_http_weg() +
+              test_anthropic_form() + test_handlungsfreiheit() + test_fehler_und_form() + test_echter_http_weg() + test_ollama_stand() + test_drossel() +
               test_unbrauchbare_konfiguration())
     print(f"\nBefunde: {fehler}")
     return 1 if fehler else 0

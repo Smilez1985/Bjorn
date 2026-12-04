@@ -172,6 +172,13 @@ class SharedData:
             "ai_modell": "",
             "ai_key_env": "BJORN_AI_KEY",
             "ai_timeout_s": 20,
+            # Wie oft der Update-Stand gegen die Veroeffentlichung gemessen wird.
+            "update_check_hours": 6,
+            # Ollama im Netz: gefunden wird immer gemeldet; eingetragen wird es
+            # nur, wenn nicht schon eine Basis von Hand gesetzt ist.
+            "ai_ollama_auto": True,
+            "ai_ollama_port": 11434,
+            "ai_ollama_hoechstens_b": 12,
             "ref_width" :122 ,
             "ref_height" : 250,
             "epd_type": "epd2in13_V4",

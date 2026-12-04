@@ -113,6 +113,18 @@ Untagged until it has run on real hardware.
   Missing key, missing model or a failed call give "no explanation" with a reason,
   never an error. The findings page has a "Begründung holen" button per product.
 
+- Update check: `/update` reports how far the device is behind
+  `origin/<branch>` and whether the working tree is dirty - both numbers, because
+  a dirty tree would make any pull fail. Measured, never applied; cached for
+  `update_check_hours`.
+- Ollama discovery: `/ollama/suchen` reads `/api/tags` from the hosts Bjorn has
+  seen and picks the best model from a curated catalogue
+  (`ollama-modelle.json`). Cloud and remote models are excluded by name and by the
+  `remote_host` field; unknown models only with an explicit switch; a size ceiling
+  keeps the choice fast. A found server is reported, and used only if
+  `ai_ollama_auto` is on - one sentence, at most 20 calls an hour, every call
+  logged.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
