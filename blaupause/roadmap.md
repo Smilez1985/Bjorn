@@ -58,9 +58,9 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Open ends, named
 
-- **Most actions have no tests.** One filter (self-protection) is covered; the
-  orchestrator, the connectors and the display math are still checked by hand
-  against a live device.
+- **Most actions have no tests.** Covered so far: the steal filter, the pacing,
+  the host pool and the orchestrator's wiring. The connectors themselves and the
+  display math are still checked by hand against a live device.
 - **The installer has run once.** It needed four corrections during that run.
 - **`logrotate` covers `service.log` only.** The module logs rotate themselves
   (`RotatingFileHandler`, 5 MB × 2).
