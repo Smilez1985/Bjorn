@@ -40,6 +40,16 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
   `action_name`, `port` und `b_parent_action` von der geladenen Instanz, weil die
   aus der Aktionsliste kommen und nicht aus der Klasse.
 
+- Die Ollama-Suche findet Server, die der letzte Scan nicht gesehen hat: der
+  Port-Test läuft über das ganze /24 (schneller TCP-Test, dann `/api/tags` bei den
+  Antwortenden). Drei Fehler ließen den ersten Lauf „kein Server" melden, während
+  einer auf `192.168.178.100` lauschte: die Grenze galt für den *Prüfbereich*
+  statt für die Funde (nur die ersten acht Adressen wurden getestet), der Katalog
+  kannte keines der neueren Modelle, und die Größengrenze stand fest auf 12 statt
+  in der Konfiguration. Mit allen drei Korrekturen wählt er aus achtzehn
+  angebotenen Modellen `qwen3.6:27b` (Rang 96); ein `:cloud`-Eintrag bleibt außen
+  vor.
+
 ### Behoben
 
 - Der Installer läuft auf Debian 13: Abhängigkeiten werden nach Namen

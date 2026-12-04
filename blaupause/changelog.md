@@ -40,6 +40,15 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
   `b_parent_action` from the loaded instance, because those come from the action
   list, not from the class.
 
+- The Ollama search finds servers that the last scan did not: the port probe runs
+  over the whole /24 (fast TCP test, then `/api/tags` on whoever answers). Three
+  bugs made the first run report "no server" while one was listening on
+  `192.168.178.100`: the limit applied to the *scanned range* instead of the
+  findings (so only the first eight addresses were tested), the catalogue knew none
+  of the newer models, and the size ceiling was hard-coded to 12 instead of read
+  from the configuration. With all three fixed it picks `qwen3.6:27b` (rank 96)
+  from eighteen offered models, and a `:cloud` entry stays excluded.
+
 ### Fixed
 
 - The installer works on Debian 13: dependencies are installed by name, because
