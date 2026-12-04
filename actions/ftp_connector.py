@@ -148,13 +148,17 @@ class FTPConnector:
                 t.start()
                 threads.append(t)
 
-            while not self.queue.empty():
+            # Warten, ohne zu drehen. Vorher fragte diese Schleife ununterbrochen
+            # queue.empty() ab und verbrannte damit einen ganzen Kern, solange
+            # der Lauf dauerte - seit der Taktung dauert er deutlich laenger.
+            while any(t.is_alive() for t in threads):
                 if self.shared_data.orchestrator_should_exit:
                     logger.info("Orchestrator exit signal received, stopping bruteforce.")
                     while not self.queue.empty():
                         self.queue.get()
                         self.queue.task_done()
                     break
+                time.sleep(0.25)
 
             self.queue.join()
 

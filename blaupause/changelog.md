@@ -25,6 +25,11 @@ First run on real hardware (DietPi, Debian 13). What it turned up.
 - The vulnerability pass no longer waits for an idle cycle: it has its own
   interval, so long brute force runs cannot starve it any more.
 
+- The connectors no longer spin while their workers run. A loop polled
+  `queue.empty()` without pause and held one core at 100 % for the whole run -
+  measured 101 % before, 7 % after on the Pi. The wait now polls the threads
+  every 250 ms instead.
+
 ### Fixed
 
 - The installer works on Debian 13: dependencies are installed by name, because

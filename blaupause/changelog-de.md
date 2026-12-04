@@ -25,6 +25,11 @@ Erster Lauf auf echter Hardware (DietPi, Debian 13). Was dabei herauskam.
 - Der Schwachstellen-Lauf wartet nicht mehr auf einen Leerlauf: er hat einen
   eigenen Abstand, lange Bruteforce-Läufe können ihn nicht mehr aushungern.
 
+- Die Verbinder drehen nicht mehr, während ihre Fäden laufen. Eine Schleife
+  fragte `queue.empty()` ohne Pause ab und hielt einen Kern während des ganzen
+  Laufs bei 100 % — gemessen 101 % vorher, 7 % nachher auf dem Pi. Jetzt wird
+  alle 250 ms nach den Fäden gesehen.
+
 ### Behoben
 
 - Der Installer läuft auf Debian 13: Abhängigkeiten werden nach Namen

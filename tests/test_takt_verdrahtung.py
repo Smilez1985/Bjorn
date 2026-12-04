@@ -38,6 +38,12 @@ def test_verbinder():
                          "  Versuch wird gezählt und getaktet")
         fehler += pruefe("self.takt.erfolg()" in text and "self.takt.fehlschlag()" in text,
                          "  Treffer und Fehlschlag werden gemeldet")
+        # Warten statt drehen: die alte Schleife fragte queue.empty() ohne Pause
+        # ab und hielt einen Kern bei 100 Prozent, solange der Lauf dauerte.
+        fehler += pruefe("any(t.is_alive() for t in threads)" in text,
+                         "  wartet auf die Faeden statt zu drehen")
+        fehler += pruefe("while not self.queue.empty():\n                if self.shared_data" not in text,
+                         "  keine Drehschleife mehr")
     return fehler
 
 
