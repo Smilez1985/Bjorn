@@ -101,6 +101,13 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Zurücksetzen bei Treffer, unbrauchbare Werte fallen auf die Vorgabe),
   `test_takt_verdrahtung.py` prüft, dass kein Verbinder auf feste 40 zurückfällt.
 
+- Die Verdrahtung des Orchestrators hat einen Test: `tests/test_orchestrator.py`
+  fährt die echten `neue_aktion`, `host_aktion` und `process_alive_ips` mit
+  ersetzter Umgebung. Er fängt alle drei Fehler, die beim Bau der
+  Gleichzeitigkeit auftraten — fehlende Aktionsattribute, Zeilen-`dicts` als
+  Pool-Schlüssel und ein abstürzender Host, der den Lauf mitreißt. Gegenprobe
+  gemacht: die ersten beiden machen den Test rot.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

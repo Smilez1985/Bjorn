@@ -68,10 +68,6 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Offene Enden, benannt
 
-- **Die Verdrahtung im Orchestrator hat keinen Test.** `HostPool` ist geprüft,
-  der parallele Durchlauf auf dem Gerät belegt (zwei Hosts eine Sekunde
-  auseinander, `.1` und `.86`), aber ein Rückschritt in `process_alive_ips` fiele
-  erst im Betrieb auf.
 - **Die meisten Aktionen haben keine Tests.** Ein Filter (Selbstschutz) ist
   abgedeckt; Orchestrator, Verbinder und Anzeige-Rechnung werden weiterhin von
   Hand gegen ein laufendes Gerät geprüft.

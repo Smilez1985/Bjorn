@@ -98,6 +98,12 @@ Untagged until it has run on real hardware.
   reset on success, bad values falling back to defaults), `test_takt_verdrahtung.py`
   checks that no connector falls back to a fixed 40.
 
+- The orchestrator's wiring has a test: `tests/test_orchestrator.py` drives the
+  real `neue_aktion`, `host_aktion` and `process_alive_ips` with a substituted
+  environment. It catches all three failures found while building parallelism -
+  missing action attributes, row dicts as pool keys, and a crashing host taking
+  the run down. Counter-proof done: each of the first two turns the test red.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,

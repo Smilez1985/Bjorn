@@ -21,7 +21,6 @@ import logging
 import sys
 import threading
 from datetime import datetime, timedelta
-from actions.nmap_vuln_scanner import NmapVulnScanner
 from history import History
 from init_shared import shared_data
 from parallel import HostPool
@@ -74,8 +73,13 @@ class Orchestrator:
         self.network_scanner = getattr(module, b_class)(self.shared_data)
 
     def load_nmap_vuln_scanner(self, module_name):
-        """Load the nmap vulnerability scanner"""
-        self.nmap_vuln_scanner = NmapVulnScanner(self.shared_data)
+        """Load the nmap vulnerability scanner
+
+        Ueber importlib wie die Nachbarn: ein fester Import zog pandas in jeden
+        Aufrufer - auch in einen Test, der nur die Ablaufsteuerung prueft.
+        """
+        modul = importlib.import_module(f'actions.{module_name}')
+        self.nmap_vuln_scanner = getattr(modul, 'NmapVulnScanner')(self.shared_data)
 
     def load_action(self, module_name, action):
         """Load an action from the actions file"""
