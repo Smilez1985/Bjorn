@@ -62,6 +62,14 @@ function gruppeZeichnen(gruppe) {
     const titel = `${esc(gruppe.produkt)}` +
         (vergleichen(verglichen) ? ` <span class="dienst">${esc(vergleichen(verglichen))}</span>` : '');
 
+    // Ein Modell darf einen Satz begruenden - die Handlung steht schon fest.
+    const ersteCve = gruppe.cves.length ? gruppe.cves[0].cve : '';
+    const knopf = `<button class="erklaeren" data-ip="${esc(gruppe.ip)}"
+        data-produkt="${esc(gruppe.produkt)}" data-cve="${esc(ersteCve)}"
+        style="margin-top:6px;background:#222;color:#ddd;border:1px solid #444;
+        font-family:monospace;font-size:11px;padding:2px 8px;cursor:pointer;">Begründung holen</button>
+        <div class="erklaerung" style="font-size:12px;color:#9fd0a8;margin-top:4px;"></div>`;
+
     const handlung = gruppe.handlung
         ? `<div class="handlung">→ ${esc(gruppe.handlung)}</div>`
         : '<div class="handlung leer">→ keine Handlung hinterlegt</div>';
@@ -71,6 +79,7 @@ function gruppeZeichnen(gruppe) {
             <span class="dienst">· ${esc(gruppe.dienst)}</span></div>
         ${zeilen}
         ${handlung}
+        ${knopf}
     </div>`;
 }
 
@@ -152,7 +161,34 @@ async function abgleichen() {
     }, 5000);
 }
 
+async function begruenden(ereignis) {
+    const knopf = ereignis.target.closest('button.erklaeren');
+    if (!knopf) return;
+    const feld = knopf.parentElement.querySelector('.erklaerung');
+    knopf.disabled = true;
+    feld.textContent = '…';
+    const frage = new URLSearchParams({
+        ip: knopf.dataset.ip,
+        produkt: knopf.dataset.produkt,
+        cve: knopf.dataset.cve,
+    });
+    try {
+        const antwort = await fetch('/erklaerung?' + frage.toString(), {cache: 'no-store'});
+        const daten = await antwort.json();
+        if (daten.text) {
+            feld.textContent = daten.text;
+        } else {
+            feld.textContent = 'Keine Begründung: ' + (daten.grund || 'unbekannter Grund');
+            feld.style.color = '#999';
+        }
+    } catch (fehler) {
+        feld.textContent = 'Nicht abrufbar: ' + fehler;
+    }
+    knopf.disabled = false;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('filter').addEventListener('input', listeZeichnen);
+    document.getElementById('befund-liste').addEventListener('click', begruenden);
     laden();
 });

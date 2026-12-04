@@ -108,6 +108,16 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Pool-Schlüssel und ein abstürzender Host, der den Lauf mitreißt. Gegenprobe
   gemacht: die ersten beiden machen den Test rot.
 
+- Optionales AI-Fenster, standardmäßig aus: `erklaeren.py` lässt ein Modell einen
+  Satz zu einem Befund sagen. Nur zwei Wege — OpenAI-kompatibel
+  (`/chat/completions`) und Anthropic-kompatibel (`/messages`) — damit OpenAI,
+  DeepSeek, OpenRouter, LM Studio und jedes Ollama im Netz abgedeckt sind. Die
+  Handlung kommt weiter aus `advice.json`; das Modell darf sie erklären, nie
+  ändern. Der Schlüssel steht nicht in der Konfiguration: `ai_key_env` nennt die
+  Umgebungsvariable. Fehlender Schlüssel, fehlendes Modell oder ein gescheiterter
+  Aufruf ergeben „keine Begründung" mit Grund, nie einen Fehler. Die Befunde-Seite
+  hat je Produkt einen Knopf „Begründung holen".
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

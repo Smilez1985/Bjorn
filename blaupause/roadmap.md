@@ -16,13 +16,12 @@ full of `[x]` claims "nothing open" after a year and is wrong.
 
 ## Core — open
 
-- [ ] **Optional AI layer: two endpoints, no third**
-      `advice.json` decides; a model may add one explainable sentence. Two code
-      paths cover everything: OpenAI-compatible (`/chat/completions`) for OpenAI,
-      DeepSeek, OpenRouter, LM Studio and any Ollama in the network, and
-      Anthropic-compatible (`/v1/messages`).
-      Next step: an `advisor.py` with `recommend()` from the table and
-      `explain()` through the model, off by default, key from the environment.
+- [ ] **The AI layer against a real model**
+      Built and tested against a local stand-in; the request shape, both dialects
+      and the refusal to decide are covered. Missing: one run against a real
+      endpoint (Ollama or a hosted API) to judge whether the sentence is any good.
+      Next step: point `ai_basis` at an Ollama in the network and read ten
+      explanations.
 
 ## Later
 

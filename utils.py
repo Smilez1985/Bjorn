@@ -187,6 +187,58 @@ class WebUtils:
             handler.send_response(500)
             handler.end_headers()
 
+    def serve_erklaerung(self, handler):
+        """Einen Satz vom Modell zu einem Befund - nur Erklaerung, keine Entscheidung.
+
+        Entschieden wird in advice.json; hier wird hoechstens begruendet, warum die
+        dort festgelegte Handlung passt. Ist das AI-Fenster aus oder fehlt der
+        Schluessel, kommt der Grund zurueck - kein Fehler, keine Ausnahme.
+        """
+        try:
+            import erklaeren
+            import findings
+            from urllib.parse import parse_qs, urlparse
+
+            frage = parse_qs(urlparse(handler.path).query)
+            ip = (frage.get("ip") or [""])[0]
+            produkt = (frage.get("produkt") or [""])[0]
+            cve = (frage.get("cve") or [""])[0]
+
+            befund = None
+            for gruppe in findings.hole().get("gruppen", []):
+                if gruppe.get("ip") != ip or gruppe.get("produkt") != produkt:
+                    continue
+                for eintrag in gruppe.get("cves", []):
+                    if eintrag.get("cve") == cve:
+                        befund = {
+                            "produkt": gruppe.get("produkt"),
+                            "dienst": gruppe.get("dienst"),
+                            "cve": eintrag.get("cve"),
+                            "stufe": eintrag.get("stufe"),
+                            "grund": eintrag.get("grund"),
+                            "handlung": gruppe.get("handlung"),
+                        }
+                        break
+
+            if befund is None:
+                antwort = {"text": None, "grund": "Befund nicht gefunden"}
+            else:
+                geht, grund = erklaeren.bereit(self.shared_data.config)
+                antwort = {"text": erklaeren.erklaere(befund, self.shared_data.config) if geht else None,
+                           "grund": "" if geht else grund}
+
+            roh = json.dumps(antwort, ensure_ascii=False).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-type", "application/json; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(roh)))
+            handler.end_headers()
+            handler.wfile.write(roh)
+        except Exception as exc:
+            self.logger.error(f"Erklaerung nicht abrufbar: {exc}")
+            handler.send_response(500)
+            handler.end_headers()
+
     def serve_findings_refresh(self, handler):
         """Versionsbereiche von der NVD nachladen - ausdruecklich angestossen."""
         try:

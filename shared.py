@@ -163,6 +163,15 @@ class SharedData:
             # (tools/messung_real.py): vier belegen bereits einen ganzen Kern,
             # sechs bringen wegen der GIL nichts mehr.
             "parallel_hosts": 3,
+            # Optionales AI-Fenster (siehe erklaeren.py). Aus, solange niemand
+            # es einschaltet; der Schluessel steht NIE hier, nur der Name der
+            # Umgebungsvariablen, in der er liegt.
+            "ai_enabled": False,
+            "ai_stil": "openai",
+            "ai_basis": "",
+            "ai_modell": "",
+            "ai_key_env": "BJORN_AI_KEY",
+            "ai_timeout_s": 20,
             "ref_width" :122 ,
             "ref_height" : 250,
             "epd_type": "epd2in13_V4",

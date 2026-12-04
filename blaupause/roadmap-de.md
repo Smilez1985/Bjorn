@@ -18,24 +18,13 @@ voller `[x]` behauptet nach einem Jahr „nichts offen" und liegt falsch.
 
 ## Kern — offen
 
-- [ ] **Empfehlungskatalog (`advice.json`)**
-      Produkt und — wo nötig — CVE bilden auf eine konkrete Handlung ab.
-      Deterministisch, offline, im Diff prüfbar, und sie kann keinen Schritt
-      erfinden.
-      Nächster Schritt: mit den Produkten anfangen, die in diesem Netz wirklich
-      stehen (Samba, OpenSSH, Dropbear, Pi-hole FTL, Drucker, FRITZ!Box).
-
-- [ ] **Optionales AI-Fenster: zwei Endpunkte, kein dritter**
-      `advice.json` entscheidet; ein Modell darf einen erklärenden Satz
-      ergänzen. Zwei Codewege decken alles ab: OpenAI-kompatibel
-      (`/chat/completions`) für OpenAI, DeepSeek, OpenRouter, LM Studio und jedes
-      Ollama im Netz, sowie Anthropic-kompatibel (`/v1/messages`).
-      Nächster Schritt: ein `advisor.py` mit `recommend()` aus der Tabelle und
-      `explain()` über das Modell, standardmäßig aus, Schlüssel aus der
-      Umgebung.
-
-## Später
-
+- [ ] **Das AI-Fenster gegen ein echtes Modell**
+      Gebaut und gegen einen lokalen Stellvertreter geprüft: Anfrageform, beide
+      Dialekte und die Weigerung zu entscheiden sind gedeckt. Es fehlt ein Lauf
+      gegen einen echten Endpunkt (Ollama oder eine gehostete API), um zu
+      beurteilen, ob der Satz etwas taugt.
+      Nächster Schritt: `ai_basis` auf ein Ollama im Netz zeigen und zehn
+      Erklärungen lesen.
 - [ ] **Update-Prüfung im Betriebsrepo**
       Das Gerät soll melden, ob es hinter `upstream/main` liegt, und die
       Oberfläche soll es zeigen. Das Einspielen bleibt ein ausdrücklicher

@@ -104,6 +104,15 @@ Untagged until it has run on real hardware.
   missing action attributes, row dicts as pool keys, and a crashing host taking
   the run down. Counter-proof done: each of the first two turns the test red.
 
+- Optional AI layer, off by default: `erklaeren.py` asks a model for one sentence
+  about a finding. Two code paths only - OpenAI-compatible (`/chat/completions`)
+  and Anthropic-compatible (`/messages`) - covering OpenAI, DeepSeek, OpenRouter,
+  LM Studio and any Ollama in the network. The action still comes from
+  `advice.json`; the model may explain it, never change it.
+  The key is not in the config: `ai_key_env` names the environment variable.
+  Missing key, missing model or a failed call give "no explanation" with a reason,
+  never an error. The findings page has a "Begründung holen" button per product.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
