@@ -80,6 +80,32 @@ class EPDHelper:
             logger.error(f"Error initializing EPD for partial update: {e}")
             raise
 
+    def display_full(self, image, red_image=None):
+        """Vollbild mit vollstaendiger Loeschung.
+
+        Notwendig fuer die 3-Farb-Panels (DUAL_PLANE): ihr `init` waehlt eine
+        schnelle Wellenform, die ein vorheriges Bild nur teilweise wegtreibt.
+        Ohne `Clear()` bleibt der alte Text als Schatten stehen und der neue
+        zeichnet sich darueber - am 05.12.2026 so gesehen: "IDLE" und
+        "NetworkScanner" lagen uebereinander.
+
+        Preis: ein Voll-Refresh dauert Sekunden und flackert. Ein Panel, das
+        lesbar ist, ist das wert.
+        """
+        try:
+            self.epd.init()
+            self.epd.Clear()
+            if self.dual_plane:
+                if red_image is None:
+                    red_image = Image.new('1', image.size, 255)
+                self.epd.display(self.epd.getbuffer(image), self.epd.getbuffer(red_image))
+            else:
+                self.epd.display(self.epd.getbuffer(image))
+            logger.info("EPD full display update complete.")
+        except Exception as e:
+            logger.error(f"Error during full display update: {e}")
+            raise
+
     def display_partial(self, image, red_image=None):
         try:
             if self.dual_plane:

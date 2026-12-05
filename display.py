@@ -72,7 +72,13 @@ class Display:
 
         try:
             self.epd_helper = self.shared_data.epd_helper
-            self.epd_helper.init_partial_update()
+            if self.epd_helper.dual_plane:
+                # Nach einem Neustart steht das letzte Bild noch auf dem Panel.
+                # Einmal loeschen, damit der erste Frame auf Weiss beginnt.
+                self.epd_helper.init_full_update()
+                self.epd_helper.clear()
+            else:
+                self.epd_helper.init_partial_update()
             logger.info("Display initialization complete.")
         except Exception as e:
             logger.error(f"Error during display initialization: {e}")
@@ -356,7 +362,11 @@ class Display:
                         continue
                     logger.info(f"Neu gezeichnet nach {int(since)} s, geaendert: "
                                 f"{', '.join(changed) or 'nur Bilddaten'}")
-                self.epd_helper.init_partial_update()
+                # Ein 3-Farb-Panel hat keinen Teil-Update: sein init waehlt eine
+                # schnelle Wellenform, die das vorherige Bild stehen laesst.
+                # Ohne Clear() schreibt sich der neue Text ueber den alten.
+                if not self.epd_helper.dual_plane:
+                    self.epd_helper.init_partial_update()
                 image = Image.new('1', (self.shared_data.width, self.shared_data.height))
                 draw = ImageDraw.Draw(image)
                 # 3-colour panels get a second plane: the mode letter and the
@@ -432,7 +442,10 @@ class Display:
                     if red_image is not None:
                         red_image = red_image.transpose(Image.ROTATE_180)
 
-                self.epd_helper.display_partial(image, red_image)
+                if self.epd_helper.dual_plane:
+                    self.epd_helper.display_full(image, red_image)
+                else:
+                    self.epd_helper.display_partial(image, red_image)
                 self.last_signature = signature
                 self.last_redraw = time.time()
 

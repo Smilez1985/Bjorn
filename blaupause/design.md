@@ -92,6 +92,15 @@ The second plane is used for three values only (vulnerabilities, credentials,
 zombies) and only when they are not `0`. Everything else stays black — red
 areas on e-ink cost contrast elsewhere.
 
+**A three-colour panel has no partial update.** Its `init` selects a fast
+waveform that only partly drives out the previous image, so without `Clear()`
+the new frame is drawn on top of the old one — text over text, unreadable.
+Measured 05.12.2026: "IDLE" and "NetworkScanner" on the same line, message lines
+doubled. `display_full()` therefore does `init` → `Clear` → `display`, and the
+first frame after a restart clears too (the last frame stays on the glass across
+a power cycle). The price is seconds of flicker per refresh; frames are rare,
+so it is paid without argument.
+
 ## 3. Scanning
 The scanner finds hosts and ports. Everything else hangs off that: brute force
 per service, theft after a successful login, the zombie record afterwards.

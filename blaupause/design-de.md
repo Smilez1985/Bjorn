@@ -97,6 +97,15 @@ Die zweite Ebene wird nur für drei Werte benutzt (Schwachstellen,
 Zugangsdaten, Zombies) und nur, wenn sie nicht `0` sind. Alles andere bleibt
 schwarz — rote Flächen auf E-Ink kosten Kontrast an anderer Stelle.
 
+**Ein 3-Farb-Panel kennt keinen Teil-Update.** Sein `init` wählt eine schnelle
+Wellenform, die das vorherige Bild nur teilweise wegtreibt — ohne `Clear()`
+schreibt sich der neue Frame über den alten: Text auf Text, unlesbar. Gemessen
+am 05.12.2026: „IDLE" und „NetworkScanner" auf einer Zeile, Meldungszeilen
+doppelt. `display_full()` macht deshalb `init` → `Clear` → `display`, und der
+erste Frame nach einem Neustart löscht ebenfalls (das letzte Bild bleibt über
+einen Stromausfall auf dem Glas). Der Preis sind Sekunden Flackern je Refresh;
+Frames sind selten, also wird er gezahlt, ohne zu verhandeln.
+
 ## 3. Scannen
 Der Scanner findet Hosts und Ports. Alles andere hängt daran: Bruteforce je
 Dienst, Dateidiebstahl nach erfolgreicher Anmeldung, das Zombie-Verbuchen
