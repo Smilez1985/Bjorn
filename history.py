@@ -357,6 +357,15 @@ class History:
             return {p for (p,) in cur.execute(
                 "SELECT port FROM host_ports WHERE run_id=? AND ip=?", (run_id, ip)).fetchall()}
 
+        # Wann war jeder Port zuletzt offen? Ohne Datum ist "445 ist weg" keine
+        # Aussage ueber eine Massnahme -- mit Datum schon: "seit dem 3.12. zu,
+        # nachdem ich SMB abgeschaltet habe".
+        zuletzt_offen = {}
+        for ip, port, wann in cur.execute(
+                "SELECT p.ip, p.port, MAX(r.started) FROM host_ports p "
+                "JOIN runs r ON r.id = p.run_id GROUP BY p.ip, p.port").fetchall():
+            zuletzt_offen[(ip, port)] = wann
+
         hosts = []
         for ip, hostname, mac, first, last, alive in cur.execute(
                 "SELECT ip, COALESCE(hostname,''), COALESCE(mac,''), first_seen, last_seen, alive "
@@ -375,6 +384,9 @@ class History:
                 "ports": sorted(jetzt, key=lambda x: int(x) if x.isdigit() else 0),
                 "new_ports": sorted(jetzt - davor, key=lambda x: int(x) if x.isdigit() else 0),
                 "gone_ports": sorted(davor - jetzt, key=lambda x: int(x) if x.isdigit() else 0),
+                "gone_datiert": [
+                    {"port": p, "zuletzt_offen": zuletzt_offen.get((ip, p))}
+                    for p in sorted(davor - jetzt, key=lambda x: int(x) if x.isdigit() else 0)],
                 "vulns": cves, "creds": creds, "zombie": bool(zombies),
             })
 

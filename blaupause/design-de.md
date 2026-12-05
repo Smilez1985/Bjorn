@@ -264,6 +264,34 @@ N (Vorgabe 500) werden entfernt, die Markdown-Ausgabe wird neu geschrieben,
 nie angehängt.
 
 ## 9. Befunde und Empfehlungen
+### Die Portliste ist ein Stand, keine Sammlung
+
+`Ports` in `netkb.csv` ist, was der **letzte Scan** offen gefunden hat — nicht
+alles, was jemals offen war. Ein Port, der offen war und jetzt fehlt, wandert
+nach `Ports_weg` mit dem Datum der ersten Messung, die ihn nicht mehr fand
+(`445@2026-12-03`), und wird nach `port_gedaechtnis_tage` (Vorgabe 14)
+vergessen.
+
+Beide Hälften sind der Zweck. Ohne das Entfernen kann ein zweiter Scan dem
+ersten nicht widersprechen: die Datei konnte nur wachsen, ein geschlossener
+Port blieb für immer „offen", und auf „hat das Abschalten von SMB auf der Box
+etwas geändert?" gab es keine Antwort. Ohne das Gedächtnis verschwände die
+Antwort mit ihm: man sähe, dass etwas weg ist, aber nicht, seit wann.
+
+Zwei Regeln halten den Stand ehrlich:
+
+- **Nur was geprüft wurde, darf als zu gelten.** Schweigen über Port 3306 heißt
+  „nicht gefragt", nicht „nicht da". Ports außerhalb des geprüften Bereichs
+  behalten ihren Eintrag.
+- **Ein Port, der wiederkommt, verlässt das Gedächtnis.** Das korrigiert einen
+  Scan, der in eine geschlossene Schale lief, ohne dass jemand die Datei von
+  Hand aufräumt.
+
+Das Datum im Bericht kommt aus dem Verlaufsspeicher, nicht aus `netkb.csv`:
+der weiß, welcher Lauf den Port zuletzt offen sah. Die beiden Speicher dürfen
+nicht verschiedene Geschichten erzählen — der Verlauf ist die Prüfspur, die
+CSV ist die Gegenwart.
+
 
 Die Zahl auf dem Display ist kein Bedrohungsanzeiger. Sie zählt Zeilen, die eine
 Schwachstellen-Datenbank gegen einen Versions-Fingerabdruck abgeglichen hat.

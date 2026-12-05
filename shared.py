@@ -26,7 +26,12 @@ from logger import Logger
 from epd_helper import EPDHelper
 
 
-logger = Logger(name="shared.py", level=logging.DEBUG) # Create a logger object 
+logger = Logger(name="shared.py", level=logging.DEBUG) # Create a logger object
+
+# Feste Spalten der Wissensdatenbank. Ports_weg ist das Gedaechtnis fuer
+# geschlossene Ports ("445@2026-12-03"); ohne diese Spalte konnte netkb nur
+# wachsen und ein geschlossener Port blieb fuer immer "offen" stehen.
+NETKB_FESTE_SPALTEN = ["MAC Address", "IPs", "Hostnames", "Alive", "Ports", "Ports_weg"] 
 
 class SharedData:
     """Shared data between the different modules."""
@@ -198,6 +203,9 @@ class SharedData:
             "nmap_scan_aggressivity": "-T2",
             "portstart": 1,
             "portend": 2,
+            # Wie lange ein geschlossener Port als "war offen, seit ... zu"
+            # gemerkt wird, bevor er vergessen ist.
+            "port_gedaechtnis_tage": 14,
             
             "__title_timewaits__": "Time Wait Settings",
             "timewait_smb": 0,
@@ -480,7 +488,7 @@ class SharedData:
                     logger.error(f"Unexpected error reading actions file: {e}")
                     return
 
-                headers = ["MAC Address", "IPs", "Hostnames", "Alive", "Ports"] + action_names
+                headers = NETKB_FESTE_SPALTEN + action_names
 
                 try:
                     with open(self.netkbfile, 'w', newline='') as file:
@@ -727,7 +735,7 @@ class SharedData:
             existing_data = []
 
         # Check for missing action columns and add them
-        new_headers = ["MAC Address", "IPs", "Hostnames", "Alive", "Ports"] + action_names
+        new_headers = NETKB_FESTE_SPALTEN + action_names
         missing_headers = [header for header in new_headers if header not in existing_headers]
 
         # Update headers

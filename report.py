@@ -161,7 +161,11 @@ def bericht_bauen(befunde, verlauf=None, katalog=None, zeit=None,
         "hosts": [{
             "ip": saeubern(h.get("ip"), 40), "hostname": saeubern(h.get("hostname"), 60),
             "ports": h.get("ports") or [], "new_ports": h.get("new_ports") or [],
-            "gone_ports": h.get("gone_ports") or [], "zombie": bool(h.get("zombie")),
+            "gone_ports": h.get("gone_ports") or [],
+            "gone_datiert": [{"port": saeubern(d.get("port"), 8),
+                              "zuletzt_offen": saeubern(d.get("zuletzt_offen"), 20)}
+                             for d in (h.get("gone_datiert") or [])],
+            "zombie": bool(h.get("zombie")),
             "alive": bool(h.get("alive")),
         } for h in ((verlauf or {}).get("hosts") or [])],
         # Was NICHT gemessen wurde, gehoert in den Bericht: ein leeres Ergebnis
@@ -250,13 +254,21 @@ def markdown(bericht):
 
     if bericht.get("hosts"):
         teile += ["", "## Bestand", "",
-                  "| Host | Ports | neu | weg |", "|---|---|---|---|"]
+                  "| Host | Ports | neu | weg (zuletzt offen) |", "|---|---|---|---|"]
         for h in bericht["hosts"]:
+            # "weg" mit Datum: nur so laesst sich pruefen, ob eine Massnahme
+            # gewirkt hat. Ohne Datum ist ein geschlossener Port eine Behauptung.
+            if h.get("gone_datiert"):
+                weg = ", ".join(
+                    f"{d['port']} ({d['zuletzt_offen']})" if d.get("zuletzt_offen")
+                    else str(d["port"]) for d in h["gone_datiert"])
+            else:
+                weg = ", ".join(str(p) for p in h.get("gone_ports", []))
             teile.append("| {ip} | {ports} | {neu} | {weg} |".format(
                 ip=h.get("ip") or "-",
                 ports=", ".join(str(p) for p in h.get("ports", [])) or "–",
                 neu=", ".join(str(p) for p in h.get("new_ports", [])) or "",
-                weg=", ".join(str(p) for p in h.get("gone_ports", [])) or ""))
+                weg=weg or ""))
 
     if bericht.get("hinweis_aussen"):
         teile += ["", "## Herkunft der Versionsbereiche", "", bericht["hinweis_aussen"]]

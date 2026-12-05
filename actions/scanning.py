@@ -17,12 +17,14 @@ from rich.table import Table
 from rich.text import Text
 from rich.progress import Progress
 from getmac import get_mac_address as gma
-from shared import SharedData
+from shared import SharedData, NETKB_FESTE_SPALTEN
+from portstand import ports_fortschreiben
 from logger import Logger
 import ipaddress
 import nmap
 
 logger = Logger(name="scanning.py", level=logging.DEBUG)
+
 
 b_class = "NetworkScanner"
 b_module = "scanning"
@@ -48,6 +50,23 @@ class NetworkScanner:
         self.semaphore = threading.Semaphore(200)  # Limit the number of active threads to 20
         self.nm = nmap.PortScanner()  # Initialize nmap.PortScanner()
         self.running = False
+        # Wie lange ein geschlossener Port im Gedaechtnis bleibt. Danach ist er
+        # vergessen -- ein Gedaechtnis ohne Verfallsdatum ist keine Messung.
+        self.port_gedaechtnis_tage = int(
+            getattr(shared_data, "config", {}).get("port_gedaechtnis_tage", 14) or 14)
+
+    def gepruefte_ports(self):
+        """Welche Ports dieser Lauf ueberhaupt angefasst hat.
+
+        Nur fuer diese darf "nicht gefunden" als "zu" gelten. Alles ausserhalb
+        des Bereichs wurde nicht geprueft und bleibt unangetastet stehen.
+        """
+        bereich = {str(p) for p in range(self.shared_data.portstart, self.shared_data.portend)}
+        try:
+            bereich |= {str(p) for p in self.shared_data.portlist}
+        except Exception as exc:
+            self.logger.warning(f"Portliste nicht lesbar, pruefe nur den Bereich: {exc}")
+        return bereich
 
     def check_if_csv_scan_file_exists(self, csv_scan_file, csv_result_file, netkbfile):
         """
@@ -147,7 +166,7 @@ class NetworkScanner:
                     with open(netkbfile, 'r') as file:
                         reader = csv.DictReader(file)
                         existing_headers = reader.fieldnames
-                        existing_action_columns = [header for header in existing_headers if header not in ["MAC Address", "IPs", "Hostnames", "Alive", "Ports"]]
+                        existing_action_columns = [header for header in existing_headers if header not in NETKB_FESTE_SPALTEN]
                         for row in reader:
                             mac = row["MAC Address"]
                             ips = row["IPs"].split(';')
@@ -158,7 +177,8 @@ class NetworkScanner:
                                 'IPs': set(ips) if ips[0] else set(),
                                 'Hostnames': set(hostnames) if hostnames[0] else set(),
                                 'Alive': alive,
-                                'Ports': set(ports) if ports[0] else set()
+                                'Ports': set(ports) if ports[0] else set(),
+                                'Weg': (row.get("Ports_weg") or "").strip()
                             }
                             for action in existing_action_columns:
                                 netkb_entries[mac][action] = row.get(action, "")
@@ -190,13 +210,15 @@ class NetworkScanner:
                         netkb_entries[mac]['IPs'].add(ip)
                         netkb_entries[mac]['Hostnames'].add(hostname)
                         netkb_entries[mac]['Alive'] = '1'
-                        netkb_entries[mac]['Ports'].update(map(str, ports))
+                        netkb_entries[mac]['Gescannt'] = set(map(str, ports))
                     else:
                         netkb_entries[mac] = {
                             'IPs': {ip},
                             'Hostnames': {hostname},
                             'Alive': '1',
-                            'Ports': set(map(str, ports))
+                            'Ports': set(),
+                            'Weg': '',
+                            'Gescannt': set(map(str, ports))
                         }
                         for action in existing_action_columns:
                             netkb_entries[mac][action] = ""
@@ -206,24 +228,49 @@ class NetworkScanner:
                     if mac not in alive_macs:
                         netkb_entries[mac]['Alive'] = '0'
 
+                # Portstand fortschreiben: offen, verschwunden (mit Datum), vergessen.
+                # Nur was dieser Lauf geprueft hat, darf als "zu" gelten.
+                geprueft = self.gepruefte_ports()
+                heute = datetime.now().date().isoformat()
+                tage = getattr(self, 'port_gedaechtnis_tage', 14)
+                for mac, data in netkb_entries.items():
+                    gescannt = data.pop('Gescannt', None)
+                    if gescannt is None:
+                        # Host war nicht lebendig: nichts gemessen, nur das
+                        # Gedaechtnis altert weiter.
+                        stand, weg = ports_fortschreiben(
+                            data['Ports'], set(), set(), data.get('Weg', ''), heute, tage)
+                    else:
+                        stand, weg = ports_fortschreiben(
+                            data['Ports'], gescannt, geprueft, data.get('Weg', ''), heute, tage)
+                    data['Ports'] = stand
+                    data['Weg'] = weg
+
                 # Remove entries with multiple IP addresses for a single MAC address
                 netkb_entries = {mac: data for mac, data in netkb_entries.items() if len(data['IPs']) == 1}
 
                 sorted_netkb_entries = sorted(netkb_entries.items(), key=lambda x: self.ip_key(sorted(x[1]['IPs'])[0]))
 
+                kopf = list(existing_headers)
+                if "Ports_weg" not in kopf:
+                    # Direkt hinter Ports, damit die Datei von Hand lesbar bleibt.
+                    kopf.insert(kopf.index("Ports") + 1, "Ports_weg")
+
                 with open(netkbfile, 'w', newline='') as file:
                     writer = csv.writer(file)
-                    writer.writerow(existing_headers)  # Use existing headers
+                    writer.writerow(kopf)
                     for mac, data in sorted_netkb_entries:
-                        row = [
-                            mac,
-                            ';'.join(sorted(data['IPs'], key=self.ip_key)),
-                            ';'.join(sorted(data['Hostnames'])),
-                            data['Alive'],
-                            ';'.join(sorted(data['Ports'], key=int))
-                        ]
-                        row.extend(data.get(action, "") for action in existing_action_columns)
-                        writer.writerow(row)
+                        werte = {
+                            "MAC Address": mac,
+                            "IPs": ';'.join(sorted(data['IPs'], key=self.ip_key)),
+                            "Hostnames": ';'.join(sorted(data['Hostnames'])),
+                            "Alive": data['Alive'],
+                            "Ports": data['Ports'],
+                            "Ports_weg": data['Weg'],
+                        }
+                        for action in existing_action_columns:
+                            werte[action] = data.get(action, "")
+                        writer.writerow([werte.get(spalte, "") for spalte in kopf])
             except Exception as e:
                 self.logger.error(f"Error in update_netkb: {e}")
 

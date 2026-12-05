@@ -248,6 +248,32 @@ The database grows by one row set per run. Runs older than the last N (default
 500) are pruned, and the Markdown snapshot is rewritten, never appended.
 
 ## 9. Findings and recommendations
+### The port list is a state, not a collection
+
+`Ports` in `netkb.csv` is what the **last scan** found open — not everything
+that was ever open. A port that was open and is now missing moves to
+`Ports_weg` together with the date of the first scan that missed it
+(`445@2026-12-03`), and is forgotten after `port_gedaechtnis_tage`
+(default 14).
+
+Both halves are the point. Without the removal, a second scan cannot contradict
+the first: the file could only grow, a closed port stayed "open" forever, and
+"did closing SMB on the box change anything?" had no answer. Without the
+memory, the answer would vanish with it — you would see that something is gone,
+not since when.
+
+Two rules keep the state honest:
+
+- **Only what was probed may count as closed.** Silence about port 3306 means
+  "not asked", not "not there". Ports outside the scanned range keep their
+  entry.
+- **A port that comes back leaves the memory.** That corrects a scan that ran
+  into a closed shell, without a human clearing the file by hand.
+
+The date in the report comes from the history store, not from `netkb.csv`: it
+knows which run last saw that port open. The two stores must not tell different
+stories — the history is the audit trail, the CSV is the present.
+
 
 The number on the display is not a threat indicator. It counts rows that a
 vulnerability database matched against a version fingerprint. On this device
