@@ -150,6 +150,13 @@ Nicht getaggt, bis sie auf echter Hardware gelaufen ist.
   Hostname, Zertifikat) wird von Steuerzeichen befreit, in der Länge begrenzt und
   als Datum gekennzeichnet — ein Hostname kann den lesenden Agenten nicht ansprechen.
 
+- SMB-Prüfung (`smbcheck.py`): ein SMB2-NEGOTIATE, keine Sitzung, keine Anmeldung.
+  Sie meldet, ob der Server Signierung verlangt, nur erlaubt oder gar nicht kann.
+  Wer 3.1.1 ohne Kontextdaten anbietet, bekommt von einem korrekten Server
+  STATUS_INVALID_PARAMETER — auf dem Gerät gelernt, behoben durch Dialekte bis
+  3.0.2. Erstes Ergebnis: das NAS (192.168.178.86) handelt 3.0.2 aus, Signierung nur
+  möglich, damit bleibt NTLM-Relay möglich.
+
 ### Hinzugefügt
 
 - Unterstützung für das 3-Farb-Panel `epd2in13b_V4`; Schwachstellen,

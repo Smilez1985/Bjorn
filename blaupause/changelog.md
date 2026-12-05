@@ -145,6 +145,13 @@ Untagged until it has run on real hardware.
   hostname, certificate) is stripped of control characters, cut to length and
   marked as data, so a hostname cannot talk to the agent reading the report.
 
+- SMB check (`smbcheck.py`): one SMB2 NEGOTIATE, no session, no login. It reports
+  whether the server requires signing, merely allows it, or cannot do it at all.
+  Negotiating 3.1.1 without contexts makes a correct server answer
+  STATUS_INVALID_PARAMETER - learned on the device, fixed by offering up to 3.0.2.
+  First result: the NAS (192.168.178.86) negotiates 3.0.2 with signing merely
+  enabled, so NTLM relay stays possible.
+
 ### Added
 
 - Support for the three-colour panel `epd2in13b_V4`; vulnerabilities,
