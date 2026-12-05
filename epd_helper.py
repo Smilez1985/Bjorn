@@ -12,6 +12,38 @@ try:
 except Exception:  # Logger darf das Panel nie verhindern
     logger = logging.getLogger(__name__)
 
+class OhnePanel:
+    """Kein Panel - und das ausgesprochen.
+
+    Wenn die Erkennung keinen eindeutigen Treiber liefert, wird KEIN Treiber
+    geladen. Ein falsch geladener schreibt ein falsches Bild; keiner schreibt
+    gar keins, und der Grund steht im Log. Dieselbe Haltung wie Chimeras
+    NullPanel: lieber nichts anzeigen als Unsinn.
+    """
+
+    dual_plane = False
+    epd = None
+
+    def __init__(self, grund=""):
+        self.grund = grund
+        logger.warning(f"Kein Panel geladen: {grund or 'nicht erkannt'}")
+
+    def init_full_update(self):
+        return None
+
+    def init_partial_update(self):
+        return None
+
+    def display_full(self, image, red_image=None):
+        return None
+
+    def display_partial(self, image, red_image=None):
+        return None
+
+    def clear(self):
+        return None
+
+
 class EPDHelper:
     def __init__(self, epd_type, epd=None, modul=None):
         """`epd` und `modul` sind fuer Pruefungen ohne Hardware da.
@@ -99,7 +131,11 @@ class EPDHelper:
         """
         try:
             self.epd.init()
-            self.epd.Clear()
+            # Kein Clear(): ein Vollbild schreibt BEIDE Ebenen vollstaendig
+            # (0x24 und 0x26), ein zusaetzliches Clear kostete nur einen
+            # zweiten 18-Sekunden-Refresh. Der Geistertext kam daher, dass ein
+            # einflaechiger Treiber die rote Ebene nie beschrieb - dort stand
+            # ein altes Bild.
             if self.dual_plane:
                 if red_image is None:
                     red_image = Image.new('1', image.size, 255)

@@ -331,8 +331,31 @@ class SharedData:
         try:
             logger.info("Initializing EPD display...")
             time.sleep(1)
-            epd_type = self.config.get("epd_type") or self.epd_type
+            # Erst erkennen, dann laden. Die Konfiguration ist ein Hinweis,
+            # keine Wahrheit: sie stand schon einmal auf einem Panel, das nicht
+            # verbaut war, und niemand hat es gemerkt (05.12.2026).
+            try:
+                import panelerkennung
+                erkennung = panelerkennung.erkenne(hinweis=self.config.get("epd_type"))
+            except Exception as exc:      # noqa: BLE001 - Erkennung darf nie werfen
+                erkennung = {"treiber": None, "grund": f"Erkennung fehlgeschlagen: {exc}"}
+            if erkennung.get("treiber"):
+                epd_type = erkennung["treiber"]
+                logger.info(f"Panel erkannt: {epd_type} (Quelle: {erkennung.get('quelle')}, "
+                            f"{erkennung.get('grund')})")
+            else:
+                epd_type = ""
+                logger.error(f"Panel NICHT erkannt, kein Treiber geladen: "
+                             f"{erkennung.get('grund')}")
+            self.epd_erkennung = erkennung
             # A second EPDHelper would reset the panel behind the first one's back.
+            if not epd_type:
+                from epd_helper import OhnePanel
+                self.epd_helper = OhnePanel(erkennung.get("grund") or "nicht erkannt")
+                self.width, self.height = 122, 250
+                self.screen_reversed = True
+                self.web_screen_reversed = True
+                return
             self.epd_helper = EPDHelper(epd_type)
             if epd_type == "epd2in7":
                 logger.info("EPD type: epd2in7 screen reversed")

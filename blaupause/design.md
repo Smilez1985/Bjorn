@@ -101,6 +101,34 @@ first frame after a restart clears too (the last frame stays on the glass across
 a power cycle). The price is seconds of flicker per refresh; frames are rare,
 so it is paid without argument.
 
+
+### The panel is measured, not read from the config
+
+`epd_type` in the configuration is a **hint, never the truth**. On 05.12.2026 it
+said `epd2in13_V4` while the fitted panel was the three-colour variant: the wrong
+driver loaded, the red plane was never written, and each frame was drawn over
+the previous one.
+
+Why not simply read the panel's ID: it cannot. Measured on the device, every read
+command (`0x2F`, `0x2E`, `0x2D`, `0x27`, `0x20`, `0x2B`) returns `00 00 00 00`,
+and so does clocking bytes with no command at all — MISO is not connected. A
+panel that cannot introduce itself must not be "identified" by a guess.
+
+What is measurable: **how long a refresh takes**. `Clear()` on the three-colour
+2.13" panel took 18.03 s, `display()` 18.04 s; a single-plane panel takes about
+2 s. The duration belongs to the glass, not the driver, so it also measures the
+panel when the wrong driver is loaded.
+
+The rule that follows: measure the colour class, then load only a driver that
+matches it — and if more than one candidate matches (V2/V3/V4 are all 122x250
+single-plane), the configuration may only *confirm* one of them. If nothing is
+unambiguous, **no driver is loaded** and the reason is logged; `OhnePanel` then
+swallows the frames. No picture beats a wrong one.
+
+A HAT ID EEPROM, where present, outranks everything else — it is the only source
+the panel itself provides. The result is kept in `data/state/panel.json` and
+re-measured when the driver file changes or after 30 days.
+
 ## 3. Scanning
 The scanner finds hosts and ports. Everything else hangs off that: brute force
 per service, theft after a successful login, the zombie record afterwards.

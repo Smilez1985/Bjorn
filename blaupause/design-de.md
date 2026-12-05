@@ -106,6 +106,35 @@ erste Frame nach einem Neustart löscht ebenfalls (das letzte Bild bleibt über
 einen Stromausfall auf dem Glas). Der Preis sind Sekunden Flackern je Refresh;
 Frames sind selten, also wird er gezahlt, ohne zu verhandeln.
 
+
+### Das Panel wird gemessen, nicht aus der Konfiguration gelesen
+
+`epd_type` in der Konfiguration ist ein **Hinweis, nie die Wahrheit**. Am
+05.12.2026 stand dort `epd2in13_V4`, verbaut war die dreifarbige Variante: der
+falsche Treiber lud, die rote Ebene wurde nie beschrieben, und jeder Frame
+schrieb sich über den vorigen.
+
+Warum nicht einfach die Kennung des Panels lesen: es kann sie nicht liefern.
+Auf dem Gerät gemessen liefern alle Lesebefehle (`0x2F`, `0x2E`, `0x2D`, `0x27`,
+`0x20`, `0x2B`) `00 00 00 00` — und ohne Befehl getaktete Bytes ebenfalls. Die
+MISO-Leitung ist nicht verbunden. Ein Panel, das sich nicht vorstellen kann,
+darf nicht per Vermutung „erkannt" werden.
+
+Messbar ist dagegen, **wie lange ein Refresh dauert**. `Clear()` auf dem
+dreifarbigen 2,13-Zoll-Panel dauerte 18,03 s, `display()` 18,04 s; ein
+einflächiges braucht rund 2 s. Die Dauer gehört zum Glas, nicht zum Treiber —
+sie misst das Panel also auch dann, wenn der falsche Treiber geladen ist.
+
+Die Regel daraus: erst die Farbklasse messen, dann nur einen Treiber laden, der
+dazu passt. Passen mehrere (V2/V3/V4 sind alle 122x250 und einflächig), darf die
+Konfiguration einen davon nur **bestätigen**. Bleibt es mehrdeutig, wird **kein**
+Treiber geladen und der Grund protokolliert; `OhnePanel` schluckt dann die
+Frames. Lieber kein Bild als ein falsches.
+
+Ein HAT-EEPROM, wo vorhanden, schlägt alles andere — es ist die einzige Quelle,
+die das Panel selbst liefert. Das Ergebnis liegt in `data/state/panel.json` und
+wird neu gemessen, wenn sich die Treiberdatei ändert oder nach 30 Tagen.
+
 ## 3. Scannen
 Der Scanner findet Hosts und Ports. Alles andere hängt daran: Bruteforce je
 Dienst, Dateidiebstahl nach erfolgreicher Anmeldung, das Zombie-Verbuchen
