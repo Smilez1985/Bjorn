@@ -138,3 +138,6 @@ $RECYCLE.BIN/
 
 # Laufzeitzustand: Zwischenspeicher der NVD-Abfragen und Verlaufsdatenbank
 data/state/
+
+# Sessionübergaben: Arbeitsstand, kein Projektinhalt.
+uebergaben/
