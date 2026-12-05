@@ -113,6 +113,8 @@
     "nmap_scan_aggressivity": "-T2",
     "portstart": 1,
     "portend": 2,
+    "pruefer_enabled": true,
+    "pruefer_intervall_minuten": 30,
     "port_gedaechtnis_tage": 14,
     "__title_timewaits__": "Time Wait Settings",
     "timewait_smb": 0,

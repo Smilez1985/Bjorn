@@ -5,6 +5,7 @@
 // Seitenaufruf auf Platte oder Netz wartet.
 
 let alleGruppen = [];
+let prueferStand = null;
 
 function esc(text) {
     return String(text == null ? '' : text)
@@ -130,6 +131,40 @@ function listeZeichnen() {
         </div>`;
     });
     document.getElementById('befund-liste').innerHTML = html;
+    prueferZeichnen(filter);
+}
+
+// Prüfungen ohne CVE: SMB-Signierung, Web-Oberflächen, Zertifikate. Getrennt
+// von den CVE-Gruppen, weil es eine andere Art Aussage ist - eine Eigenschaft
+// des Dienstes, kein Eintrag in einer Datenbank.
+const SCHWERE = {hoch: 'hoch', hinweis: 'Hinweis', ok: 'ohne Beanstandung'};
+
+function prueferZeichnen(filter) {
+    const behaelter = document.getElementById('pruefer-liste');
+    if (!behaelter) return;
+    const zeilen = ((prueferStand || {}).befunde || []).filter(b => {
+        if (!filter) return true;
+        return `${b.ip} ${b.ziel} ${b.pruefung} ${b.text}`.toLowerCase().includes(filter);
+    });
+
+    if (!prueferStand) {
+        behaelter.innerHTML = '<div class="leer">Noch kein Prüfer-Lauf.</div>';
+        return;
+    }
+    if (!zeilen.length) {
+        behaelter.innerHTML = '<div class="leer">Keine Prüfungen dazu.</div>';
+        return;
+    }
+
+    const kopf = `Stand ${esc((prueferStand.stand || '').replace('T', ' '))} —
+        ${(prueferStand.hosts_geprueft || 0)} Hosts geprüft`;
+    const html = zeilen.map(b => `<div class="pruef-zeile">
+            <span class="ziel">${esc(b.ziel)}</span>
+            <span class="pruef-art">${esc(b.pruefung)}</span>
+            <span class="schwere ${esc(b.schwere)}">${esc(SCHWERE[b.schwere] || b.schwere)}</span>
+            <span class="pruef-text">${esc(b.text)}</span>
+        </div>`).join('');
+    behaelter.innerHTML = `<div class="leer">${kopf}</div>${html}`;
 }
 
 async function laden() {
@@ -137,6 +172,7 @@ async function laden() {
         const antwort = await fetch('/findings', {cache: 'no-store'});
         const daten = await antwort.json();
         alleGruppen = daten.gruppen || [];
+        prueferStand = daten.pruefer || null;
         kopfZeichnen(daten);
         listeZeichnen();
         if (!daten.stand) {

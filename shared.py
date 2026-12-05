@@ -206,6 +206,9 @@ class SharedData:
             # Wie lange ein geschlossener Port als "war offen, seit ... zu"
             # gemerkt wird, bevor er vergessen ist.
             "port_gedaechtnis_tage": 14,
+            # Pruefungen ohne CVE (SMB-Signierung, Web-Oberflaechen).
+            "pruefer_enabled": True,
+            "pruefer_intervall_minuten": 30,
             
             "__title_timewaits__": "Time Wait Settings",
             "timewait_smb": 0,

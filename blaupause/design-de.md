@@ -280,9 +280,13 @@ Antwort mit ihm: man sähe, dass etwas weg ist, aber nicht, seit wann.
 
 Zwei Regeln halten den Stand ehrlich:
 
-- **Nur was geprüft wurde, darf als zu gelten.** Schweigen über Port 3306 heißt
-  „nicht gefragt", nicht „nicht da". Ports außerhalb des geprüften Bereichs
-  behalten ihren Eintrag.
+- **Nur eine Antwort darf als „zu" gelten.** Drei Ausgänge, nicht zwei: offen,
+  zu (der Gegenüber antwortet mit RST) und **keine Antwort** (Zeitüberschreitung,
+  nicht erreichbar). Schweigen über Port 3306 heißt „nicht gefragt", nicht
+  „nicht da". Ein Dienst, der langsam antwortet, ist offen und nicht zu —
+  gemessen am 05.12.2026: das NAS auf .86 hatte 445 offen, während der
+  2-Sekunden-Verbindungsaufbau ins Leere lief. Ports außerhalb des geprüften
+  Bereichs behalten ihren Eintrag.
 - **Ein Port, der wiederkommt, verlässt das Gedächtnis.** Das korrigiert einen
   Scan, der in eine geschlossene Schale lief, ohne dass jemand die Datei von
   Hand aufräumt.
@@ -412,6 +416,29 @@ erreichbar (statt Passwörter zu raten), offene Freigaben (statt Dateien zu
 kopieren), vorhandene Zombie-Marker (statt welche zu setzen), Version im
 veröffentlichten Bereich (statt einen Exploit abzufeuern). Die Liste steht in
 `report.py` und wird im Bericht mitgedruckt, damit der Unterschied sichtbar ist.
+
+
+### Wer die Prüfungen aufruft
+
+Eine Prüfung, die niemand startet, ist ein Kommentar. `smbcheck` und
+`webcheck` gab es seit dem 04.12.2026, sie lieferten JSON auf der Konsole und
+sonst nichts — kein Lauf über das Netz, keine Zeile auf der Befunde-Seite, keine
+im Bericht.
+
+`pruefer.py` ist dieser Lauf: er nimmt die Hosts aus der Wissensdatenbank und
+prüft nur dort, wo der Scan den Port offen gesehen hat. Das Ergebnis liegt in
+`data/state/pruefer.json`, und Befunde-Seite wie Bericht lesen es von dort. Der
+Takt ist eigen (`pruefer_intervall_minuten`, Vorgabe 30) und nicht an den
+Leerlauf gebunden — lange Bruteforce-Läufe würden ihn aushungern, derselbe
+Fehler, den der Schwachstellen-Lauf schon einmal gemacht hat.
+
+Diese Ergebnisse sind **keine** CVE-Befunde und dürfen nicht mit ihnen vermischt
+werden. Ein fehlender Sicherheits-Header ist eine Eigenschaft des Dienstes, kein
+Eintrag in einer Datenbank mit Note und Versionsbereich. Sie bekommen deshalb
+eine eigene Sektion mit eigenen Stufen: `hoch` (dringend), `hinweis`, `ok`.
+
+`ok` wird ausdrücklich mitgeschrieben. Ein Lauf, der nur Probleme auflistet,
+sieht wie ein ruhiges Netz aus, auch wenn gar nichts geprüft wurde.
 
 ## 10. Was hier bewusst nicht gelöst wird
 - **Uhrzeit.** Der Zero 2 W hat keine RTC. Zeit muss aus dem Netz kommen; das

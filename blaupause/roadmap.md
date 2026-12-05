@@ -20,17 +20,13 @@ full of `[x]` claims "nothing open" after a year and is wrong.
       Twelve hosts answer on :80, five on :443, two on :445, four on :53 - and none
       of them is assessed. The scanner knows versions, not configurations.
       Order by what this network actually has:
-      1. **Web and TLS** (12 + 5 hosts): negotiated protocol, certificate (expiry,
-         self-signed, SAN), security headers, whether an admin surface answers
-         without login. Bigger surface than everything else combined.
-      2. **SMB** (2 hosts): signing required, SMB1 accepted, guest access. Since
-         Windows 11 24H2 signing is mandatory, "not required" is a finding, not a
-         grey area - and NTLM relay is the realistic attack in a home network.
-      3. **DNS** (4 resolvers): open recursion, DNSSEC validation, rebinding.
+      1. **SMB beyond signing**: SMB1 accepted, guest access. Signing is measured
+         since 05.12.2026; the other two are one more negotiate field each.
+      2. **DNS** (4 resolvers): open recursion, DNSSEC validation, rebinding.
          Whoever owns DNS owns the network without a single CVE.
-      4. **Discovery beyond nmap**: mDNS/SSDP (Matter 5540, Home Assistant, MQTT,
+      3. **Discovery beyond nmap**: mDNS/SSDP (Matter 5540, Home Assistant, MQTT,
          Ollama 11434, Docker 2375) - services nmap never sees without a port list.
-      5. **SSH hardening** (5 hosts): KEX/MAC algorithms and strict-kex, separate
+      4. **SSH hardening** (5 hosts): KEX/MAC algorithms and strict-kex, separate
          from the version. Terrapin and regreSSHion showed both matter.
       Every check stays non-invasive: handshake, header, negotiation. No login, no
       exploit, no write.

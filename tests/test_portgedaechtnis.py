@@ -94,6 +94,30 @@ def test_unlesbarer_eintrag_wird_nicht_geraten():
     return fehler
 
 
+def test_keine_antwort_ist_kein_zu():
+    """Der Fall vom 05.12.2026: .86:445 war offen, der Scan bekam keine Antwort.
+
+    Ein Timeout ist keine Aussage. Nur wer mit RST antwortet oder die
+    Verbindung annimmt, hat etwas gesagt. Sonst wandert ein ueberlasteter
+    Dienst ins Gedaechtnis, obwohl er laeuft.
+    """
+    fehler = 0
+    stand, weg = porting_assert = portstand.ports_fortschreiben(
+        alt={"445", "8080"}, neu={"8080"}, geprueft={"8080"},
+        gedaechtnis="", heute="2026-12-05", tage=14)
+    fehler += pruefe(stand == "445;8080",
+                     f"445 bleibt stehen, weil niemand geantwortet hat (war: {stand})")
+    fehler += pruefe(weg == "", f"und wandert nicht ins Gedaechtnis (war: {weg})")
+
+    # Gegenstueck: antwortet der Host mit RST, ist 445 wirklich zu.
+    stand, weg = portstand.ports_fortschreiben(
+        alt={"445", "8080"}, neu={"8080"}, geprueft={"445", "8080"},
+        gedaechtnis="", heute="2026-12-05", tage=14)
+    fehler += pruefe(stand == "8080" and "445@2026-12-05" in weg,
+                     f"mit Antwort ist 445 zu (stand={stand}, weg={weg})")
+    return fehler
+
+
 def test_verdrahtung():
     """Der Scanner muss die Funktion auch benutzen - sonst ist alles oben Theorie."""
     fehler = 0
@@ -101,6 +125,10 @@ def test_verdrahtung():
         text = datei.read()
     fehler += pruefe("ports_fortschreiben(" in text, "update_netkb ruft ports_fortschreiben")
     fehler += pruefe("['Ports'].update(" not in text, "keine Vereinigung mehr auf Ports")
+    fehler += pruefe("except ConnectionRefusedError" in text,
+                     "nur ein RST gilt als 'zu', ein Timeout nicht")
+    fehler += pruefe("zu_ports" in text and "Geantwortet" in text,
+                     "die Antwortmenge je Host wird gefuehrt")
     fehler += pruefe('"Ports_weg"' in text, "Spalte Ports_weg wird geschrieben")
 
     with open(os.path.join(WURZEL, "shared.py"), encoding="utf-8") as datei:
@@ -135,6 +163,7 @@ def main():
     for test in (test_verschwindet_und_wird_gemerkt, test_bleibt_gemerkt_und_behaelt_das_datum,
                  test_wird_vergessen, test_wieder_offen_loescht_das_gedaechtnis,
                  test_unGeprueftes_bleibt_stehen, test_unlesbarer_eintrag_wird_nicht_geraten,
+                 test_keine_antwort_ist_kein_zu,
                  test_verdrahtung, test_bericht_nennt_das_datum):
         print(f"\n{test.__name__} - {test.__doc__ or ''}".rstrip())
         fehler += test()

@@ -264,9 +264,12 @@ not since when.
 
 Two rules keep the state honest:
 
-- **Only what was probed may count as closed.** Silence about port 3306 means
-  "not asked", not "not there". Ports outside the scanned range keep their
-  entry.
+- **Only an answer may count as closed.** Three outcomes, not two: open, closed
+  (the peer answers with RST) and **no answer** (timeout, unreachable). Silence
+  about port 3306 means "not asked", not "not there". A service that is slow to
+  answer is open, not closed — measured on 05.12.2026: the NAS at .86 had 445
+  open while the 2 s connect timed out. Ports outside the scanned range keep
+  their entry.
 - **A port that comes back leaves the memory.** That corrects a scan that ran
   into a closed shell, without a human clearing the file by hand.
 
@@ -411,6 +414,28 @@ Rules that follow from this:
 - A check that needs credentials belongs in the attack tool, and that is off.
 - Every check names what it did **not** examine, so an empty result cannot be read
   as "clean".
+
+
+### Who calls the checks
+
+A check that nobody runs is a comment. `smbcheck` and `webcheck` existed since
+04.12.2026, returned JSON to the console, and appeared nowhere else — no run
+across the network, no line in the findings page, none in the report.
+
+`pruefer.py` is that run: it takes the hosts from the knowledge base and checks
+only where the scan has seen the port open. Its result lands in
+`data/state/pruefer.json`, and both the findings page and the report read it
+from there. The interval is its own (`pruefer_intervall_minuten`, default 30)
+and not tied to idle time - long brute-force runs would starve it, the same
+mistake the vulnerability pass already made once.
+
+These results are **not** CVE findings and must not be mixed into them. A
+missing security header is a property of the service, not an entry in a
+database with a score and a version range. So they get their own section, with
+three levels of their own: `hoch` (dringend), `hinweis`, `ok`.
+
+`ok` is written down on purpose. A run that lists only problems looks like a
+quiet network even when nothing was checked.
 
 ## 10. Deliberately not solved here
 - **The clock.** The Zero 2 W has no RTC; time has to come from the network.

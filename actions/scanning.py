@@ -186,7 +186,11 @@ class NetworkScanner:
                 ip_to_mac = {}  # Dictionary to track IP to MAC associations
 
                 for data in netkb_data:
-                    mac, ip, hostname, ports = data
+                    # Fuenftes Feld seit 05.12.2026: die Ports, die eine Antwort
+                    # gegeben haben. Aeltere Aufrufer liefern vier Felder - dann
+                    # gilt der gepruefte Bereich, wie vorher.
+                    mac, ip, hostname, ports = data[:4]
+                    geantwortet = data[4] if len(data) > 4 else None
                     if not mac or mac == "STANDALONE" or ip == "STANDALONE" or hostname == "STANDALONE":
                         continue
                     
@@ -211,6 +215,8 @@ class NetworkScanner:
                         netkb_entries[mac]['Hostnames'].add(hostname)
                         netkb_entries[mac]['Alive'] = '1'
                         netkb_entries[mac]['Gescannt'] = set(map(str, ports))
+                        netkb_entries[mac]['Geantwortet'] = (set(map(str, geantwortet))
+                                                            if geantwortet is not None else None)
                     else:
                         netkb_entries[mac] = {
                             'IPs': {ip},
@@ -218,7 +224,9 @@ class NetworkScanner:
                             'Alive': '1',
                             'Ports': set(),
                             'Weg': '',
-                            'Gescannt': set(map(str, ports))
+                            'Gescannt': set(map(str, ports)),
+                            'Geantwortet': (set(map(str, geantwortet))
+                                            if geantwortet is not None else None)
                         }
                         for action in existing_action_columns:
                             netkb_entries[mac][action] = ""
@@ -230,17 +238,22 @@ class NetworkScanner:
 
                 # Portstand fortschreiben: offen, verschwunden (mit Datum), vergessen.
                 # Nur was dieser Lauf geprueft hat, darf als "zu" gelten.
-                geprueft = self.gepruefte_ports()
+                geprueft_global = self.gepruefte_ports()
                 heute = datetime.now().date().isoformat()
                 tage = getattr(self, 'port_gedaechtnis_tage', 14)
                 for mac, data in netkb_entries.items():
                     gescannt = data.pop('Gescannt', None)
+                    geantwortet = data.pop('Geantwortet', None)
                     if gescannt is None:
                         # Host war nicht lebendig: nichts gemessen, nur das
                         # Gedaechtnis altert weiter.
                         stand, weg = ports_fortschreiben(
                             data['Ports'], set(), set(), data.get('Weg', ''), heute, tage)
                     else:
+                        # Nur die Ports, die dieser Host beantwortet hat (offen
+                        # oder abgelehnt). Ein Port, auf den er gar nicht
+                        # geantwortet hat, ist unbekannt, nicht zu.
+                        geprueft = geantwortet if geantwortet is not None else geprueft_global
                         stand, weg = ports_fortschreiben(
                             data['Ports'], gescannt, geprueft, data.get('Weg', ''), heute, tage)
                     data['Ports'] = stand
@@ -333,7 +346,8 @@ class NetworkScanner:
         """
         Helper class to perform port scanning on a target IP.
         """
-        def __init__(self, outer_instance, target, open_ports, portstart, portend, extra_ports):
+        def __init__(self, outer_instance, target, open_ports, portstart, portend, extra_ports,
+                     zu_ports=None):
             self.outer_instance = outer_instance
             self.logger = logger
             self.target = target
@@ -341,10 +355,21 @@ class NetworkScanner:
             self.portstart = portstart
             self.portend = portend
             self.extra_ports = extra_ports
+            # Ports, auf die der Host mit RST geantwortet hat ("zu"). Nur diese
+            # zusammen mit den offenen sind eine Aussage ueber den Stand.
+            self.zu_ports = zu_ports
 
         def scan(self, port):
-            """
-            Scans a specific port on the target IP.
+            """Einen Port anfassen und die Antwort einordnen.
+
+            Drei Ausgaenge, nicht zwei - der Unterschied ist der ganze Punkt:
+              offen      der Verbindungsaufbau gelingt
+              zu         der Gegenueber antwortet mit RST (ConnectionRefused):
+                         das ist eine Aussage
+              keine      Zeitueberschreitung oder anderer Fehler: das ist
+                         KEINE Aussage. Ein ueberlasteter Dienst antwortet
+                         spaeter als 2 s und ist trotzdem offen -- am 05.12.2026
+                         so gesehen: .86:445 offen, im Scan stumm.
             """
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             s.settimeout(2)
@@ -352,6 +377,10 @@ class NetworkScanner:
                 con = s.connect((self.target, port))
                 self.open_ports[self.target].append(port)
                 con.close()
+            except ConnectionRefusedError:
+                # Aktives RST = geschlossen. Nur das darf als "zu" gelten.
+                if getattr(self, "zu_ports", None) is not None:
+                    self.zu_ports[self.target].append(port)
             except Exception:
                 pass
             finally:
@@ -398,6 +427,7 @@ class NetworkScanner:
             self.netkbfile = outer_instance.shared_data.netkbfile
             self.ip_data = None
             self.open_ports = {}
+            self.zu_ports = {}
             self.all_ports = []
             self.ip_hostname_list = []
 
@@ -457,16 +487,18 @@ class NetworkScanner:
             time.sleep(7)
             self.ip_data = self.outer_instance.GetIpFromCsv(self.outer_instance, self.csv_scan_file)
             self.open_ports = {ip: [] for ip in self.ip_data.ip_list}
+            self.zu_ports = {ip: [] for ip in self.ip_data.ip_list}
             with Progress() as progress:
                 task = progress.add_task("[cyan]Scanning IPs...", total=len(self.ip_data.ip_list))
                 for ip in self.ip_data.ip_list:
                     progress.update(task, advance=1)
-                    port_scanner = self.outer_instance.PortScanner(self.outer_instance, ip, self.open_ports, self.portstart, self.portend, self.extra_ports)
+                    port_scanner = self.outer_instance.PortScanner(self.outer_instance, ip, self.open_ports, self.portstart, self.portend, self.extra_ports, self.zu_ports)
                     port_scanner.start()
 
             self.all_ports = sorted(list(set(port for ports in self.open_ports.values() for port in ports)))
             alive_ips = set(self.ip_data.ip_list)
-            return self.ip_data, self.open_ports, self.all_ports, self.csv_result_file, self.netkbfile, alive_ips
+            return (self.ip_data, self.open_ports, self.zu_ports, self.all_ports,
+                    self.csv_result_file, self.netkbfile, alive_ips)
 
     class LiveStatusUpdater:
         """
@@ -565,7 +597,8 @@ class NetworkScanner:
             portend = self.shared_data.portend
             extra_ports = self.shared_data.portlist
             scanner = self.ScanPorts(self, network, portstart, portend, extra_ports)
-            ip_data, open_ports, all_ports, csv_result_file, netkbfile, alive_ips = scanner.start()
+            (ip_data, open_ports, zu_ports, all_ports,
+             csv_result_file, netkbfile, alive_ips) = scanner.start()
 
             alive_macs = set(ip_data.mac_list)
 
@@ -584,7 +617,10 @@ class NetworkScanner:
                 alive = '1' if mac in alive_macs else '0'
                 row = [ip, hostname, alive, mac] + [Text(str(port), style="green bold") if port in ports else Text("", style="on red") for port in all_ports]
                 table.add_row(*row)
-                netkb_data.append([mac, ip, hostname, ports])
+                # Was hier eine Antwort gegeben hat (offen ODER abgelehnt), ist
+                # der einzige Teil, ueber den "nicht offen" etwas aussagt.
+                geantwortet = set(ports) | set(zu_ports.get(ip, []))
+                netkb_data.append([mac, ip, hostname, ports, geantwortet])
 
             with self.lock:
                 with open(csv_result_file, 'w', newline='') as file:

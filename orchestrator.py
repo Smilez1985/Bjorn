@@ -83,6 +83,9 @@ class Orchestrator:
         self.failed_scans_count = 0  # Count the number of failed scans
         self.network_scanner = None
         self.last_vuln_scan_time = datetime.min  # Set the last vulnerability scan time to the minimum datetime value
+        # Prüfungen ohne CVE (SMB-Signierung, Web-Oberflächen). Eigener Takt,
+        # weil ein Seitenaufbau sie nie auslösen darf.
+        self.last_pruefer_lauf = datetime.min
         # Das Gedaechtnis zuerst: es muss stehen, bevor der erste Lauf schreibt.
         try:
             self.history = History(self.shared_data)
@@ -358,6 +361,31 @@ class Orchestrator:
                 self.shared_data.write_data(current_data)
             return False
 
+    def maybe_run_pruefer(self, current_data):
+        """SMB-Signierung und Web-Oberflächen regelmäßig ansehen.
+
+        Die beiden Prüfer standen als Werkzeug da, aber niemand rief sie auf:
+        kein Lauf, keine Zeile in Befunden oder Bericht. Der Takt ist eigen,
+        nicht an den Leerlauf gebunden - lange Bruteforce-Läufe dürfen ihn
+        nicht aushungern (derselbe Fehler wie beim Schwachstellen-Lauf).
+        """
+        if not bool(self.shared_data.config.get("pruefer_enabled", True)):
+            return
+        intervall = max(5, int(self.shared_data.config.get("pruefer_intervall_minuten", 30) or 30))
+        jetzt = datetime.now()
+        if jetzt < self.last_pruefer_lauf + timedelta(minutes=intervall):
+            return
+        self.last_pruefer_lauf = jetzt
+        try:
+            import pruefer
+            ergebnis = pruefer.sammle(current_data)
+            pruefer.schreiben(ergebnis)
+            logger.info("Prüfer: %d Hosts, %d hoch, %d Hinweise, %d ohne Beanstandung"
+                        % (ergebnis["hosts_geprueft"], ergebnis["zaehlung"]["hoch"],
+                           ergebnis["zaehlung"]["hinweis"], ergebnis["zaehlung"]["ok"]))
+        except Exception as exc:
+            logger.error(f"Prüfer-Lauf fehlgeschlagen: {exc}")
+
     def maybe_run_vulnerability_scan(self, current_data):
         """Schwachstellen-Lauf, unabhaengig vom Leerlauf.
 
@@ -434,6 +462,7 @@ class Orchestrator:
             current_data = self.shared_data.read_data()
             # Eigener Zeitplan, nicht an den Leerlauf gebunden.
             self.maybe_run_vulnerability_scan(current_data)
+            self.maybe_run_pruefer(current_data)
             # Gedaechtnis am Anfang des Durchlaufs: am Ende kann er Stunden
             # spaeter sein, wenn Aktionen laufen. Die Signatur verhindert
             # Zeilen ohne Aenderung.
