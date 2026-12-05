@@ -36,8 +36,8 @@ class WebUtils:
     def __init__(self, shared_data, logger):
         self.shared_data = shared_data
         self.logger = logger
-        self.actions = None  # List that contains all actions
-        self.standalone_actions = None  # List that contains all standalone actions
+        self.actions = []  # List that contains all actions
+        self.standalone_actions = []  # List that contains all standalone actions
 
     def load_actions(self):
         """Load all actions from the actions file"""

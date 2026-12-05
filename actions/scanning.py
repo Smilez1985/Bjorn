@@ -158,14 +158,19 @@ class NetworkScanner:
         """
         with self.lock:
             try:
-                netkb_entries = {}
+                # Wertetypen sind absichtlich gemischt (Mengen, Text,
+                # Aktionszellen) - als dict[str, dict] benannt, damit der
+                # Typpruefer nicht jede Stelle einzeln bemaengelt.
+                netkb_entries: dict[str, dict] = {}
                 existing_action_columns = []
 
                 # Read existing CSV file
                 if os.path.exists(netkbfile):
                     with open(netkbfile, 'r') as file:
                         reader = csv.DictReader(file)
-                        existing_headers = reader.fieldnames
+                        # fieldnames ist None, wenn die Datei leer ist - dann
+                        # gab es hier vorher einen TypeError statt eines Scans.
+                        existing_headers = list(reader.fieldnames or [])
                         existing_action_columns = [header for header in existing_headers if header not in NETKB_FESTE_SPALTEN]
                         for row in reader:
                             mac = row["MAC Address"]
@@ -357,7 +362,8 @@ class NetworkScanner:
             self.extra_ports = extra_ports
             # Ports, auf die der Host mit RST geantwortet hat ("zu"). Nur diese
             # zusammen mit den offenen sind eine Aussage ueber den Stand.
-            self.zu_ports = zu_ports
+            # Immer ein dict: ein fehlendes wurde sonst zu "None[...]" gefuehrt.
+            self.zu_ports = zu_ports if zu_ports is not None else {}
 
         def scan(self, port):
             """Einen Port anfassen und die Antwort einordnen.
@@ -379,8 +385,7 @@ class NetworkScanner:
                 con.close()
             except ConnectionRefusedError:
                 # Aktives RST = geschlossen. Nur das darf als "zu" gelten.
-                if getattr(self, "zu_ports", None) is not None:
-                    self.zu_ports[self.target].append(port)
+                self.zu_ports.setdefault(self.target, []).append(port)
             except Exception:
                 pass
             finally:

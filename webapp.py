@@ -258,7 +258,7 @@ class WebThread(threading.Thread):
         while not self.shared_data.webapp_should_exit:
             try:
                 cfg = self.shared_data.config or {}
-                if cfg.get("web_auth_enabled", True) and not (cfg.get("web_auth_password") or ""):
+                if cfg.get("web_auth_enabled", True) and not cfg.get("web_auth_password"):
                     logger.error("web_auth_enabled is set but web_auth_password is empty - "
                                  "the web interface refuses every request until a password is set.")
                 with ReusableTCPServer(("", self.port), self.handler_class) as httpd:

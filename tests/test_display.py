@@ -60,11 +60,8 @@ class FakeModul:
 
 
 def helfer_bauen(dual=True):
-    h = epd_helper.EPDHelper.__new__(epd_helper.EPDHelper)
-    h.epd_type = "fake"
-    h.epd = FakeEpd()
-    h._module = FakeModul() if dual else None
-    return h
+    return epd_helper.EPDHelper("fake", epd=FakeEpd(),
+                                modul=FakeModul() if dual else None)
 
 
 def test_vollbild_loescht_vor_dem_zeichnen():

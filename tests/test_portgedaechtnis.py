@@ -102,7 +102,7 @@ def test_keine_antwort_ist_kein_zu():
     Dienst ins Gedaechtnis, obwohl er laeuft.
     """
     fehler = 0
-    stand, weg = porting_assert = portstand.ports_fortschreiben(
+    stand, weg = portstand.ports_fortschreiben(
         alt={"445", "8080"}, neu={"8080"}, geprueft={"8080"},
         gedaechtnis="", heute="2026-12-05", tage=14)
     fehler += pruefe(stand == "445;8080",

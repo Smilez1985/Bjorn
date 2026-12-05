@@ -456,6 +456,11 @@ class Orchestrator:
         #Run the scanner a first time to get the initial data
         self.shared_data.bjornorch_status = "NetworkScanner"
         self.shared_data.bjornstatustext2 = "First scan..."
+        if self.network_scanner is None:
+            # Ohne Scanner gibt es nichts zu tun; eine stille AttributeError
+            # waere der schlechtere Ausgang.
+            logger.error("Kein NetworkScanner geladen - Lauf nicht gestartet.")
+            return
         self.network_scanner.scan()
         self.shared_data.bjornstatustext2 = ""
         while not self.shared_data.orchestrator_should_exit:

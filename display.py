@@ -470,8 +470,13 @@ class Display:
             except Exception as e:
                 logger.error(f"An error occurred: {e}")
 
-def handle_exit_display(signum, frame, display_thread):
-    """Handle the exit signal and close the display."""
+def handle_exit_display(signum, frame, display_thread=None):
+    """Handle the exit signal and close the display.
+
+    `display_thread` ist wahlfrei: Bjorn.py ruft den Weg im Fehlerfall ohne
+    Faden auf, und ein Aufraeumen, das am fehlenden Argument scheitert, ist
+    keins.
+    """
     # Kein 'global should_exit': den Namen gibt es im Modul nicht.
     shared_data.display_should_exit = True
     logger.info("Exit signal received. Waiting for the main loop to finish...")
@@ -485,7 +490,8 @@ def handle_exit_display(signum, frame, display_thread):
                 logger.error(f"EPD konnte nicht schlafen gelegt werden: {exc}")
     except Exception as e:
         logger.error(f"Error while closing the display: {e}")
-    display_thread.join()
+    if display_thread is not None:
+        display_thread.join()
     logger.info("Main loop finished. Clean exit.")
     sys.exit(0)
 

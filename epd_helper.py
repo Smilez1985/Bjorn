@@ -13,10 +13,15 @@ except Exception:  # Logger darf das Panel nie verhindern
     logger = logging.getLogger(__name__)
 
 class EPDHelper:
-    def __init__(self, epd_type):
+    def __init__(self, epd_type, epd=None, modul=None):
+        """`epd` und `modul` sind fuer Pruefungen ohne Hardware da.
+
+        Ohne sie wird der Treiber geladen, wie bisher. Mit ihnen laesst sich die
+        Reihenfolge der Aufrufe pruefen, ohne ein Panel zu besitzen.
+        """
         self.epd_type = epd_type
-        self._module = None
-        self.epd = self._load_epd_module()
+        self._module: object | None = modul
+        self.epd = epd if epd is not None else self._load_epd_module()
 
     @property
     def dual_plane(self):
