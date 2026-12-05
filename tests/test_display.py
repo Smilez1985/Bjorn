@@ -64,12 +64,9 @@ def helfer_bauen(dual=True):
                                 modul=FakeModul() if dual else None)
 
 
-def test_vollbild_schreibt_beide_ebenen():
-    """Der Geistertext kam von der roten Ebene, die nie beschrieben wurde.
-
-    Loeschen tut deshalb nicht Clear(), sondern dass jeder Frame BEIDE Ebenen
-    vollstaendig schreibt - ein zusaetzliches Clear kostete nur einen zweiten
-    18-Sekunden-Refresh.
+def test_vollbild_loescht_und_schreibt_beide_ebenen():
+    """Beides noetig: Clear() gegen Reste im Glas, beide Ebenen gegen Reste in
+    der roten Ebene. Der Geistertext vom 05.12.2026 hatte zwei Ursachen.
     """
     fehler = 0
     h = helfer_bauen(dual=True)
@@ -77,8 +74,9 @@ def test_vollbild_schreibt_beide_ebenen():
     h.display_full(schwarz)
 
     namen = [a[0] for a in h.epd.aufrufe]
-    fehler += pruefe(namen[0] == "init", f"erst init (war: {namen})")
-    fehler += pruefe("Clear" not in namen, "kein zweiter Voll-Refresh durch Clear")
+    fehler += pruefe(namen[:2] == ["init", "Clear"], f"erst init, dann Clear (war: {namen})")
+    fehler += pruefe("display" in namen and namen.index("Clear") < namen.index("display"),
+                     "Clear kommt vor display")
     # Beide Ebenen, sonst ist die rote Ebene undefiniert.
     anzeige = [a for a in h.epd.aufrufe if a[0] == "display"]
     fehler += pruefe(bool(anzeige) and anzeige[0][1] > 0 and anzeige[0][2] > 0,
@@ -117,7 +115,7 @@ def test_display_waehlt_nach_panelart():
 def main():
     print("Display: Vollbild mit Loeschung auf 3-Farb-Panels")
     fehler = 0
-    for test in (test_vollbild_schreibt_beide_ebenen, test_teilbild_loescht_nicht,
+    for test in (test_vollbild_loescht_und_schreibt_beide_ebenen, test_teilbild_loescht_nicht,
                  test_display_waehlt_nach_panelart):
         kopf = (test.__doc__ or "").strip().split("\n")[0]
         print(f"\n{test.__name__} - {kopf}")

@@ -131,11 +131,12 @@ class EPDHelper:
         """
         try:
             self.epd.init()
-            # Kein Clear(): ein Vollbild schreibt BEIDE Ebenen vollstaendig
-            # (0x24 und 0x26), ein zusaetzliches Clear kostete nur einen
-            # zweiten 18-Sekunden-Refresh. Der Geistertext kam daher, dass ein
-            # einflaechiger Treiber die rote Ebene nie beschrieb - dort stand
-            # ein altes Bild.
+            # Clear() bleibt: es kostet einen zweiten 18-Sekunden-Refresh, aber
+            # die schnelle Wellenform dieses Panels treibt ein vorheriges Bild
+            # nur teilweise weg. Beide Ebenen zu schreiben ist notwendig, nicht
+            # hinreichend - am 05.12.2026 standen Reste im Schwarz trotz
+            # vollstaendigem Schreiben.
+            self.epd.Clear()
             if self.dual_plane:
                 if red_image is None:
                     red_image = Image.new('1', image.size, 255)
